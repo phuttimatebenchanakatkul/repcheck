@@ -16,6 +16,9 @@
 
 ### Open sign-ups on the Supabase project bypass the display-name filter
 
+**Resolved for now (2026-12-12)** -- sign-ups are off on the project (`disable_signup` true, checked). The app's own sign-up path is
+`POST /api/profile` on the Edge Function, which applies the filter; turn sign-ups back ON before launch or the app's Sign up screen refuses.
+
 **What:** The project allows anyone with the anon key to create an account (`disable_signup` false). Sign-up must go through Flask so the display-name filter (App Review 1.2) applies.
 
 **Why:** An account made directly against Supabase Auth skips the filter. Nothing uses the project yet, so the exposure is small today.
@@ -65,6 +68,9 @@ app's role only. Applied to the project; live tests in `tests/test_supabase_row_
 
 ### Set ADMIN_EMAILS (and REVIEW_ACCOUNT_EMAILS) when the API service is created
 
+**Now Edge Function secrets (2026-12-12)** -- the Render API service was never created; the values are `npx supabase secrets set` on the
+project (see "Deploying the server" in `MOBILE_APP_PLAN.md`). Check they are set with `npx supabase secrets list` before App Review.
+
 **What:** In the API, who is exempt from the per-account AI limits comes from the `ADMIN_EMAILS` / `REVIEW_ACCOUNT_EMAILS` environment variables; with neither set nobody is exempt. The website hard-codes the owner.
 
 **Why:** Without them the owner is limited to one workout analysis a day, and an App Review tester is told to come back in 24 hours on the headline feature.
@@ -86,6 +92,9 @@ app's role only. Applied to the project; live tests in `tests/test_supabase_row_
 **Depends on:** your phone and your Apple/Expo accounts
 
 ### The rest of the Flask port (`api/`)
+
+**Resolved (v0.59.0.0)** -- every route was ported to the Supabase Edge Function, deployed 2026-12-12; the app uses it by default and the
+Flask `api/` is deleted.
 
 **What:** The foundation, profiles, account deletion, the Storage purge, progress photos, analyze and clips, consent and rate limits, the chats, HYROX, splits and coaching, food, friends / blocks / reports / challenges / leaderboards / HYROX results, the waitlist and the owner's endpoints are in. Still to do: create the Render service from `Dockerfile.api` (the click-through is in "Deploying `api/`" in `MOBILE_APP_PLAN.md`), then point the native app at it.
 

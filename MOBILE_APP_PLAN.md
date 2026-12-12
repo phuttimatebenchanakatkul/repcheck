@@ -1233,13 +1233,14 @@ rehearsed.
    project-wide, so a schema cannot isolate it; check what an extra project
    costs first) → the importer's own verification plus the per-user count check
    → sign in as test accounts on a TestFlight build.
-3. **Switchover:** put the website in read-only mode → final export →
-   import into the real project → verify counts and per-user totals →
-   deploy the API-only Flask with the update page → **release the app in
-   App Store Connect**. Confirm by Render deploy **status**, not the health
-   check (see `CLAUDE.md`).
+3. **Switchover:** set `SITE_MODE=read_only` on the website's Render service (v0.60.0.0, `site_mode.py`: pages open with
+   a banner, nothing saves, no new accounts, sign-in and `/admin/export-db` still work) → final export →
+   import into the real project → verify counts and per-user totals → **release the app in App Store Connect** →
+   set `SITE_MODE=moved` (every page becomes the "RepCheck has a new app" page, the old APIs answer 410; sign-in
+   and the export stay for the rollback window). Confirm each change by Render deploy **status**, not the health
+   check (see `CLAUDE.md`). The server is already the Edge Function (Phase 8), so nothing else deploys.
 4. **Rollback:** keep the SQLite file and the Render disk for 30 days. Until
-   the app release is pressed, rolling back means redeploying the old Flask.
+   the app release is pressed, rolling back means removing `SITE_MODE`.
    After that, the old app can't be restored, which is why the rehearsal
    matters.
 5. Afterwards, retire `native/`, `capacitor.config.json`, the Capacitor
