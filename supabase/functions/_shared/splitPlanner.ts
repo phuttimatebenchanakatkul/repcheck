@@ -3,7 +3,7 @@
  * The model is asked first, so the plan reads like a coach put it together, but its answer is never trusted as it comes: every exercise is checked
  * against the library (and the person's training location), the week is checked against the recovery rule, and any failure falls back to
  * buildFallbackPlan, which is deterministic and always succeeds. Everything here reproduces the Python down to the text of the prompts;
- * tests/test_edge_functions.py runs the two side by side and scripts/edge_golden.py writes the Python's answers for the offline tests.
+ * the Python's answers, frozen in tests/fixtures/split_golden.json.gz before the Flask api/ was deleted (v0.59.0.0), back the offline tests.
  */
 import type { Gemini } from "./gemini.ts";
 import { pyStrip } from "./nameFilter.ts";

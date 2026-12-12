@@ -1,4 +1,4 @@
-/** The Flask routes the app calls, typed. Each feature phase adds its own; the shapes are api/routes/*.py's. */
+/** The server routes the app calls, typed. Each feature phase adds its own; the shapes are supabase/functions/api/routes/*.ts's. */
 import type { Api } from './client';
 
 export interface Profile {

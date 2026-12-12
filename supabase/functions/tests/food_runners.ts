@@ -1,4 +1,4 @@
-/** One function per kind of case in the food golden file (scripts/edge_golden_food.py): used by golden_food.test.ts against the Python's answers
+/** One function per kind of case in the food golden file (the Python's answers, frozen at v0.59.0.0): used by golden_food.test.ts against the Python's answers
  *  and by parity_more.check.ts, which runs the same inputs through both languages side by side. The product databases are a scripted "world":
  *  the answers Open Food Facts and FatSecret would give for each request, or a dropped connection. */
 import {

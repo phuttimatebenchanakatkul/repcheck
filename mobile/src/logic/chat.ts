@@ -25,7 +25,7 @@ export interface ChatTurn {
   date: string;
 }
 
-/** What the server answers to a chat message (api/routes/chat.py). */
+/** What the server answers to a chat message (supabase/functions/api/routes/chat.ts). */
 export interface ChatReply {
   reply: string;
   sources: ChatSource[];
@@ -127,11 +127,11 @@ export function analysisChatClosed(createdAtMs: number, now: number): boolean {
   return Number.isFinite(createdAtMs) && now - createdAtMs > ANALYSIS_CHAT_WINDOW_MS;
 }
 
-/** The fixed reasons offered when reporting a reply (api/social.py AI_REPORT_REASONS). */
+/** The fixed reasons offered when reporting a reply (supabase/functions/_shared/social.ts AI_REPORT_REASONS). */
 export const REPORT_REASONS = ['harmful', 'inaccurate', 'offensive', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
-/** Which chat a reply came from, as the report names it (api/social.py AI_REPORT_FEATURES). */
+/** Which chat a reply came from, as the report names it (supabase/functions/_shared/social.ts AI_REPORT_FEATURES). */
 export type ReportFeature = 'coach' | 'workout_chat' | 'analyze_chat';
 
 /** What the analysis chat is told about the analysis a question is about: the website's `AnalyzeChatWidget.init` context, field for field. */

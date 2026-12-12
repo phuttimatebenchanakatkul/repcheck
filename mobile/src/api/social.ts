@@ -1,4 +1,4 @@
-/** Friends, blocking and reporting (api/routes/social.py). The tables are the server's alone: the app reads and writes them only through these. */
+/** Friends, blocking and reporting (supabase/functions/api/routes/social.ts). The tables are the server's alone: the app reads and writes them only through these. */
 import { ApiError, type Api } from './client';
 
 export interface Friend {
@@ -11,7 +11,7 @@ export interface FriendsList {
   friends: Friend[];
 }
 
-/** Why an account can be reported (api/social.py REPORT_REASONS); the choices on the sheet are these, in this order. */
+/** Why an account can be reported (supabase/functions/_shared/social.ts REPORT_REASONS); the choices on the sheet are these, in this order. */
 export const REPORT_REASONS = ['offensive_name', 'impersonation', 'spam', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 

@@ -1,4 +1,4 @@
-/** The daily rep challenge and its leaderboard: templates/challenges.html is the original; the server (api/routes/social.py) decides everything that counts. */
+/** The daily rep challenge and its leaderboard: templates/challenges.html is the original; the server (supabase/functions/api/routes/social.ts) decides everything that counts. */
 
 /** The three exercises, in the order the server rotates through them (rep_form_analyzer.CHALLENGE_EXERCISES). */
 export const CHALLENGE_EXERCISES = ['pushups', 'situps', 'pullups'] as const;

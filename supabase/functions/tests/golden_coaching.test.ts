@@ -1,4 +1,4 @@
-/** The coaching code against answers the PYTHON code gave (scripts/edge_golden.py wrote them; a Python test fails if they go stale),
+/** The coaching code against answers the PYTHON code gave (written by the Python before the Flask api/ was deleted in v0.59.0.0; the files are now the frozen record),
  *  so these checks run offline, in `deno task test`, with no Python in the loop. */
 import { assertEquals } from "@std/assert";
 

@@ -4,5 +4,7 @@
 #
 #   pip install -r requirements-dev.txt
 #   pytest
--r requirements-api.txt
+-r requirements.txt
+# the live Supabase suites (tests/test_supabase_*.py) and scripts/gen_supabase_types.py
+psycopg[binary]==3.3.6
 pytest==8.4.2

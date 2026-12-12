@@ -1,4 +1,4 @@
-/** The coaching calculation (api/routes/coaching.py): the website's own coaching_engine, run on the server. */
+/** The coaching calculation (supabase/functions/api/routes/coaching.ts): the website's own coaching_engine, run on the server. */
 import { parseAdjustment, type Adjustment } from '../logic/checkin';
 import type { Json } from '../supabase/database.types';
 import { ApiError, type Api } from './client';

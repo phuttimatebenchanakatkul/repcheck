@@ -18,6 +18,33 @@ def text(path):
     return Path(path).read_text(encoding="utf-8")
 
 
+
+# The server is the Edge Function (supabase/functions). These read its constants straight from the TypeScript, so a value the
+# app shows or sends is pinned to the value the server actually uses.
+EDGE = ROOT / "supabase" / "functions"
+
+
+def edge(rel):
+    return text(EDGE / rel)
+
+
+def edge_list(rel, name):
+    """The quoted items of `export const NAME = [...]` in an Edge Function source file."""
+    block = re.search(rf"export const {name}\b[^=]*= \[(.*?)\]", edge(rel), re.S)
+    assert block, f"{name} not found in {rel}"
+    return re.findall(r"[\"']([^\"']+)[\"']", block.group(1))
+
+
+def edge_number(rel, name):
+    found = re.search(rf"export const {name}\b[^=]*= ([0-9_]+)", edge(rel))
+    assert found, f"{name} not found in {rel}"
+    return int(found.group(1).replace("_", ""))
+
+
+def edge_routes():
+    """Every path the function serves, as written in its route table (`router.get("/api/...")`)."""
+    return set(re.findall(r'router\.\w+\("(/api/[^"]*)"', "".join(text(f) for f in sorted((EDGE / "api" / "routes").glob("*.ts")))))
+
 def app_config():
     return json.loads(text(MOBILE / "app.json"))["expo"]
 
@@ -129,17 +156,11 @@ def test_the_types_only_cover_tables_the_app_may_read_and_name_no_server_only_ta
 
 # -- the analyze screens agree with the server that grades the clip ------------------------------------------------------------
 
-def test_the_feedback_fixtures_are_what_the_servers_splitter_produces_now():
-    """The app's report reader is tested against these; if the server's markdown output changes, the reader must be re-checked."""
-    result = subprocess.run([sys.executable, str(ROOT / "scripts" / "export_feedback_fixtures.py"), "--check"], cwd=ROOT, capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
-
-
 def test_the_app_names_the_extensions_the_server_accepts():
-    from api.analyze import ALLOWED_EXTENSIONS, RECORDED_EXTENSIONS
+    server = set(edge_list("_shared/analyze.ts", "ALLOWED_EXTENSIONS")) | set(edge_list("_shared/analyze.ts", "RECORDED_EXTENSIONS"))
     source = text(MOBILE / "src" / "api" / "analyze.ts")
     listed = re.search(r"const EXTENSIONS = \[(.*?)\] as const", source, re.S).group(1)
-    assert {f".{name}" for name in re.findall(r"'(\w+)'", listed)} == ALLOWED_EXTENSIONS | RECORDED_EXTENSIONS
+    assert {f".{name}" for name in re.findall(r"'(\w+)'", listed)} == server
 
 
 def test_the_app_never_films_longer_than_the_server_will_grade():
@@ -150,7 +171,7 @@ def test_the_app_never_films_longer_than_the_server_will_grade():
 
 
 def test_the_app_says_how_many_analyses_the_server_keeps():
-    from api.analyze import HISTORY_KEEP
+    HISTORY_KEEP = edge_number("_shared/analyze.ts", "HISTORY_KEEP")
     en = json.loads(text(MOBILE / "src" / "i18n" / "app.en.json"))
     th = json.loads(text(MOBILE / "src" / "i18n" / "app.th.json"))
     assert str(HISTORY_KEEP) in en["app.analyze.notFound"] and str(HISTORY_KEEP) in th["app.analyze.notFound"]
@@ -172,7 +193,8 @@ def chat_source():
 
 
 def test_the_report_reasons_and_chats_are_the_servers():
-    from api.social import AI_REPORT_FEATURES, AI_REPORT_REASONS
+    AI_REPORT_FEATURES = tuple(edge_list("_shared/social.ts", "AI_REPORT_FEATURES"))
+    AI_REPORT_REASONS = tuple(edge_list("_shared/social.ts", "AI_REPORT_REASONS"))
     source = chat_source()
     reasons = re.search(r"REPORT_REASONS = \[(.*?)\] as const", source, re.S).group(1)
     assert tuple(re.findall(r"'(\w+)'", reasons)) == AI_REPORT_REASONS
@@ -181,7 +203,7 @@ def test_the_report_reasons_and_chats_are_the_servers():
 
 
 def test_the_message_limit_and_citation_rules_are_the_servers_and_the_websites():
-    from api.chat import MAX_MESSAGE_CHARS
+    MAX_MESSAGE_CHARS = edge_number("_shared/chats.ts", "MAX_MESSAGE_CHARS")
     source = chat_source()
     assert int(re.search(r"MAX_MESSAGE_CHARS = (\d+)", source).group(1)) == MAX_MESSAGE_CHARS
     website = text(ROOT / "static" / "ai_sources.js")
@@ -220,11 +242,8 @@ def test_the_analysis_chat_is_told_what_the_website_tells_it():
     source = chat_source()
     ours = set(re.findall(r"^\s+(\w+): analysis\.", re.search(r"function analysisChatContext.*?\n}\n", source, re.S).group(0), re.M))
     assert ours == sent == {"id", "created_at_ms", "exercise_label", "overall_score", "stretch_score", "squeeze_score", "reps", "feedback_text"}
-    import datetime
-    from api.analyze import result_json
-    row = {"id": 1, "exercise_label": "x", "overall_score": 1, "stretch_score": 1, "squeeze_score": 1, "favored": "balanced", "reps": 1,
-           "feedback_text": "## Positives\n- ok", "created_at": datetime.datetime(2026, 10, 27, tzinfo=datetime.timezone.utc)}
-    assert sent <= set(result_json(row, None))
+    returned = re.search(r"export function resultJson.*?\n}\n", edge("_shared/analyze.ts"), re.S).group(0)
+    assert sent <= set(re.findall(r"(\w+):", returned)), "the server's analysis answer carries every field the chat is told"
 
 
 def test_an_analysis_chat_closes_when_the_website_closes_it():
@@ -254,7 +273,7 @@ def test_the_workout_chat_only_takes_questions_on_today():
 # -- settings and the account ------------------------------------------------------------------------------------------------
 
 def test_the_deletion_grace_period_the_app_states_is_the_servers():
-    from api.accounts import GRACE_DAYS
+    GRACE_DAYS = edge_number("_shared/accounts.ts", "GRACE_DAYS")
     assert int(re.search(r"ACCOUNT_GRACE_DAYS = (\d+);", text(MOBILE / "src" / "logic" / "account.ts")).group(1)) == GRACE_DAYS
 
 
@@ -281,8 +300,8 @@ def test_the_app_can_delete_withdraw_and_rename_through_the_servers_routes():
     endpoints = text(MOBILE / "src" / "api" / "endpoints.ts")
     for call in ("api.del('/api/account')", "api.post('/api/account/restore')", "api.post('/api/ai-consent'", "api.post('/api/account', { name })"):
         assert call in endpoints, call
-    account = text(ROOT / "api" / "routes" / "account.py")
-    for route in ('@bp.delete("/api/account")', '@bp.post("/api/account/restore")', '@bp.post("/api/account")'):
+    account = edge("api/routes/account.ts")
+    for route in ('router.delete("/api/account"', 'router.post("/api/account/restore"', 'router.post("/api/account"'):
         assert route in account, route
     settings = text(MOBILE / "src" / "features" / "settings" / "SettingsScreen.tsx")
     assert "scheduleDeletion" in settings and "restoreAccount" in settings and "setAiConsent(!on)" in settings
@@ -311,23 +330,18 @@ def test_the_wizards_rate_limits_are_the_engines():
 
 
 def test_the_wizards_choices_are_the_ones_the_server_accepts():
-    from api.coaching import validate_profile
     source = coaching_source()
 
     def choices(name):
         return re.findall(r"'(\w+)'", re.search(rf"export const {name} = \[(.*?)\] as const;", source, re.S).group(1))
 
-    base = {"aspiration": "maintain", "gender": "male", "activity_level": "none", "protein_preference": "moderate", "body_fat_range_id": "m3", "weight_kg": 80}
-    for field, name in (("aspiration", "ASPIRATIONS"), ("gender", "GENDERS"), ("activity_level", "ACTIVITY_LEVELS"), ("protein_preference", "PROTEIN_LEVELS"), ("diet_preference", "DIETS")):
+    # validateProfile() checks each answer with oneOf(<variable>, [...]); those lists are what the server accepts.
+    check = re.search(r"export function validateProfile.*?\n}\n", edge("_shared/coaching.ts"), re.S).group(0)
+    accepted = {var: re.findall(r'"(\w+)"', items) for var, items in re.findall(r"oneOf\((\w+), \[(.*?)\]\)", check)}
+    for variable, name in (("aspiration", "ASPIRATIONS"), ("gender", "GENDERS"), ("activity", "ACTIVITY_LEVELS"), ("protein", "PROTEIN_LEVELS"), ("diet", "DIETS")):
         options = choices(name)
         assert options, name
-        for option in options:
-            payload = {**base, field: option}
-            if field == "gender":
-                payload["body_fat_range_id"] = "f3" if option == "female" else "m3"
-            profile, error = validate_profile(payload)
-            assert error is None, (field, option, error)
-        assert validate_profile({**base, field: "not-a-choice"})[1], field
+        assert sorted(options) == sorted(accepted[variable]), (name, options, accepted[variable])
 
 
 def test_the_body_types_and_their_pictures_are_the_engines_and_the_websites():
@@ -379,11 +393,11 @@ def test_the_checkins_request_has_every_field_the_server_reads():
     assert sent == {"aspiration", "gender", "weight_kg", "body_fat_range_id", "activity_level", "protein_preference", "diet_preference", "loss_rate_pct", "gain_rate_pct",
                     "current_targets", "week_weight_entries", "week_calorie_days", "photo_ids"}
     website = text(ROOT / "static" / "coaching.js")
-    route = text(ROOT / "api" / "routes" / "coaching.py")
+    route = edge("api/routes/coaching.ts") + edge("_shared/coaching.ts") + edge("_shared/checkin.ts")
     for field in sent:
         assert f"{field}:" in website, field
     for field in ("current_targets", "week_weight_entries", "week_calorie_days", "photo_ids"):
-        assert f'"{field}"' in route, field
+        assert field in route, field
     # the day lists the server averages are { date, kg } / { date, calories }, as the website sends them
     assert "{ date: w.day, kg: w.kg }" in source and "{ date: d.day, calories: d.calories }" in source
 
@@ -399,19 +413,17 @@ def test_the_checkins_cadence_calories_and_streak_are_the_websites():
 
 
 def test_the_checkins_photos_are_what_the_server_takes():
-    from api import photos
-    import checkin_analyzer
     source = text(MOBILE / "src" / "api" / "coaching.ts")
     angles = re.search(r"export type PhotoAngle = (.*?);", source).group(1)
-    assert tuple(re.findall(r"'(\w+)'", angles)) == photos.ANGLES
-    route = text(ROOT / "api" / "routes" / "photos.py")
+    assert tuple(re.findall(r"'(\w+)'", angles)) == tuple(edge_list("_shared/photos.ts", "ANGLES"))
+    route = edge("api/routes/photos.ts")
     for field in ("photo", "angle", "date"):
         assert f"form.append('{field}'" in source, field
-        assert f'"{field}"' in route, field
-    assert "/api/checkin/photo" in source and '"/api/checkin/photo"' in route
+        assert f'form.get("{field}")' in route, field
+    assert "/api/checkin/photo" in source and "/api/checkin/photo" in edge_routes()
     # the wait leaves room for the model's own cap plus the upload and the trip
     timeout = int(re.search(r"CHECKIN_TIMEOUT_MS = ([0-9_]+);", source).group(1).replace("_", ""))
-    assert timeout >= checkin_analyzer.CHECKIN_ANALYSIS_TIMEOUT_SECONDS * 1000 + 15_000
+    assert timeout >= edge_number("_shared/checkin.ts", "CHECKIN_TIMEOUT_MS") + 15_000
 
 
 def test_the_checkin_saves_into_columns_that_exist():
@@ -430,13 +442,12 @@ def test_the_checkin_saves_into_columns_that_exist():
 # -- friends, blocking and reporting agree with the server and the website ------------------------------------------------------------
 
 def test_the_report_reasons_and_endpoints_are_the_servers():
-    from api import social
     source = text(MOBILE / "src" / "api" / "social.ts")
     reasons = re.search(r"export const REPORT_REASONS = \[(.*?)\] as const;", source, re.S).group(1)
-    assert tuple(re.findall(r"'(\w+)'", reasons)) == social.REPORT_REASONS
-    route = text(ROOT / "api" / "routes" / "social.py")
+    assert tuple(re.findall(r"'(\w+)'", reasons)) == tuple(edge_list("_shared/social.ts", "REPORT_REASONS"))
+    served = edge_routes()
     for path in re.findall(r"'(/api/(?:friends|safety)[^']*)'", source):
-        assert f'"{path}"' in route, path
+        assert path in served, path
     for field in ("user_id", "reason", "code"):
         assert f"{field}" in source
     sheet = text(MOBILE / "src" / "features" / "social" / "SafetySheet.tsx")
@@ -446,9 +457,8 @@ def test_the_report_reasons_and_endpoints_are_the_servers():
 
 
 def test_the_friend_qr_is_the_websites_link_and_the_code_limit_is_the_servers():
-    from api import social
     logic = text(MOBILE / "src" / "logic" / "social.ts")
-    assert f"MAX_FRIEND_CODE_CHARS = {social.MAX_FRIEND_CODE_CHARS};" in logic
+    assert f"MAX_FRIEND_CODE_CHARS = {edge_number('_shared/social.ts', 'MAX_FRIEND_CODE_CHARS')};" in logic
     assert "/friends?add=${encodeURIComponent(code)}" in logic
     assert 'friends?add={' in text(ROOT / "app.py")        # the website's own QR encodes the same page
 
@@ -472,26 +482,27 @@ def test_every_place_another_persons_name_is_shown_can_report_and_block_them():
 
 def test_the_challenge_exercises_seconds_and_endpoints_are_the_servers():
     import video_trimmer
-    from api.routes import social as routes
     logic = text(MOBILE / "src" / "logic" / "challenges.ts")
     listed = re.search(r"export const CHALLENGE_EXERCISES = \[(.*?)\] as const;", logic, re.S).group(1)
-    assert re.findall(r"'(\w+)'", listed) == routes.CHALLENGE_ORDER
+    server = re.search(r"export const CHALLENGE_EXERCISES[^=]*= \{(.*?)\}", edge("_shared/social.ts"), re.S).group(1)
+    assert re.findall(r"'(\w+)'", listed) == re.findall(r"(\w+):", server)
     assert f"CHALLENGE_SECONDS = {video_trimmer.CHALLENGE_SECONDS};" in logic
     api = text(MOBILE / "src" / "api" / "challenges.ts")
-    route = text(ROOT / "api" / "routes" / "social.py")
+    served = edge_routes()
+    route = edge("api/routes/social.ts")
     for path in ("/api/challenges/today", "/api/challenges", "/api/leaderboard"):
-        assert f"'{path}'" in api and f'"{path}"' in route, path
-    assert "/api/challenges/${encodeURIComponent(String(challengeId))}/submit" in api and '"/api/challenges/<int:challenge_id>/submit"' in route
-    assert "form.append('video'" in api and 'request.files.get("video")' in route
+        assert f"'{path}'" in api and path in served, path
+    assert "/api/challenges/${encodeURIComponent(String(challengeId))}/submit" in api and "/api/challenges/<int:challenge_id>/submit" in served
+    assert "form.append('video'" in api and '"video")' in route
     for key in ("limitReached", "total_reps", "totalEntries", "myRank", "attempted"):
-        assert key in api and key in route + text(ROOT / "api" / "social.py"), key
+        assert key in api and key in route + edge("_shared/social.ts"), key
 
 
 def test_the_leaderboard_scopes_and_size_are_the_websites():
-    from api import social
     logic = text(MOBILE / "src" / "logic" / "challenges.ts")
     assert re.search(r"export type LeaderboardScope = 'friends' \| 'global';", logic)
-    assert set(social.LEADERBOARD_SCOPES) == {"friends", "global"}
+    board = re.search(r"export async function repsBoard.*?\n}\n", edge("_shared/social.ts"), re.S).group(0)
+    assert 'scope !== "global"' in board, "the server reads 'global' as everyone and anything else as friends"
     assert "LEADERBOARD_LIMIT = 25;" in logic and "const LB_LIMIT = 25;" in text(ROOT / "templates" / "challenges.html")
     assert "DEFAULT_SCOPE: LeaderboardScope = 'global'" in logic and 'let lbScope = "global";' in text(ROOT / "templates" / "challenges.html")
 
@@ -508,18 +519,19 @@ def test_the_challenge_recording_is_muted_and_the_camera_text_says_why():
 # -- the HYROX race tracker agrees with the server and the website ---------------------------------------------------------------------
 
 def test_the_hyrox_choices_and_flag_thresholds_are_the_servers():
-    from api import social
     logic = text(MOBILE / "src" / "logic" / "hyrox.ts")
 
     def listed(name):
         return re.findall(r"'(\w+)'", re.search(rf"export const {name} = \[(.*?)\] as const;", logic, re.S).group(1))
 
-    assert tuple(listed("GENDERS")) == social.HYROX_GENDERS
-    assert tuple(listed("CATEGORIES")) == social.HYROX_CATEGORIES
-    assert tuple(listed("FORMATS")) == social.HYROX_FORMATS
+    assert listed("GENDERS") == edge_list("_shared/social.ts", "HYROX_GENDERS")
+    assert listed("CATEGORIES") == edge_list("_shared/social.ts", "HYROX_CATEGORIES")
+    assert listed("FORMATS") == edge_list("_shared/social.ts", "HYROX_FORMATS")
     block = re.search(r"export const FLAG_THRESHOLD_SECONDS.*?\};", logic, re.S).group(0)
     found = {k: int(a) * 60 for k, a in re.findall(r"'([a-z]+\|[a-z]+)': (\d+) \* 60", block)}
-    assert found == social.HYROX_MIN_PLAUSIBLE_SECONDS      # a time the app flags is exactly a time the server refuses
+    server_block = re.search(r"export const HYROX_MIN_PLAUSIBLE_SECONDS.*?\};", edge("_shared/social.ts"), re.S).group(0)
+    server = {k: int(a) * 60 for k, a in re.findall(r'"([a-z]+\|[a-z]+)": (\d+) \* 60', server_block)}
+    assert server and found == server      # a time the app flags is exactly a time the server refuses
 
 
 def test_hyrox_races_are_saved_into_columns_that_exist():
@@ -536,24 +548,25 @@ def test_hyrox_races_are_saved_into_columns_that_exist():
 
 def test_the_hyrox_leaderboard_post_matches_the_route_and_the_trademark_notice_is_shown():
     api = text(MOBILE / "src" / "api" / "hyrox.ts")
-    route = text(ROOT / "api" / "routes" / "social.py")
-    assert "'/api/hyrox/results'" in api and '"/api/hyrox/results"' in route
+    assert "'/api/hyrox/results'" in api and "/api/hyrox/results" in edge_routes()
+    server = edge("api/routes/social.ts") + edge("_shared/social.ts")
     for field in ("gender", "category", "format", "total_seconds"):
-        assert field in api and f'"{field}"' in text(ROOT / "api" / "social.py"), field
+        assert field in api and field in server, field
     assert "hyrox.trademarkNote" in text(MOBILE / "src" / "features" / "hyrox" / "HyroxScreen.tsx")
     assert "not affiliated with, endorsed or sponsored by HYROX" in text(MOBILE / "src" / "i18n" / "en.json")
 
 
 def test_the_hyrox_board_and_analysis_calls_match_the_routes():
     api = text(MOBILE / "src" / "api" / "hyrox.ts")
-    social_route = text(ROOT / "api" / "routes" / "social.py")
-    planning_route = text(ROOT / "api" / "routes" / "planning.py")
-    assert "'/api/hyrox/leaderboard'" in api and '"/api/hyrox/leaderboard"' in social_route
-    assert "'/api/hyrox/analyze'" in api and '"/api/hyrox/analyze"' in planning_route
+    served = edge_routes()
+    social_side = edge("api/routes/social.ts") + edge("_shared/social.ts")
+    planning_side = edge("api/routes/planning.ts") + edge("_shared/hyrox.ts")
+    assert "'/api/hyrox/leaderboard'" in api and "/api/hyrox/leaderboard" in served
+    assert "'/api/hyrox/analyze'" in api and "/api/hyrox/analyze" in served
     for field in ("gender", "category", "format", "user_id", "best_seconds", "totalEntries"):
-        assert field in api and field in social_route + text(ROOT / "api" / "social.py"), field
+        assert field in api and field in social_side, field
     for field in ("segments", "overall_detail", "tips", "limited"):
-        assert field in api and field in planning_route, field
+        assert field in api and field in planning_side, field
     assert "total_seconds" in api and "total_seconds" in text(ROOT / "hyrox_coach.py")
     logic = text(MOBILE / "src" / "logic" / "hyrox.ts")
     assert "export const BOARD_TABS" in logic and re.findall(r"\{ category: '(\w+)', format: '(\w+)' \}", logic.split("BOARD_TABS")[1].split("];")[0]) == [("open", "singles"), ("pro", "singles"), ("open", "doubles"), ("pro", "doubles")]

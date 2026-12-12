@@ -1,4 +1,4 @@
-/** The split planner route (api/routes/planning.py). */
+/** The split planner route (supabase/functions/api/routes/planning.ts). */
 import { parseGenerated, type Generated } from '../logic/splitPlan';
 import { ApiError, type Api } from './client';
 
