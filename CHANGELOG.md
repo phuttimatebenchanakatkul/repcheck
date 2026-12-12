@@ -2,6 +2,34 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.57.0.0] - 2026-12-12
+
+### Added
+
+Limits on how much one account can store in the new Supabase database. The app writes its food log, workouts, weights and chats
+straight into the database, so the website's own limits stopped applying there. Now the database enforces them itself.
+
+- **The website's numbers, back:** 200 food entries and 200 workout entries a day, 500 food favourites, 500 exercise favourites and
+  500 HYROX races. Where the website had no limit there is now a loose backstop far above real use (for example 50 sets per
+  exercise, 100 splits per race, 50,000 food entries per account), and no single entry may be bigger than 64 KB (the biggest real
+  one today is about 1.6 KB).
+- **Only the app is limited.** The server and the launch-day import write as the database owner, so an old account always
+  moves across whole, whatever its size. An account that arrives above a limit keeps everything and can still edit it; it just
+  can't add more there.
+- **A refused save is final, not retried.** The database answers with a plain "you've reached the maximum" error (HTTP 400), which
+  the app's save queue treats as final instead of retrying it for ever.
+- **Proven live** against the real project with throwaway accounts: 15 new tests (every limit at its edge, a batch that would
+  cross a limit refused whole, edits on a full day, moving an entry onto a full day, twelve saves at once with room for five,
+  the server and import paths unlimited, oversized rows), plus a mutation run on the live migration. The existing 155 isolation
+  tests still pass.
+
+### Worth knowing
+
+- The numbers were the recommended default (the website's own), picked while you were away. They are easy to change before
+  launch, since no real accounts are in the project yet: say the word and they go in a new migration.
+- The app doesn't yet show a message when a save hits a limit; the refused save sits in its failed-saves list. Nobody can reach
+  these limits in normal use.
+
 ## [0.56.0.0] - 2026-11-01
 
 ### Added
