@@ -14,6 +14,7 @@ export class ConfigError extends Error {}
 export interface RawEnv {
   EXPO_PUBLIC_SUPABASE_URL?: string;
   EXPO_PUBLIC_SUPABASE_KEY?: string;
+  /** Optional: overrides the default `<EXPO_PUBLIC_SUPABASE_URL>/functions/v1`. */
   EXPO_PUBLIC_API_URL?: string;
 }
 
@@ -48,17 +49,21 @@ function parseUrl(name: string, value: string, allowLocal: boolean): string {
 }
 
 export function readConfig(env: RawEnv): Config {
-  const missing = (['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_KEY', 'EXPO_PUBLIC_API_URL'] as const).filter((name) => !env[name]?.trim());
+  const missing = (['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_KEY'] as const).filter((name) => !env[name]?.trim());
   if (missing.length) throw new ConfigError(`missing ${missing.join(', ')} (see .env.example)`);
 
   const supabaseKey = env.EXPO_PUBLIC_SUPABASE_KEY!.trim();
   if (supabaseKey.startsWith('sb_secret_') || jwtRole(supabaseKey) === 'service_role') {
     throw new ConfigError('EXPO_PUBLIC_SUPABASE_KEY is a SECRET key: it would ship inside the app. Use the publishable key.');
   }
+  const supabaseUrl = parseUrl('EXPO_PUBLIC_SUPABASE_URL', env.EXPO_PUBLIC_SUPABASE_URL!.trim(), false);
+  // The server is the project's own Edge Function (`<project>/functions/v1`, routes `/api/...`). EXPO_PUBLIC_API_URL is only an
+  // override, for pointing a development build at a locally served function.
+  const override = env.EXPO_PUBLIC_API_URL?.trim();
   return {
-    supabaseUrl: parseUrl('EXPO_PUBLIC_SUPABASE_URL', env.EXPO_PUBLIC_SUPABASE_URL!.trim(), false),
+    supabaseUrl,
     supabaseKey,
-    apiUrl: parseUrl('EXPO_PUBLIC_API_URL', env.EXPO_PUBLIC_API_URL!.trim(), true),
+    apiUrl: override ? parseUrl('EXPO_PUBLIC_API_URL', override, true) : `${supabaseUrl}/functions/v1`,
   };
 }
 

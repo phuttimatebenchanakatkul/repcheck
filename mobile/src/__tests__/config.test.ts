@@ -21,13 +21,21 @@ describe('readConfig', () => {
     });
   });
 
-  it.each(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_KEY', 'EXPO_PUBLIC_API_URL'] as const)('names %s when it is missing or blank', (name) => {
+  it.each(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_KEY'] as const)('names %s when it is missing or blank', (name) => {
     expect(() => readConfig({ ...GOOD, [name]: undefined })).toThrow(new RegExp(name));
     expect(() => readConfig({ ...GOOD, [name]: '   ' })).toThrow(new RegExp(name));
   });
 
   it('lists every missing name at once', () => {
-    expect(() => readConfig({})).toThrow(/EXPO_PUBLIC_SUPABASE_URL.*EXPO_PUBLIC_SUPABASE_KEY.*EXPO_PUBLIC_API_URL/);
+    expect(() => readConfig({})).toThrow(/EXPO_PUBLIC_SUPABASE_URL.*EXPO_PUBLIC_SUPABASE_KEY/);
+  });
+
+  it('defaults the API to the project\'s Edge Function, and lets a development build override it', () => {
+    const { EXPO_PUBLIC_API_URL: _omitted, ...noApi } = GOOD;
+    expect(readConfig(noApi).apiUrl).toBe('https://abc.supabase.co/functions/v1');
+    expect(readConfig({ ...noApi, EXPO_PUBLIC_SUPABASE_URL: 'https://abc.supabase.co//' }).apiUrl).toBe('https://abc.supabase.co/functions/v1');
+    expect(readConfig({ ...noApi, EXPO_PUBLIC_API_URL: '   ' }).apiUrl).toBe('https://abc.supabase.co/functions/v1');
+    expect(readConfig({ ...GOOD, EXPO_PUBLIC_API_URL: 'http://localhost:54321/functions/v1' }).apiUrl).toBe('http://localhost:54321/functions/v1');
   });
 
   it('refuses a secret key, in either of its forms: it would ship inside the app', () => {
