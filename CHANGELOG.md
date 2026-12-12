@@ -2,6 +2,19 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.58.1.0] - 2026-12-12
+
+### Fixed
+
+Running the app in a browser (`npx expo start`, then the localhost page) crashed on load with "getValueWithKeyAsync is not a function": the app keeps your login in the phone's Keychain, and a browser has none.
+The browser build now keeps it in the page's own storage, and an address that matches no screen (the bare `localhost:8081/`) now lands on sign-in instead of "Unmatched Route".
+The phone build was never affected by either.
+
+### Worth knowing
+
+- The app needs `mobile/.env` with `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` (the publishable key); without it it shows a configuration error. `mobile/.env.example` says which. The server address needs no setting.
+- In a browser the app can sign in but then cannot reach the server, because the browser blocks a localhost page from calling it (no cross-origin permission). A phone is not subject to that rule. This was checked live: the browser's sign-in worked, its server call was blocked, and the same server answers from a script.
+
 ## [0.58.0.0] - 2026-12-12
 
 ### Changed
