@@ -837,7 +837,7 @@ the tests (`deno test`, run through `npx deno`) use fakes and need no network.
   launch, which is legal wording and was deliberately NOT done here. And App Store Connect still needs a hosted privacy-policy URL (Apple opens it without the app): once the Render website
   goes, that is `marketing/privacy.html`; the in-app copy is for people already in the app. The friend-invite link the app shares still points at the website (`WEBSITE_URL` in
   `mobile/src/links.ts`), which needs its own answer (a universal link) before the website goes.
-- **8h3, the switch (waits on James's deploy):** `supabase login`, the secrets, `supabase functions deploy api --no-verify-jwt --project-ref edktymiqqgqmzaxckfzc`; then
+- **8h3, the switch (the function was DEPLOYED by James on 2026-12-12 and answers; the app switch is what is left):** `supabase login`, the secrets, `supabase functions deploy api --no-verify-jwt --project-ref edktymiqqgqmzaxckfzc`; then
   `EXPO_PUBLIC_API_URL` defaults to the functions address, Flask (`api/`, `Dockerfile.api`, `requirements-api.txt`) is deleted, and `CLAUDE.md` and this plan are rewritten. Flipping the
   app before the function is deployed would break it.
 

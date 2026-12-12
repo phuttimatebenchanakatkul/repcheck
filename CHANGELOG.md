@@ -2,6 +2,15 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.57.1.0] - 2026-12-12
+
+### Fixed
+
+The new Supabase server is now deployed (you ran the deploy). The first attempt failed because the deploy tool did not know where the server's
+code dependencies are listed; `supabase/config.toml` now points at them, so `supabase functions deploy api` works from a clean checkout.
+Checked live: the server answers its health check, refuses a request with no login, and accepts a real signed-in account (creating and reading
+back its profile; the test account was removed afterwards). The app still talks to the old Render server until the switch-over.
+
 ## [0.57.0.0] - 2026-12-12
 
 ### Added
