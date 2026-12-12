@@ -938,15 +938,38 @@ coaching-profile rule, the analyze-chat ownership rule. Every table also has an
 `extra jsonb` column: a field the importer does not recognise is kept there, so
 nothing is dropped.
 
-**Not carried over, deliberately, until you decide:** the 2 MiB-per-key and
-200-entries-per-day ceilings (`MAX_SYNC_VALUE_BYTES`, `/api/workout/log-day`) and
-`PER_USER_LIMITS`. The app can now write these tables directly, so a per-user
-ceiling has to be chosen again, in the database.
+**Per-account ceilings (v0.57.0.0, migration `row_limits`).** The website's
+2 MiB-per-key and 200-entries-per-day ceilings (`MAX_SYNC_VALUE_BYTES`,
+`/api/workout/log-day`) and `PER_USER_LIMITS` are back, enforced in the database
+because the app writes these tables directly. Only the app's role (`authenticated`)
+is held to them: the Edge Function, Flask and the importer write as the owner and
+keep their own rules, so an old account imports whole whatever its size. The numbers
+(the website's where it had one, loose backstops elsewhere):
+
+| Ceiling | Value |
+|---|---|
+| Food entries, workout entries | 200 a day; 50,000 per account |
+| Sets | 50 per exercise; 250,000 per account |
+| HYROX race splits | 100 per race; 50,000 per account |
+| HYROX races, food favourites, exercise favourites | 500 per account |
+| Weight entries, day-status overrides, analyze log, each chat | 20,000 per account |
+| Activity days | 50,000 per account |
+| Any row the app writes (as JSON) | 64 KiB (the largest real entry is about 1.6 KB) |
+
+A refusal is SQLSTATE `P0001` with hint `row_limit`, which PostgREST answers with
+HTTP 400; the app's outbox treats a 4xx as final and drops the write into its failed
+list, where a 429 or 5xx would be retried for ever. An upsert that only edits a row is
+never refused for the count, and an UPDATE is checked only for a group (a day, an
+exercise, a race) it makes bigger, so an account imported above a ceiling can still
+edit what it has. A lock per (table, account) stops two simultaneous saves both
+slipping under the ceiling. Live tests: `tests/test_supabase_row_limits.py`. The app
+does not yet SHOW the refusal (the failed write sits in the outbox's failed list); a
+message for it belongs with the screen that writes the table, if anyone ever reaches one.
 
 ## Phase 1 status (2026-10-25)
 
 **Built and applied to the Supabase project:** seven migrations in
-`supabase/migrations/`.
+`supabase/migrations/` (an eighth, `row_limits`, came later: see "Per-account ceilings").
 
 1. `core_tables`: profiles and the tables that were already real SQLite tables.
 2. `user_data_tables`: the `user_data` blobs as tables, plus the coaching-profile
@@ -1150,7 +1173,8 @@ copy was removed after testing because this project becomes production.
    but the repo is public, so still keep it outside. Then copy the Render disk's
    `progress_photos/` and `analyze_videos/` next to it (see "Running it") and run
    `--dry-run --files-dir` on both before anything else.
-2. Per-user row ceilings for the directly-writable tables (above).
+2. ~~Per-user row ceilings for the directly-writable tables.~~ Done in v0.57.0.0 with the
+   website's own numbers (see "Per-account ceilings"); change them in a new migration if you want others.
 3. Legacy `hour` entries: leave at midnight, or convert `hour` into a time.
 4. **Sign-up and the display-name filter** (App Review 1.2): resolved by construction, see
    "The Flask port". An account created straight against Supabase Auth has no profile and so

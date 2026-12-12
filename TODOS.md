@@ -28,6 +28,11 @@
 
 ### Per-user row ceilings for directly-writable tables
 
+**Fixed in v0.57.0.0 (2026-12-12)** -- `supabase/migrations/20261212100000_row_limits.sql` puts the website's numbers back
+(200 food or workout entries a day, 500 favourites and HYROX races) plus loose per-account backstops and 64 KiB per row, for the
+app's role only. Applied to the project; live tests in `tests/test_supabase_row_limits.py`. The table is in `MOBILE_APP_PLAN.md`,
+"Per-account ceilings".
+
 **What:** The old server capped each synced key at 2 MiB and a workout day at 200 entries, and `PER_USER_LIMITS` bounded other tables. The app will write the user-data tables directly, so none of those limits exist in the database.
 
 **Why:** A user (or a bug) can fill their own tables without bound; every list read pays for it, and the Data API already pages at 1000 rows.
@@ -35,7 +40,7 @@
 **Context:** Choose ceilings and enforce them in the database (a trigger or policy), not in the app. Listed in `MOBILE_APP_PLAN.md` under open decisions.
 
 **Effort:** M
-**Priority:** P2
+**Priority:** P2 (resolved)
 **Depends on:** Product decision on the numbers
 
 ### Email verification and provider linking for migrated accounts
