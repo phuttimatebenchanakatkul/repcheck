@@ -240,6 +240,23 @@
     </aside>
 
     <main class="main">
+      {% if site_mode == "read_only" %}
+      {# Launch day (site_mode.py): every write is refused, so say so on every page. #}
+      <div class="site-mode-banner" role="status" data-site-mode-banner style="margin:8px 12px;padding:10px 14px;border-radius:12px;background:#fff4d6;color:#5a4300;font-size:14px;line-height:1.4">
+        <span data-lang-en>RepCheck is moving to its new app. Your data is safe, but changes are paused and won't be saved.</span>
+        <span data-lang-th hidden>RepCheck กำลังย้ายไปยังแอปใหม่ ข้อมูลของคุณปลอดภัย แต่ตอนนี้การเปลี่ยนแปลงจะไม่ถูกบันทึก</span>
+        <script>
+          // No document.currentScript: pagenav re-runs this through new Function, where it is null.
+          (function () {
+            if (localStorage.getItem("repcheck_language") !== "th") return;
+            document.querySelectorAll("[data-site-mode-banner]").forEach(function (b) {
+              b.querySelector("[data-lang-en]").hidden = true;
+              b.querySelector("[data-lang-th]").hidden = false;
+            });
+          })();
+        </script>
+      </div>
+      {% endif %}
       {# Pages that want a chrome-free, full-height surface (e.g. the Coach
          chat) override this whole block with nothing. #}
       {% block topbar %}

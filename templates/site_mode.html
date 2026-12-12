@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" class="auth-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RepCheck</title>
+  {# Launch day (site_mode.py). Standalone, like login.html: no app shell, no
+     i18n.js (its keys feed the native app's generated strings), so the two
+     languages are both here and the saved choice picks one. #}
+  <script>
+    (function () {
+      if (localStorage.getItem("repcheck_theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      if (localStorage.getItem("repcheck_language") === "th") {
+        document.documentElement.setAttribute("lang", "th");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ asset_url('fonts.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='logo-mark.png') }}">
+  <link rel="stylesheet" href="{{ asset_url('auth.css') }}">
+  <style>
+    html[lang="th"] .site-mode-en, html:not([lang="th"]) .site-mode-th { display: none; }
+    .site-mode-card { text-align: center; }
+    .site-mode-card .auth-submit-btn { display: block; text-decoration: none; margin-top: 18px; }
+  </style>
+</head>
+<body class="auth-body">
+  <div class="auth-wrap">
+    <img class="auth-logo" src="{{ url_for('static', filename='logo-full.png') }}" alt="RepCheck">
+    <div class="auth-card site-mode-card" data-site-mode="{{ mode }}">
+      {% if mode == "moved" %}
+        <div class="site-mode-en">
+          <h1 class="auth-heading">RepCheck has a new app</h1>
+          <p class="auth-sub">Update RepCheck in the App Store to keep going. Your account and everything you've logged come with you: sign in with the same email.</p>
+          <a class="auth-submit-btn" href="https://apps.apple.com/search?term=RepCheck">Open the App Store</a>
+        </div>
+        <div class="site-mode-th">
+          <h1 class="auth-heading">RepCheck มีแอปใหม่แล้ว</h1>
+          <p class="auth-sub">อัปเดต RepCheck ใน App Store เพื่อใช้งานต่อ บัญชีและทุกอย่างที่คุณบันทึกไว้จะย้ายไปด้วย เข้าสู่ระบบด้วยอีเมลเดิม</p>
+          <a class="auth-submit-btn" href="https://apps.apple.com/search?term=RepCheck">เปิด App Store</a>
+        </div>
+      {% else %}
+        <div class="site-mode-en">
+          <h1 class="auth-heading">Changes are paused</h1>
+          <p class="auth-sub">RepCheck is moving to its new app. Your data is safe, but changes are paused and won't be saved. Check back soon.</p>
+          <a class="auth-submit-btn" href="{{ url_for('home') }}">Back to RepCheck</a>
+        </div>
+        <div class="site-mode-th">
+          <h1 class="auth-heading">หยุดการบันทึกชั่วคราว</h1>
+          <p class="auth-sub">RepCheck กำลังย้ายไปยังแอปใหม่ ข้อมูลของคุณปลอดภัย แต่ตอนนี้การเปลี่ยนแปลงจะไม่ถูกบันทึก โปรดกลับมาใหม่เร็ว ๆ นี้</p>
+          <a class="auth-submit-btn" href="{{ url_for('home') }}">กลับไปที่ RepCheck</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

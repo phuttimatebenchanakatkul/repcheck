@@ -39,6 +39,8 @@ from flask import (
 )
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
+import site_mode
+
 from database import (
     auth_throttle_check,
     auth_throttle_clear,
@@ -361,6 +363,9 @@ def google_callback():
         email = info.get("email") if info.get("email_verified") else None
         user = get_user_by_email(email) if email else None
         if not user:
+            if current_app.config.get("SITE_MODE"):
+                # Launch day (site_mode.py): an account made now would miss the export.
+                return render_template("login.html", error=site_mode.NEW_ACCOUNTS_PAUSED, **_auth_context()), 503
             user_id = create_oauth_user(
                 # Passed raw, including a missing, empty, whitespace-only or
                 # blocked name: database.oauth_display_name() is the one place
@@ -646,6 +651,9 @@ def apple_callback():
             # the new account either, or it collides with the UNIQUE index
             # held by whoever registered it properly. create_oauth_user
             # synthesises a placeholder address in that case.
+            if current_app.config.get("SITE_MODE"):
+                # Launch day (site_mode.py): an account made now would miss the export.
+                return render_template("login.html", error=site_mode.NEW_ACCOUNTS_PAUSED, **_auth_context()), 503
             user_id = create_oauth_user(
                 email,
                 _apple_display_name(payload.get("user")),

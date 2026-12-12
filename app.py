@@ -45,6 +45,7 @@ from werkzeug.utils import secure_filename
 from analyze_chat import get_analysis_chat_reply
 from analyze_food_gemini import FoodAnalysisError, analyze_food_photo
 from auth import auth_bp, current_user, APPLE_STATE_MAX_AGE
+import site_mode
 from hyrox_coach import get_hyrox_race_analysis
 from barcode_scanner import (
     BarcodeScanError,
@@ -233,6 +234,8 @@ SECTION_ICONS = {
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
+# Launch day (site_mode.py): read_only while the final export is taken, then moved. A typo refuses to boot.
+app.config["SITE_MODE"] = site_mode.from_env()
 
 # Signs the login session cookie (and the coach chat's per-session message
 # cap). Identity comes straight back out of that cookie -- auth.py's
@@ -423,11 +426,39 @@ _PUBLIC_ENDPOINTS = frozenset({
 
 
 @app.before_request
+def _apply_site_mode():
+    """Launch day (site_mode.py). Deliberately the FIRST before_request hook: a
+    refused or replaced request must not reach the purge sweep, the page-view
+    counter or the route."""
+    mode = app.config.get("SITE_MODE", site_mode.NORMAL)
+    if mode == site_mode.NORMAL or request.endpoint in site_mode.ALWAYS_OPEN_ENDPOINTS:
+        return None
+    wants_json = request.path.startswith("/api/") or request.is_json
+    if mode == site_mode.MOVED:
+        if wants_json:
+            response = jsonify({"error": site_mode.MOVED_MESSAGE, "moved": True})
+            response.status_code = 410
+        else:
+            response = make_response(render_template("site_mode.html", mode=mode), 200)
+    elif request.method in site_mode.SAFE_METHODS:
+        return None
+    elif wants_json:
+        response = jsonify({"error": site_mode.READ_ONLY_MESSAGE, "readOnly": True})
+        response.status_code = 503
+    else:
+        response = make_response(render_template("site_mode.html", mode=mode), 503)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.before_request
 def _sweep_deleted_accounts():
-    """Hourly lazy purge (see run_deletion_purge). Deliberately the first
-    before_request hook and deliberately cheap: the common case is a single
-    indexed SELECT that matches nothing."""
+    """Hourly lazy purge (see run_deletion_purge). Deliberately cheap: the
+    common case is a single indexed SELECT that matches nothing. Off on launch
+    day, when the database must stay exactly what the export copies."""
     global _last_purge_sweep
+    if app.config.get("SITE_MODE"):
+        return
     now = time.monotonic()
     if now - _last_purge_sweep < _PURGE_SWEEP_INTERVAL_SECONDS:
         return
@@ -484,8 +515,8 @@ def track_page_view():
     order, and stops if an earlier one returned a response), so it only
     ever fires for requests that were actually allowed through. GET page
     loads only -- static assets, /api/* JSON calls, and form POSTs aren't
-    page views."""
-    if request.method != "GET":
+    page views. Off on launch day (site_mode.py): nothing is written then."""
+    if request.method != "GET" or app.config.get("SITE_MODE"):
         return
     endpoint = request.endpoint
     if not endpoint or endpoint == "static" or request.path.startswith("/api/"):
@@ -638,7 +669,7 @@ def asset_url(filename):
 
 @app.context_processor
 def inject_asset_url():
-    return {"asset_url": asset_url}
+    return {"asset_url": asset_url, "site_mode": app.config.get("SITE_MODE", site_mode.NORMAL)}
 
 
 @app.after_request

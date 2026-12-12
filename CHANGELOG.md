@@ -2,6 +2,22 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.60.0.0] - 2026-12-12
+
+### Added
+
+Launch day's two website switches. One setting on Render, `SITE_MODE`, now takes the website through the switchover the plan describes:
+
+- **`read_only`, while the final copy of everyone's data is taken.** Every page still opens, with a banner (English or Thai) saying changes
+  are paused. Anything that would save is refused, and so are new accounts (sign-up, or a first Google or Apple sign-in), so nothing is written
+  after the copy and lost. People can still sign in, and the owner can still download the database. The hourly account purge and the page-view
+  counter stop too, so the database stays exactly what the copy holds.
+- **`moved`, once the app is out.** Every page is a "RepCheck has a new app" page that sends people to the App Store, in English or Thai. The
+  old iOS app, which shows this website, shows it too, and since the new app replaces it in the same App Store listing, updating is all they do.
+  The old website's data calls answer "gone". Sign-in and the owner's database download keep working for the 30-day rollback window.
+- A mistyped value stops the website from starting, so Render keeps the release before it (which the deploy status shows) instead of
+  running a mode nobody chose. Unset, the website is exactly as before.
+
 ## [0.59.0.0] - 2026-12-12
 
 ### Removed
