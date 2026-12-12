@@ -840,6 +840,10 @@ the tests (`deno test`, run through `npx deno`) use fakes and need no network.
 - **8h3, the switch (the function was DEPLOYED by James on 2026-12-12 and answers; the app switch is what is left):** `supabase login`, the secrets, `supabase functions deploy api --no-verify-jwt --project-ref edktymiqqgqmzaxckfzc`; then
   `EXPO_PUBLIC_API_URL` defaults to the functions address, Flask (`api/`, `Dockerfile.api`, `requirements-api.txt`) is deleted, and `CLAUDE.md` and this plan are rewritten. Flipping the
   app before the function is deployed would break it.
+  **8h3a (v0.58.0.0, done 2026-12-12):** the app's base URL now defaults to `<EXPO_PUBLIC_SUPABASE_URL>/functions/v1` (`mobile/src/config.ts`); `EXPO_PUBLIC_API_URL` is an optional
+  override. **8h3b (left):** delete `api/`, `Dockerfile.api`, `requirements-api.txt` and the Render notes. ~30 files import `api` (`tests/test_api_*.py`, `tests/api_support.py`, the
+  `scripts/edge_golden*.py` that write the golden files, `tests/test_edge_functions.py` and `tests/test_mobile_app.py` for the side-by-side runs): the golden files already hold Python's
+  answers, so the live side-by-side runs become golden-only and the `test_api_*` suites go with the code. Do it as its own change.
 
 **The one hard part.** The form grader (`pipeline.py`, `rep_form_analyzer.py`, `pose_landmarker.py`, `people_detector.py`, `trim_video.py`) trims with
 ffmpeg and counts reps with OpenCV and MediaPipe. An Edge Function has neither. The replacement (decided by James on 2026-11-01) is to give Gemini the whole clip

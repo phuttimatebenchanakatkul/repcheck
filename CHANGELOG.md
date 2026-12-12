@@ -2,6 +2,19 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.58.0.0] - 2026-12-12
+
+### Changed
+
+The native app now talks to the new Supabase server (step 8h3a of moving off Render). Until now every request went to an address you had to set; with nothing
+set it now uses the project's own server at `<your Supabase address>/functions/v1`, so a build needs no extra setting. `EXPO_PUBLIC_API_URL` still works as an
+override for pointing a development build at another address.
+
+- **Proven:** the app's config tests (default, trailing slashes, a blank override, a localhost override) and the whole app check (2,508 tests, type check, lint). The
+  server itself was checked live yesterday against the deployed function: health, a request with no login refused, a real login accepted and a profile created and read back.
+- **Not done yet:** the old Render-style Flask code (`api/`, `Dockerfile.api`, `requirements-api.txt`) is still in the repo. About 30 test and script files use it as the
+  reference the new server is compared against, so deleting it means re-pointing those first (step 8h3b). Nothing runs it any more.
+
 ## [0.57.1.0] - 2026-12-12
 
 ### Fixed
