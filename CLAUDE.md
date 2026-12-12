@@ -44,23 +44,16 @@ behavioural tests (see `tests/test_hyrox_flagged_copy_matches_behavior.py`,
 hand-rolled JS with no module boundary -- when adding one, mutation-check it:
 break the thing it guards and confirm the test actually fails.
 
-`api/` is the native app's Flask API (Supabase Postgres, Auth, Storage); it is NOT the
-website and the website must never import it (a merge to main deploys the website, which
-installs `requirements.txt` only; the API's extra dependencies are in
-`requirements-api.txt`). Its tests: `tests/test_api_auth.py` and
-`tests/test_api_supabase_admin.py` run offline; `tests/test_api_accounts.py` is live like
-the two below. Flask connects as `postgres` (bypasses RLS), so every query must scope itself
-to the caller by hand, and a live test must scope any purge or sweep to the ids it created
-(`purge_due(..., only=[...])`) so it can never touch a real account that happens to be due. The analyze tests hand the app a
-fake grader (`create_app(analyzer=...)`), so they call neither Gemini nor ffmpeg; a real run is a manual smoke test.
-
-`supabase/functions/` is `api/` being ported to Supabase Edge Functions so the native app can leave Render (MOBILE_APP_PLAN.md,
-"Phase 8"). Until the last slice flips the app's base URL, the Flask `api/` above is still what the app talks to, and a route is ported by
-adding it to `supabase/functions/api/routes/` AND keeping the Flask one. Code that touches the database, Gemini or Storage takes it as an
-argument (`Db`/`Tx` in `_shared/db.ts`), so its tests use fakes: `cd supabase/functions && npx deno task test` (a fourth suite; Deno comes
-from npm, no install). `npx deno task test:live` runs the database code against the real project with ONE throwaway user, removed in a
-`finally`. `tests/test_edge_functions.py` pins what must match Flask (limits, messages, every route and method). Placeholders are `$1, $2`
-(not `%s`); like Flask the function connects as `postgres`, so every query scopes itself to the caller by hand.
+`supabase/functions/` is the native app's server: one Supabase Edge Function, `api` (Deno/TypeScript), routes `/api/...` at
+`<project>/functions/v1`, which is the app's default base URL (MOBILE_APP_PLAN.md, "Phase 8"). It replaced a Flask `api/` that was deleted in
+v0.59.0.0; the website never imported either. Code that touches the database, Gemini or Storage takes it as an argument (`Db`/`Tx` in
+`_shared/db.ts`), so its tests use fakes: `cd supabase/functions && npx deno task test` (a fourth suite; Deno comes from npm, no install).
+`npx deno task test:live` runs the database code against the real project with throwaway users, removed in a `finally`. The golden files in
+`supabase/functions/tests/fixtures/` are the Python's answers, frozen when the Flask code went: edit them only on purpose. Data GENERATED from
+the website's Python (`scripts/gen_edge_*.py`) is checked fresh by `tests/test_edge_functions.py`, which also checks every route the app calls is
+served. Placeholders are `$1, $2` (not `%s`); the function connects as `postgres` (bypasses RLS), so every query scopes itself to the caller
+by hand, and a live test must scope any purge or sweep to the ids it created. Deploy (only James can: it needs his Supabase login):
+`npx supabase functions deploy api --no-verify-jwt --project-ref edktymiqqgqmzaxckfzc`; `supabase/config.toml` points it at `functions/deno.json`.
 
 `mobile/` is the native app (Expo SDK 58 / React Native / TypeScript, expo-router), NOT the website: the website
 never imports it and neither Docker image ships it (`.dockerignore`). It has its own checks, run from `mobile/`:

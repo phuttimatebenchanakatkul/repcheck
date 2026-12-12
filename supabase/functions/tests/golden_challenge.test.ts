@@ -1,4 +1,4 @@
-/** The challenge-clip rep counter against answers the PYTHON code gave (scripts/edge_golden.py wrote them; a Python test fails if they go stale). */
+/** The challenge-clip rep counter against answers the PYTHON code gave (written by the Python before the Flask api/ was deleted in v0.59.0.0; the files are now the frozen record). */
 import { assertEquals } from "@std/assert";
 
 import { CHALLENGE_LABELS, CHALLENGE_NUMBERS, CHALLENGE_PROMPTS } from "../_shared/challengeData.ts";

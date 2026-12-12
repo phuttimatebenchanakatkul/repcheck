@@ -2,6 +2,23 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.59.0.0] - 2026-12-12
+
+### Removed
+
+The old Flask server for the app (`api/`) is gone (step 8h3b, the end of moving the app off Render). The app has used the Supabase server since
+v0.58.0.0, and nothing ran the Flask code any more.
+
+- **Deleted:** `api/`, `Dockerfile.api`, `requirements-api.txt`, its 17 test files and their shared helper, and the scripts that only it could run
+  (the ones that wrote the golden files, and the one that wrote the app's report-reader fixtures). The Render service it was prepared for was never created.
+- **Kept, re-pointed:** the app's tests that checked it against the server (upload types, how many analyses are kept, report reasons, chat length,
+  account deletion's 30 days, the coaching choices, check-in photos, friends, challenges, leaderboards, HYROX limits, every route it calls) now read
+  the Supabase server's own code instead of Flask's, so they still fail if the two disagree.
+- **Frozen:** the golden files (the Python's answers that the server's offline tests check against) can no longer be regenerated; they are now
+  the record. The checks that compared the server with Flask line by line went with Flask: that parity was proven when each piece was ported.
+- `scripts/gen_supabase_types.py` (the app's database types) now connects to the database directly.
+- Fixed on the way: a comment added in v0.58.0.0 contained the text `/api/...`, which the route check read as a route the server does not serve; that check had been failing since.
+
 ## [0.58.1.0] - 2026-12-12
 
 ### Fixed

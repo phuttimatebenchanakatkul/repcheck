@@ -1,4 +1,4 @@
-/** The food-scan routes: an AI photo, a barcode's digits, and the online food search. Shapes are api/routes/foods.py's.
+/** The food-scan routes: an AI photo, a barcode's digits, and the online food search. Shapes are supabase/functions/api/routes/foods.ts's.
  *  The phone's own camera reads barcodes, so no photo of one is ever sent: the server's photo decoder (/api/scan-barcode) was not carried over. */
 import { parseScanResult, type ScanResult } from '../logic/scan';
 import { ApiError, type Api } from './client';

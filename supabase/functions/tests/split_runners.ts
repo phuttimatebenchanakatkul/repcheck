@@ -1,4 +1,4 @@
-/** One function per kind of case in the split generator's golden file (scripts/edge_golden.py), used twice: by golden_split.test.ts against the
+/** One function per kind of case in the split generator's golden file (the Python's answers, frozen at v0.59.0.0), used twice: by golden_split.test.ts against the
  *  answers the Python gave, and by parity_more.check.ts for tests/test_edge_functions.py, which runs the same inputs through Python and this side by side. */
 import { customDaysOf, handPicked, optionalPositiveFloat } from "../api/routes/planning.ts";
 import {

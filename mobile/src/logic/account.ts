@@ -1,6 +1,6 @@
 /** Small rules about the account's own settings: how long a deletion can be undone, and how its date reads. */
 
-/** Deleting an account schedules it; it is erased this many days later and can be kept until then (api/accounts.py GRACE_DAYS). */
+/** Deleting an account schedules it; it is erased this many days later and can be kept until then (supabase/functions/_shared/accounts.ts GRACE_DAYS). */
 export const ACCOUNT_GRACE_DAYS = 30;
 
 /** The day a deletion becomes final ("2026-11-26") as a date in the person's language; the text as given when it is not one. */

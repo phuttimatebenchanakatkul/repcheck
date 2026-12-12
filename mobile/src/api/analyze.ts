@@ -1,4 +1,4 @@
-/** The form-analysis routes (api/routes/analyze.py): grade a clip, list past analyses, open one, and get a link that plays its clip. */
+/** The form-analysis routes (supabase/functions/api/routes/analyze.ts): grade a clip, list past analyses, open one, and get a link that plays its clip. */
 import { parseAnalysis, parseHistory, type Analysis, type HistoryEntry } from '../logic/analyzeResult';
 import { ApiError, type Api } from './client';
 
@@ -15,7 +15,7 @@ export interface PickedVideo {
  */
 export const ANALYZE_VIDEO_TIMEOUT_MS = 10 * 60_000;
 
-/** The extensions the server accepts (api/analyze.py ALLOWED_EXTENSIONS and RECORDED_EXTENSIONS); it decides by the name, so the name must carry one. */
+/** The extensions the server accepts (supabase/functions/_shared/analyze.ts ALLOWED_EXTENSIONS and RECORDED_EXTENSIONS); it decides by the name, so the name must carry one. */
 const EXTENSIONS = ['mp4', 'mov', 'm4v', 'avi', 'mkv', 'webm'] as const;
 const BY_MIME: Record<string, string> = {
   'video/mp4': 'mp4',

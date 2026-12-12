@@ -1,4 +1,4 @@
-/** The daily challenge and its leaderboard (api/routes/social.py). */
+/** The daily challenge and its leaderboard (supabase/functions/api/routes/social.ts). */
 import { isChallengeExercise, parseAttempt, type Attempt, type ChallengeExercise, type Leaderboard, type LeaderboardScope, type Standing } from '../logic/challenges';
 import { uploadNameAndType, type PickedVideo } from './analyze';
 import { ApiError, type Api } from './client';

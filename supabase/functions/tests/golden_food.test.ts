@@ -1,4 +1,4 @@
-/** The food code against answers the PYTHON code gave (scripts/edge_golden_food.py wrote them; a Python test fails if they go stale). */
+/** The food code against answers the PYTHON code gave (written by the Python before the Flask api/ was deleted in v0.59.0.0; the files are now the frozen record). */
 import { assertEquals } from "@std/assert";
 
 import { FATSECRET_BARCODE_URL, FATSECRET_FOOD_URL, FATSECRET_TOKEN_URL, MAX_INGREDIENTS } from "../_shared/foodData.ts";

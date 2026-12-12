@@ -57,7 +57,7 @@ export function readConfig(env: RawEnv): Config {
     throw new ConfigError('EXPO_PUBLIC_SUPABASE_KEY is a SECRET key: it would ship inside the app. Use the publishable key.');
   }
   const supabaseUrl = parseUrl('EXPO_PUBLIC_SUPABASE_URL', env.EXPO_PUBLIC_SUPABASE_URL!.trim(), false);
-  // The server is the project's own Edge Function (`<project>/functions/v1`, routes `/api/...`). EXPO_PUBLIC_API_URL is only an
+  // The server is the project's own Edge Function (`<project>/functions/v1`, every route under /api). EXPO_PUBLIC_API_URL is only an
   // override, for pointing a development build at a locally served function.
   const override = env.EXPO_PUBLIC_API_URL?.trim();
   return {

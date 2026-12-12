@@ -1,4 +1,4 @@
-/** The owner's side against answers the PYTHON code gave (scripts/edge_golden.py wrote them; a Python test fails if they go stale). */
+/** The owner's side against answers the PYTHON code gave (written by the Python before the Flask api/ was deleted in v0.59.0.0; the files are now the frozen record). */
 import { assertEquals } from "@std/assert";
 
 import { FEATURE_LABELS, MAX_SOURCE, MODERATED_DISPLAY_NAME, PAGE_LABELS, RANGES, REPORT_PAGE_LIMIT, WAITLIST_LIMIT, WAITLIST_ORIGINS, WAITLIST_WINDOW } from "../_shared/admin.ts";

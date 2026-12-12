@@ -82,7 +82,7 @@ export const MAX_LANE_M = 500;
 
 /**
  * Times at or under these are flagged as unrealistic (far outside what has been achieved even at elite level): kept in the history but
- * never a personal best or on a leaderboard. The server refuses anything faster too (api/social.py HYROX_MIN_PLAUSIBLE_SECONDS).
+ * never a personal best or on a leaderboard. The server refuses anything faster too (supabase/functions/_shared/social.ts HYROX_MIN_PLAUSIBLE_SECONDS).
  */
 export const FLAG_THRESHOLD_SECONDS: Record<string, number> = {
   'men|singles': 50 * 60,

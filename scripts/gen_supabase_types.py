@@ -87,15 +87,22 @@ def generate(conn):
 
 
 def main(argv):
-    from api.db import Database
-    from api.settings import from_env
+    import os
+    import re
 
-    db = Database(from_env().db_url)
-    try:
-        with db.connection() as conn:
-            text = generate(conn)
-    finally:
-        db.close()
+    import psycopg
+    from psycopg.rows import dict_row
+
+    url = os.environ.get("SUPABASE_DB_URL", "")
+    env_file = ROOT / ".env"
+    if not url and env_file.exists():
+        found = re.search(r"^\s*SUPABASE_DB_URL\s*=\s*(.*?)\s*$", env_file.read_text(encoding="utf-8"), re.M)
+        url = found.group(1).strip("\"'") if found else ""
+    if not url:
+        print("SUPABASE_DB_URL is not set (environment or .env)", file=sys.stderr)
+        return 2
+    with psycopg.connect(url, prepare_threshold=None, row_factory=dict_row, sslmode="require") as conn:
+        text = generate(conn)
     if "--check" in argv:
         current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
         if current.replace("\r\n", "\n") != text:

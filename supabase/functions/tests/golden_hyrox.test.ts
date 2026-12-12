@@ -1,4 +1,4 @@
-/** The HYROX race analysis against answers the PYTHON code gave (scripts/edge_golden.py wrote them; a Python test fails if they go stale). */
+/** The HYROX race analysis against answers the PYTHON code gave (written by the Python before the Flask api/ was deleted in v0.59.0.0; the files are now the frozen record). */
 import { assertEquals } from "@std/assert";
 
 import { GEMINI_MODEL } from "../_shared/gemini.ts";

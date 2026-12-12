@@ -1,4 +1,4 @@
-/** The chat routes (api/routes/chat.py) and the Report button's route (api/routes/social.py). */
+/** The chat routes (supabase/functions/api/routes/chat.ts) and the Report button's route (supabase/functions/api/routes/social.ts). */
 import { parseChatReply, type ChatReply, type ReportFeature, type ReportReason } from '../logic/chat';
 import { ApiError, type Api } from './client';
 

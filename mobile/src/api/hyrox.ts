@@ -1,4 +1,4 @@
-/** The HYROX routes that are the server's (api/routes/social.py, planning.py): the leaderboard and the AI's read of a race. Races themselves are the person's own data. */
+/** The HYROX routes that are the server's (supabase/functions/api/routes/social.ts, planning.ts): the leaderboard and the AI's read of a race. Races themselves are the person's own data. */
 import { analysisFromJson, segmentDurations, type HyroxBoard, type Race, type RaceAnalysis } from '../logic/hyrox';
 import { ApiError, type Api } from './client';
 

@@ -1,7 +1,7 @@
 /** Friend codes and how they travel: the website's friends page (templates/friends.html) and /api/friends/qr.png are the originals. */
 import { WEBSITE_URL } from '../links';
 
-/** The longest text the server will look up as a code (api/social.py MAX_FRIEND_CODE_CHARS); a real one is 9. */
+/** The longest text the server will look up as a code (supabase/functions/_shared/social.ts MAX_FRIEND_CODE_CHARS); a real one is 9. */
 export const MAX_FRIEND_CODE_CHARS = 32;
 
 /** What a friend's QR code holds: a link to the add-friend page, so scanning it with any camera lands somewhere useful. */
