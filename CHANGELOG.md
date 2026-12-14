@@ -2,6 +2,21 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.60.0.1] - 2026-12-14
+
+### Fixed
+
+Two tests that failed on a newer machine for reasons that had nothing to do with the code they check.
+
+- **The importer's account test was counting days.** It used a fixed deletion date (2026-10-20) with the real clock, and an account deleted
+  more than 30 days ago is rightly left out of the import, so from 2026-11-19 the test failed by itself. It now fixes the clock, like the
+  importer's other deletion tests.
+- **The form grader's text-pattern test failed on newer Deno.** It compares the server's `\s`, `\d` and `\w` with the Python's for every
+  character, from a golden file made with Unicode 16. Deno 2.9 knows Unicode 17, whose new digits and letters the golden file had never
+  seen. Those, and only those, are now let through (`tests/fixtures/unicode16_unassigned.json`, frozen with the golden file). A disagreement on
+  any character Unicode 16 already had still fails.
+- **Docs:** the app's build setup names two values for expo.dev, not three; the server address comes from the Supabase URL since v0.58.0.0.
+
 ## [0.60.0.0] - 2026-12-12
 
 ### Added

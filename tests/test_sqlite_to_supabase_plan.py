@@ -179,7 +179,9 @@ def test_accounts_carry_their_fields_and_only_real_password_hashes_move(source):
     add_user(c, 2, password_hash=None)
     add_user(c, 3, password_hash="", created_at="garbage")
     c.commit()
-    plan = imp.build_plan(c)
+    # A fixed clock: user 1 asked to be deleted on 2026-10-20 and is still inside the 30-day window on 11-01. With
+    # the real clock the test began failing by itself on 2026-11-19, when that account fell out of the import.
+    plan = imp.build_plan(c, now=imp.dt.datetime(2026, 11, 1, tzinfo=imp.UTC))
     profiles = {p["legacy_user_id"]: p for p in plan.rows["profiles"]}
     assert profiles[1]["id"] == imp.user_uuid(1)
     assert profiles[1]["ai_consent_at"].isoformat() == "2026-10-01T10:00:00+00:00"

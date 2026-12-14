@@ -66,8 +66,24 @@ Deno.test(`golden analyze: the exercise and the file name are accepted or refuse
   }
 });
 
+/** Code points Unicode 16.0 (the Python that wrote the golden file) had not assigned. A newer runtime's tables may give them a
+ *  category (Deno 2.9 knows Unicode 17's new digits and letters), which the golden file cannot judge, so only those are let through. */
+const UNASSIGNED_IN_GOLDEN: number[][] = JSON.parse(await Deno.readTextFile(new URL("./fixtures/unicode16_unassigned.json", import.meta.url))).unassigned;
+
+function inRanges(ranges: number[][], cp: number): boolean {
+  let lo = 0, hi = ranges.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ranges[mid][1] < cp) lo = mid + 1;
+    else if (ranges[mid][0] > cp) hi = mid - 1;
+    else return true;
+  }
+  return false;
+}
+
 Deno.test("golden analyze: the text patterns mean what Python's \\s, \\d and \\w mean, for every code point", () => {
   const mine: Record<string, string> = { "\\s": PY_CLASSES.space, "\\d": `[${PY_CLASSES.digits}]`, "\\w": PY_CLASSES.word };
+  let newer = 0;
   for (const [pattern, ranges] of golden.classes as [string, number[][]][]) {
     const re = new RegExp(`^${mine[pattern]}$`, "u");
     let at = 0;
@@ -75,9 +91,13 @@ Deno.test("golden analyze: the text patterns mean what Python's \\s, \\d and \\w
       if (cp >= 0xD800 && cp <= 0xDFFF) continue;
       while (at < ranges.length && ranges[at][1] < cp) at++;
       const python = at < ranges.length && ranges[at][0] <= cp;
-      if (re.test(String.fromCodePoint(cp)) !== python) throw new Error(`${pattern} differs at U+${cp.toString(16)}: Python ${python}`);
+      if (re.test(String.fromCodePoint(cp)) === python) continue;
+      // A character added after Unicode 16 may match here; one Python matched must always match, and an assigned one must agree.
+      if (!python && inRanges(UNASSIGNED_IN_GOLDEN, cp)) { newer++; continue; }
+      throw new Error(`${pattern} differs at U+${cp.toString(16)}: Python ${python}`);
     }
   }
+  assert(newer < 10000, `${newer} newer code points: the runtime's Unicode is far ahead of the golden file's, check the patterns by hand`);
 });
 
 Deno.test("golden analyze: the numbers and words the routes and the limits share are the Python's", () => {
