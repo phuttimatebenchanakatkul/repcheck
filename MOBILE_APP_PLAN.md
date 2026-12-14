@@ -684,8 +684,9 @@ Apple account, plus a Flask sender), Apple Health (a native module: needs an EAS
 `mobile/eas.json` has three profiles. **development** is a development client for internal distribution (what Expo Go cannot be: Sign in with Apple,
 and later Apple Health and the widget, need native code); **preview** is an internal build of the real app for testers; **production** is the App
 Store build, with the build number counted up by EAS (`appVersionSource: remote`, `autoIncrement`) because the store refuses a number it has seen.
-Each profile reads the EAS environment of the same name, so the three public values (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`,
-`EXPO_PUBLIC_API_URL`, named in `mobile/.env.example`) are set once per environment on expo.dev, never in the file. A test fails if a secret turns up in
+Each profile reads the EAS environment of the same name, so the two public values (`EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY`,
+named in `mobile/.env.example`) are set once per environment on expo.dev, never in the file. (Since v0.58.0.0 the server address is worked out
+from the Supabase URL; `EXPO_PUBLIC_API_URL` is only an override for pointing a build somewhere else, and a store build should not set it.) A test fails if a secret turns up in
 `eas.json`, if the store profile becomes a development client, or if the build number stops counting up.
 
 `npx expo-doctor` now passes 20 of 20: five Expo packages were a patch behind the SDK's pinned versions (`expo`, `expo-camera`, `expo-router`,
@@ -694,8 +695,8 @@ Each profile reads the EAS environment of the same name, so the three public val
 What is still yours, in order (none of it can be done from here):
 
 1. `npx eas-cli login`, then `npx eas-cli init` in `mobile/` (writes the project id into `app.json`; commit it).
-2. On expo.dev, create the three variables above in the **development**, **preview** and **production** environments (the URL and publishable key
-   are public by design; the API URL needs the Render API service from "Deploying `api/` (Render)").
+2. On expo.dev, create the two variables above in the **development**, **preview** and **production** environments (the URL and publishable key
+   are public by design; the server is the Supabase Edge Function, already deployed, so there is no third value).
 3. `npx eas-cli build --profile development --platform ios`, install it on your phone (an internal build needs the phone registered with
    `eas device:create` and an Apple Developer account signed in to EAS), then `npx expo start --dev-client`.
 4. Supabase dashboard: Apple provider, `repcheck://auth-callback` and `repcheck://reset-password` in the redirect URLs, custom SMTP (see "Passwords").
