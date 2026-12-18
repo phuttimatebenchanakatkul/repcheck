@@ -26,6 +26,7 @@ function Gate() {
   const { state } = useAuth();
   const status = state.status;
   const { t } = useTranslation();
+  const { colors } = useTheme();
   // The website's face, Inter. If it cannot load the app carries on in the system face rather than never opening.
   const [fontsLoaded, fontError] = useFonts(interFonts);
   const fontsSettled = fontsLoaded || fontError !== null;
@@ -41,7 +42,7 @@ function Gate() {
     <>
     {status === 'ready' ? <SettingsApplier /> : null}
     {status === 'ready' ? <RemindersScheduler /> : null}
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTitleStyle: { fontFamily: 'Inter_800ExtraBold', fontSize: 17, color: colors.text }, headerTintColor: colors.link }}>
       <Stack.Screen name="legal/[page]" />
       <Stack.Protected guard={status === 'signed-out'}>
         <Stack.Screen name="(auth)" />

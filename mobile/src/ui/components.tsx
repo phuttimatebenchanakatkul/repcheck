@@ -65,18 +65,22 @@ export function Button({
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  tone?: 'primary' | 'plain';
+  /** primary: the blue gradient call to action. solid: the website's white pill in dark (ink pill in light), for account and settings forms. danger / dangerOutline: red. plain: a text button. */
+  tone?: 'primary' | 'plain' | 'solid' | 'danger' | 'dangerOutline';
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
   const off = disabled || loading;
   const primary = tone === 'primary';
+  const fillBg = tone === 'solid' ? colors.text : tone === 'danger' ? colors.red.fill : null;
+  const fillInk = tone === 'solid' ? colors.bg : '#ffffff';
+  const plainInk = tone === 'dangerOutline' ? colors.ink.red : colors.link;
   const label = (
     <>
       {loading ? (
-        <ActivityIndicator color={primary ? '#ffffff' : colors.text} />
+        <ActivityIndicator color={primary || fillBg ? fillInk : colors.text} />
       ) : (
-        <RNText style={withFont([type.rowTitle as TextStyle, { fontSize: primary ? 14.5 : 15, fontWeight: '800', color: primary ? '#ffffff' : colors.link }])}>{title}</RNText>
+        <RNText style={withFont([type.rowTitle as TextStyle, { fontSize: primary ? 14.5 : 15, fontWeight: '800', color: primary ? '#ffffff' : fillBg ? fillInk : plainInk }])}>{title}</RNText>
       )}
     </>
   );
@@ -93,7 +97,7 @@ export function Button({
           {label}
         </LinearGradient>
       ) : (
-        <View style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }}>{label}</View>
+        <View style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl, backgroundColor: fillBg ?? 'transparent', borderWidth: tone === 'dangerOutline' ? 1.5 : 0, borderColor: colors.ink.red, borderRadius: radius.pill }}>{label}</View>
       )}
     </Pressable>
   );
@@ -103,7 +107,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label: stri
   const { colors } = useTheme();
   return (
     <View style={{ gap: space.xs }}>
-      <Text variant="eyebrow" secondary>
+      <Text secondary style={{ fontSize: 13, fontWeight: '700' }}>
         {label}
       </Text>
       <TextInput
@@ -111,7 +115,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label: stri
         placeholderTextColor={colors.textSecondary}
         {...props}
         style={[
-          withFont({ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.md, fontSize: 16, fontWeight: '500' }),
+          withFont({ minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, color: colors.text, paddingHorizontal: space.md, fontSize: 16, fontWeight: '500' }),
           style,
         ]}
       />

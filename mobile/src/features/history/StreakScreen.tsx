@@ -8,6 +8,7 @@ import { addDays, parseIso, toIsoDate } from '@/logic/dates';
 import { calendarSummary, monthDays, monthOf, type Month } from '@/logic/history';
 import { localeFor } from '@/logic/units';
 import { Card, Screen, Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
@@ -31,28 +32,30 @@ export default function StreakScreen() {
   return (
     <Screen>
       <OfflineBanner />
-      <Card>
+      <Card style={{ padding: 20, borderRadius: 28 }}>
         <View style={{ flexDirection: 'row', gap: space.md }}>
-          <View style={{ flex: 1, alignItems: 'center', gap: space.xs }}>
-            <Text variant="title" style={{ fontSize: 26 }} testID="streak-current">
+          <View style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 20, borderRadius: 20, backgroundColor: colors.bg }}>
+            <Icon inner={icons.flame} solid color={colors.text} size={26} />
+            <Text style={{ fontSize: 34, fontWeight: '800', letterSpacing: -1 }} testID="streak-current">
               {streak.data.current}
             </Text>
-            <Text variant="caption" secondary>
+            <Text secondary style={{ fontSize: 13 }}>
               {t('streaks.current')}
             </Text>
           </View>
-          <View style={{ flex: 1, alignItems: 'center', gap: space.xs }}>
-            <Text variant="title" style={{ fontSize: 26 }} testID="streak-longest">
+          <View style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 20, borderRadius: 20, backgroundColor: colors.bg }}>
+            <Icon inner={icons.trophy} color={colors.text} size={26} />
+            <Text style={{ fontSize: 34, fontWeight: '800', letterSpacing: -1 }} testID="streak-longest">
               {streak.data.longest}
             </Text>
-            <Text variant="caption" secondary>
+            <Text secondary style={{ fontSize: 13, textAlign: 'center' }}>
               {t('streaks.longest')}
             </Text>
           </View>
         </View>
       </Card>
 
-      <Text variant="rowTitle" accessibilityRole="header">
+      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.3, marginLeft: 4, marginTop: 8 }}>
         {t('streaks.calendarTitle')}
       </Text>
       <Card>

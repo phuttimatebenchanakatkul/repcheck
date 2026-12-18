@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from '@/i18n';
 import { monthDays, shiftMonth, type Month } from '@/logic/history';
 import { Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
 
@@ -19,7 +20,7 @@ export function MonthNav({ month, latest, earliest, onChange }: { month: Month; 
   const label = useMonthLabel();
   const atLatest = month.year * 12 + month.month >= latest.year * 12 + latest.month;
   const atEarliest = !!earliest && month.year * 12 + month.month <= earliest.year * 12 + earliest.month;
-  const arrow = (name: string, glyph: string, disabled: boolean, to: number) => (
+  const arrow = (name: string, icon: 'chevronLeft' | 'chevronRight', disabled: boolean, to: number) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={name}
@@ -27,18 +28,16 @@ export function MonthNav({ month, latest, earliest, onChange }: { month: Month; 
       disabled={disabled}
       onPress={() => onChange(shiftMonth(month, to))}
       style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.35 : 1 }}>
-      <Text variant="title" style={{ color: colors.text }}>
-        {glyph}
-      </Text>
+      <Icon inner={icons[icon]} color={colors.text} size={18} />
     </Pressable>
   );
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md }}>
-      {arrow(t('app.history.prevMonth'), '‹', atEarliest, -1)}
-      <Text variant="rowTitle" style={{ minWidth: 150, textAlign: 'center' }} accessibilityRole="header">
+      {arrow(t('app.history.prevMonth'), 'chevronLeft', atEarliest, -1)}
+      <Text style={{ minWidth: 150, textAlign: 'center', fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }} accessibilityRole="header">
         {label(month)}
       </Text>
-      {arrow(t('app.history.nextMonth'), '›', atLatest, 1)}
+      {arrow(t('app.history.nextMonth'), 'chevronRight', atLatest, 1)}
     </View>
   );
 }
@@ -91,7 +90,7 @@ export function MonthCalendar({
               borderColor: colors.blue.fill,
               opacity: future ? 0.3 : 1,
             }}>
-            <Text variant="label" style={{ color: active ? '#ffffff' : colors.text }}>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: active ? '#ffffff' : colors.text }}>
               {Number(day.slice(8))}
             </Text>
           </Pressable>

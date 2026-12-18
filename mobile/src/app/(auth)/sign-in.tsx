@@ -12,7 +12,7 @@ import { GOOGLE_ENABLED, signInWithGoogle } from '@/auth/google';
 import { signInWithMigration } from '@/auth/legacy';
 import { useTranslation, type TranslationKey } from '@/i18n';
 import { getSupabase } from '@/supabase/client';
-import { Button, ErrorText, Field, Screen, Text } from '@/ui/components';
+import { Button, Card, ErrorText, Field, Screen, Text } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
 import { space, type } from '@/ui/tokens';
 
@@ -95,10 +95,19 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <View style={{ gap: space.xs, marginTop: space.xl }}>
-        <Text variant="title" style={{ fontSize: 28 }}>
+      <Text accessibilityRole="header" style={{ textAlign: 'center', fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: space.lg, marginBottom: space.md }}>
+        RepCheck
+      </Text>
+      <Card style={{ padding: 28, borderRadius: 28, gap: 16 }}>
+      <View style={{ gap: 8, alignItems: 'center', marginBottom: 4 }}>
+        <Text accessibilityRole="header" style={{ fontSize: 28, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center' }}>
           {signingUp ? t('app.auth.createAccount') : t('app.auth.welcomeBack')}
         </Text>
+        {!signingUp ? (
+          <Text secondary style={{ fontSize: 15, textAlign: 'center' }}>
+            {t('app.auth.loginSub')}
+          </Text>
+        ) : null}
       </View>
 
       {appleAvailable && (
@@ -110,12 +119,25 @@ export default function SignIn() {
           onPress={apple}
         />
       )}
-      {GOOGLE_ENABLED && <Button tone="plain" title={t('app.auth.continueGoogle')} disabled={busy} onPress={() => void run(() => signInWithGoogle(getSupabase()))} />}
+      {GOOGLE_ENABLED && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('app.auth.continueGoogle')}
+          disabled={busy}
+          onPress={() => void run(() => signInWithGoogle(getSupabase()))}
+          style={{ minHeight: 52, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', opacity: busy ? 0.5 : 1 }}>
+          <Text style={{ fontSize: 16, fontWeight: '700' }}>{t('app.auth.continueGoogle')}</Text>
+        </Pressable>
+      )}
 
       {(appleAvailable || GOOGLE_ENABLED) && (
-        <Text variant="caption" secondary style={{ textAlign: 'center' }}>
-          {t('app.auth.or')}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+          <Text secondary style={{ fontSize: 13 }}>
+            {t('app.auth.or')}
+          </Text>
+          <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
+        </View>
       )}
 
       {signingUp && <Field label={t('app.auth.name')} value={name} onChangeText={setName} autoCapitalize="words" autoComplete="name" textContentType="name" maxLength={60} />}
@@ -134,7 +156,7 @@ export default function SignIn() {
       {notice && <Text variant="body">{notice}</Text>}
       <ErrorText>{error}</ErrorText>
       {next && <Button tone="plain" disabled={busy} title={next === 'resend' ? t('app.auth.resend') : t('app.auth.sendReset')} onPress={() => void followUp()} />}
-      <Button title={busy ? t('app.auth.working') : signingUp ? t('app.auth.signUp') : t('app.auth.logIn')} loading={busy} onPress={submit} />
+      <Button tone="solid" title={busy ? t('app.auth.working') : signingUp ? t('app.auth.signUp') : t('app.auth.logIn')} loading={busy} onPress={submit} />
 
       {!signingUp && <Button tone="plain" title={t('app.auth.forgot')} onPress={() => router.push('/reset-password')} />}
 
@@ -148,7 +170,7 @@ export default function SignIn() {
       </View>
 
       {/* App Store Guideline 5.1.2(i): disclosed before the account exists, and it covers all three ways in. */}
-      <RNText style={[type.caption as object, { color: colors.textSecondary, lineHeight: 17 }]}>
+      <RNText style={[type.caption as object, { color: colors.textSecondary, lineHeight: 18, textAlign: 'center' }]}>
         {t('app.auth.consent.pre')}
         <RNText accessibilityRole="link" style={link} onPress={() => router.push({ pathname: '/legal/[page]', params: { page: 'terms' } })}>
           {t('app.auth.consent.terms')}
@@ -159,6 +181,7 @@ export default function SignIn() {
         </RNText>
         {t('app.auth.consent.post')}
       </RNText>
+      </Card>
     </Screen>
   );
 }
