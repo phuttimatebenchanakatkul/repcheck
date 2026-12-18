@@ -18,12 +18,12 @@ describe('ChoiceList', () => {
     await render(<ChoiceList options={options} value="b" onChange={jest.fn()} />);
     expect(screen.getByRole('button', { name: 'Beta' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('button', { name: 'Alpha' }).props.accessibilityState.selected).toBe(false);
-    expect(screen.getAllByText('✓', { includeHiddenElements: true })).toHaveLength(1);
+    expect(screen.getAllByTestId('choice-tick', { includeHiddenElements: true })).toHaveLength(1);
   });
 
   it('nothing chosen marks nothing', async () => {
     await render(<ChoiceList options={options} value={null} onChange={jest.fn()} />);
-    expect(screen.queryAllByText('✓', { includeHiddenElements: true })).toHaveLength(0);
+    expect(screen.queryAllByTestId('choice-tick', { includeHiddenElements: true })).toHaveLength(0);
     for (const name of ['Alpha', 'Beta']) expect(screen.getByRole('button', { name }).props.accessibilityState.selected).toBe(false);
   });
 
@@ -183,11 +183,10 @@ describe('the height', () => {
 });
 
 describe('survivors: styling and tiny numbers', () => {
-  it('the chosen row is outlined in green and the others are not', async () => {
+  it('the chosen row is outlined in the text colour and the others are not', async () => {
     const options = [{ id: 'a', title: 'Alpha' }, { id: 'b', title: 'Beta' }] as const;
     await render(<ChoiceList options={options} value="a" onChange={jest.fn()} />);
-    expect(flat(screen.getByRole('button', { name: 'Alpha' })).borderColor).toBe(palette.light.green.fill);
-    expect(flat(screen.getByRole('button', { name: 'Alpha' })).backgroundColor).toBe(palette.light.green.tint);
+    expect(flat(screen.getByRole('button', { name: 'Alpha' })).borderColor).toBe(palette.light.text);
     expect(flat(screen.getByRole('button', { name: 'Beta' })).borderColor).toBe(palette.light.border);
   });
 

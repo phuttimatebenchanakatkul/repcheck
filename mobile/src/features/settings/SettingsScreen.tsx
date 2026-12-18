@@ -24,12 +24,12 @@ import { Row, Segmented } from '@/ui/widgets';
 function Section({ title, sub, children, danger }: { title: string; sub?: string; children: ReactNode; danger?: boolean }) {
   const { colors } = useTheme();
   return (
-    <Card style={danger ? { borderColor: colors.red.fill } : undefined}>
-      <Text variant="rowTitle" accessibilityRole="header">
+    <Card style={[{ padding: 22, gap: 12 }, danger ? { borderWidth: 1, borderColor: colors.red.fill } : null]}>
+      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '800' }}>
         {title}
       </Text>
       {sub ? (
-        <Text variant="body" secondary>
+        <Text secondary style={{ fontSize: 13.5, lineHeight: 19 }}>
           {sub}
         </Text>
       ) : null}
@@ -95,7 +95,7 @@ function AccountSection() {
           </Text>
         ) : null}
       </Line>
-      <Button title={status.kind === 'saving' ? t('settings.account.saving') : t('settings.account.save')} loading={status.kind === 'saving'} disabled={!name.trim() || name.trim() === profile?.name} onPress={() => void save()} />
+      <Button tone="solid" style={{ alignSelf: 'flex-start' }} title={status.kind === 'saving' ? t('settings.account.saving') : t('settings.account.save')} loading={status.kind === 'saving'} disabled={!name.trim() || name.trim() === profile?.name} onPress={() => void save()} />
       {status.kind === 'saved' ? <Text variant="label" style={{ color: colors.ink.green }}>{t('settings.account.saved')}</Text> : null}
       {status.kind === 'error' ? <ErrorText>{status.message}</ErrorText> : null}
     </Section>
@@ -203,7 +203,7 @@ function RemindersSection() {
           {on ? t('app.settings.reminders.on') : t('app.settings.reminders.off')}
         </Text>
       </Line>
-      <Button title={on ? t('app.settings.reminders.turnOff') : t('app.settings.reminders.turnOn')} tone={on ? 'plain' : 'primary'} loading={busy} onPress={() => void toggle()} />
+      <Button title={on ? t('app.settings.reminders.turnOff') : t('app.settings.reminders.turnOn')} tone={on ? 'plain' : 'solid'} loading={busy} onPress={() => void toggle()} />
       {denied ? <ErrorText>{t('app.settings.reminders.denied')}</ErrorText> : null}
     </Section>
   );
@@ -239,7 +239,7 @@ function AiSection() {
           {on ? t('settings.ai.on') : t('settings.ai.off')}
         </Text>
       </Line>
-      <Button title={on ? t('settings.ai.turnOff') : t('settings.ai.turnOn')} tone={on ? 'plain' : 'primary'} loading={busy} onPress={() => void toggle()} />
+      <Button title={on ? t('settings.ai.turnOff') : t('settings.ai.turnOn')} tone={on ? 'plain' : 'solid'} loading={busy} onPress={() => void toggle()} />
       <ErrorText>{error}</ErrorText>
       <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/legal/[page]', params: AI_PRIVACY })} style={{ minHeight: 44, justifyContent: 'center' }}>
         <Text variant="label" style={{ color: colors.link }}>
@@ -301,8 +301,8 @@ function DeleteSection() {
             accessibilityState={{ disabled: busy, busy }}
             disabled={busy}
             onPress={confirmDelete}
-            style={{ minHeight: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.red.fill, opacity: busy ? 0.5 : 1 }}>
-            <Text variant="rowTitle" style={{ color: '#ffffff' }}>
+            style={{ alignSelf: 'flex-start', minHeight: 48, paddingHorizontal: 22, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.red.fill, opacity: busy ? 0.5 : 1 }}>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: '#ffffff' }}>
               {t('settings.danger.button')}
             </Text>
           </Pressable>
@@ -400,7 +400,7 @@ export default function SettingsScreen() {
         ))}
       </Section>
       <Section title={t('settings.logout.title')} sub={t('settings.logout.sub')}>
-        <Button tone="plain" title={t('sidebar.logout')} onPress={() => void signOut(getSupabase())} />
+        <Button tone="dangerOutline" style={{ alignSelf: 'flex-start' }} title={t('sidebar.logout')} onPress={() => void signOut(getSupabase())} />
       </Section>
       <DeleteSection />
     </Screen>

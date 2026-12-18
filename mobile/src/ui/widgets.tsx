@@ -84,9 +84,9 @@ export function Ring({ fill, size = 132, stroke = 12, color, gradient, track, ch
 }
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void; label?: string }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: colors.border, borderRadius: radius.pill, padding: 3 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: colors.bg, borderRadius: radius.pill, padding: 3 }}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -95,8 +95,8 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: selected ? colors.card : 'transparent' }}>
-            <Text variant="label" style={{ color: selected ? colors.text : colors.textSecondary }}>
+            style={{ flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: selected ? (scheme === 'dark' ? '#ffffff' : colors.card) : 'transparent', ...(selected && scheme === 'light' ? shadow.light : {}) }}>
+            <Text style={{ fontSize: 12.5, fontWeight: '700', color: selected ? (scheme === 'dark' ? '#101114' : colors.text) : colors.textSecondary }}>
               {option.label}
             </Text>
           </Pressable>

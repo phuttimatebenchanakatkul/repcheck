@@ -25,6 +25,7 @@ import { CM_PER_IN, displayToKg, formatHeightCm, formatWeightKg, kgToDisplay, lo
 import { Text } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
+import { Icon, icons } from '@/ui/Icon';
 import { Row } from '@/ui/widgets';
 
 import { BODY_TYPE_IMAGES } from './bodyImages';
@@ -37,14 +38,12 @@ export function ChoiceList<T extends string>({ options, value, onChange }: { opt
   return (
     <View style={{ gap: space.sm }}>
       {options.map((option) => (
-        <Row key={option.id} onPress={() => onChange(option.id)} label={option.title} selected={value === option.id} style={value === option.id ? { borderColor: colors.green.fill, backgroundColor: colors.green.tint } : undefined}>
-          <Text variant="rowTitle" style={{ flex: 1 }}>
-            {option.title}
-          </Text>
+        <Row key={option.id} onPress={() => onChange(option.id)} label={option.title} selected={value === option.id} style={{ backgroundColor: colors.bg, borderColor: value === option.id ? colors.text : colors.border }}>
+          <Text style={{ flex: 1, fontSize: 16, fontWeight: '700' }}>{option.title}</Text>
           {value === option.id ? (
-            <Text variant="rowTitle" style={{ color: colors.ink.green }} accessibilityElementsHidden importantForAccessibility="no">
-              ✓
-            </Text>
+            <View testID="choice-tick" accessibilityElementsHidden importantForAccessibility="no" style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.text }}>
+              <Icon inner={icons.check} color={colors.bg} size={13} stroke={3} />
+            </View>
           ) : null}
         </Row>
       ))}

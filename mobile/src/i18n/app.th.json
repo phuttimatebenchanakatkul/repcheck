@@ -1,5 +1,6 @@
 {
   "app.auth.welcomeBack": "ยินดีต้อนรับกลับมา",
+  "app.auth.loginSub": "เข้าสู่ระบบบัญชี RepCheck ของคุณ",
   "app.auth.createAccount": "สร้างบัญชีของคุณ",
   "app.auth.continueApple": "ดำเนินการต่อด้วย Apple",
   "app.auth.continueGoogle": "ดำเนินการต่อด้วย Google",

@@ -2,6 +2,16 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.63.0.0] - 2026-12-18
+
+### Changed
+
+- **Settings, Streaks, the sign-in screen and the coaching questions now look like the website.** Settings has the website's sections, its
+  pill toggles (a white pill for the chosen option in dark) and white / red pill buttons. Streaks has the two stat tiles with the flame and
+  trophy and the round month arrows. Sign-in is the "Welcome back" card with the RepCheck wordmark, an "or" divider and a white Log in
+  button. The coaching questions sit in one card with a thin progress bar and rows with a round tick for the chosen answer.
+- Every screen's top bar now uses the same face and no hairline, and every text field has the website's label and dark inset look.
+
 ## [0.62.0.0] - 2026-12-18
 
 ### Changed

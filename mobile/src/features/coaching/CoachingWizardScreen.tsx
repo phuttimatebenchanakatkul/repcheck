@@ -142,8 +142,9 @@ function WizardFlow({ initial, existing }: { initial: Wizard; existing: Coaching
   return (
     <Screen>
       <OfflineBanner />
-      <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress(step, wizard) * 100) }} style={{ height: 6, borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' }}>
-        <View style={{ width: `${progress(step, wizard) * 100}%`, height: '100%', backgroundColor: colors.green.fill }} />
+      <Card style={{ padding: 22, borderRadius: 28, gap: space.md }}>
+      <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress(step, wizard) * 100) }} style={{ height: 4, borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' }}>
+        <View style={{ width: `${progress(step, wizard) * 100}%`, height: '100%', backgroundColor: colors.text }} />
       </View>
 
       {step === 'aspiration' ? <AspirationStep wizard={wizard} set={set} /> : null}
@@ -174,10 +175,11 @@ function WizardFlow({ initial, existing }: { initial: Wizard; existing: Coaching
         )
       ) : (
         <View style={{ gap: space.sm }}>
-          <Button title={t('common.next')} disabled={!canProceed(wizard)} onPress={() => go(nextStep(step, wizard))} />
+          <Button tone="solid" title={t('common.next')} disabled={!canProceed(wizard)} onPress={() => go(nextStep(step, wizard))} />
           {!first ? <Button tone="plain" title={t('common.back')} onPress={() => go(prevStep(step, wizard))} /> : null}
         </View>
       )}
+      </Card>
     </Screen>
   );
 }
