@@ -17,16 +17,16 @@ export function FinishedView({ race, onAnother, onHistory, onLeaderboard, onAnal
   const combo = comboLabel(t as never, race.gender, race.category, race.format);
   const tone = race.flagged ? colors.red : race.isNewPb ? colors.amber : colors.green;
   return (
-    <Card>
+    <Card style={{ padding: 24, gap: 16, borderRadius: 28 }}>
       <View style={{ alignItems: 'center', gap: space.xs }}>
-        <Text style={{ fontSize: 56, lineHeight: 64, fontWeight: '800' }} testID="finish-time">
+        <Text style={{ fontSize: 56, lineHeight: 64, fontWeight: '800', letterSpacing: -2 }} testID="finish-time">
           {formatClock(race.totalSeconds)}
         </Text>
         <Text variant="label" secondary testID="finish-combo">
           {combo}
         </Text>
       </View>
-      <View style={{ padding: space.md, borderRadius: radius.md, backgroundColor: tone.tint }} accessibilityRole="summary">
+      <View style={{ padding: space.md, borderRadius: 18, backgroundColor: tone.tint }} accessibilityRole="summary">
         <Text variant="body" testID="finish-banner">
           {race.flagged ? t('hyrox.flagged', { combo }).replace(/<\/?strong>/g, '') : race.isNewPb ? t('hyrox.pb.new', { combo }) : t('hyrox.saved')}
         </Text>

@@ -21,7 +21,7 @@ export function RaceBreakdown({ race }: { race: Pick<Race, 'splits'> & { analysi
   const ratings = ratingsByKey(analysisFromJson(race.analysis));
   return (
     <View style={{ gap: space.sm }}>
-      <Text variant="rowTitle" accessibilityRole="header">
+      <Text accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>
         {t('hyrox.breakdown.title')}
       </Text>
       <View style={{ flexDirection: 'row', gap: space.md }}>

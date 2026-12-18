@@ -169,10 +169,10 @@ export function RunningRace({
   };
 
   return (
-    <Card>
+    <Card style={{ padding: 24, gap: 14, borderRadius: 28 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <View>
-          <Text variant="title" testID="timer">
+          <Text testID="timer" style={{ fontSize: 34, fontWeight: '800', letterSpacing: -1 }}>
             {formatClock(elapsed)}
           </Text>
           <Text variant="caption" secondary>
@@ -180,7 +180,7 @@ export function RunningRace({
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text variant="title" testID="count">
+          <Text testID="count" style={{ fontSize: 34, fontWeight: '800', letterSpacing: -1 }}>
             {index + 1}/{sequence.length}
           </Text>
           <Text variant="caption" secondary>
@@ -191,11 +191,11 @@ export function RunningRace({
       </View>
 
       <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.md }}>
-        <Text variant="eyebrow" secondary>
+        <Text secondary style={{ fontSize: 13, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' }}>
           {t('hyrox.running.upNow')}
         </Text>
         <StationIcon name={segment.key} size={64} />
-        <Text variant="title" testID="now-title" accessibilityRole="header">
+        <Text testID="now-title" accessibilityRole="header" style={{ fontSize: 28, fontWeight: '800', letterSpacing: -0.7, textAlign: 'center' }}>
           {titleOf(segment)}
         </Text>
         {custom ? <CustomNow segment={segment as Segment & { amount: number }} laneM={laneM} /> : config ? <Now segment={segment} config={config} laneM={laneM} units={units} /> : null}
@@ -203,7 +203,7 @@ export function RunningRace({
       </View>
 
       <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: sequence.length, now: index }} style={{ height: 6, borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' }}>
-        <View style={{ width: `${Math.round((index / sequence.length) * 100)}%`, height: '100%', backgroundColor: colors.green.fill }} />
+        <View style={{ width: `${Math.round((index / sequence.length) * 100)}%`, height: '100%', backgroundColor: colors.blue.fill }} />
       </View>
 
       <Button title={isLast ? t('hyrox.finishRace') : t('hyrox.complete.generic')} onPress={complete} />
