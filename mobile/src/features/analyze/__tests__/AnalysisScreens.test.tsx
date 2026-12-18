@@ -153,8 +153,8 @@ describe('RichText', () => {
   it('draws paragraphs and bullets with bold and italic, and nothing for nothing', async () => {
     await render(<RichText html={'<p>a <strong>b</strong></p><ul><li>c <em>d</em></li></ul>'} />);
     expect(screen.getByText('a')).toBeOnTheScreen();
-    expect(screen.getByText('b').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ fontWeight: '700' })]));
-    expect(screen.getByText('d').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ fontStyle: 'italic' })]));
+    expect(screen.getByText('b').props.style).toMatchObject({ fontFamily: 'Inter_700Bold' });
+    expect(screen.getByText('d').props.style).toMatchObject({ fontStyle: 'italic' });
     expect(screen.getAllByText('•', { includeHiddenElements: true })).toHaveLength(1);
     await render(<RichText html={null} />);
   });

@@ -14,7 +14,8 @@ export function SettingsApplier() {
   const { theme, language } = useSettings().data;
 
   useEffect(() => {
-    Appearance.setColorScheme(colorSchemeOverride(theme));
+    // react-native-web has no setColorScheme (the browser build is only for development); the phone always does.
+    if (typeof Appearance.setColorScheme === 'function') Appearance.setColorScheme(colorSchemeOverride(theme));
   }, [theme]);
 
   useEffect(() => {

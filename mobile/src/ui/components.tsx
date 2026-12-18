@@ -12,16 +12,18 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MAX_CONTENT_WIDTH, radius, space, type } from './tokens';
+import { withFont } from './fonts';
+import { MAX_CONTENT_WIDTH, gradients, radius, shadow, space, type } from './tokens';
 import { useTheme } from './theme';
 
 type Variant = keyof Pick<typeof type, 'title' | 'rowTitle' | 'label' | 'body' | 'caption' | 'eyebrow'>;
 
 export function Text({ variant = 'body', secondary, style, ...props }: TextProps & { variant?: Variant; secondary?: boolean }) {
   const { colors } = useTheme();
-  return <RNText {...props} style={[type[variant] as TextStyle, { color: secondary ? colors.textSecondary : colors.text }, style]} />;
+  return <RNText {...props} style={withFont([type[variant] as TextStyle, { color: secondary ? colors.textSecondary : colors.text }, style])} />;
 }
 
 /** A full screen: themed background, safe-area insets, and a centred column that stops growing on a tablet. */
@@ -41,10 +43,11 @@ export function Screen({ children, scroll = true, style }: { children: ReactNode
   );
 }
 
+/** The website's card: no border, the resting shadow, a 20px corner. */
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   return (
-    <View style={[{ backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: space.lg, gap: space.sm }, style]}>
+    <View style={[{ backgroundColor: colors.card, borderRadius: radius.lg, padding: 18, gap: space.sm }, shadow[scheme], style]}>
       {children}
     </View>
   );
@@ -56,35 +59,41 @@ export function Button({
   loading,
   disabled,
   tone = 'primary',
+  style,
 }: {
   title: string;
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
   tone?: 'primary' | 'plain';
+  style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
   const off = disabled || loading;
   const primary = tone === 'primary';
+  const label = (
+    <>
+      {loading ? (
+        <ActivityIndicator color={primary ? '#ffffff' : colors.text} />
+      ) : (
+        <RNText style={withFont([type.rowTitle as TextStyle, { fontSize: primary ? 14.5 : 15, fontWeight: '800', color: primary ? '#ffffff' : colors.link }])}>{title}</RNText>
+      )}
+    </>
+  );
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       disabled={off}
       onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 48, // Apple's 44 pt minimum touch target, with room
-        borderRadius: radius.pill,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: space.xl,
-        backgroundColor: primary ? colors.buttonFill : 'transparent',
-        opacity: off ? 0.5 : pressed ? 0.8 : 1,
-      })}>
-      {loading ? (
-        <ActivityIndicator color={primary ? '#ffffff' : colors.text} />
+      style={({ pressed }) => [{ borderRadius: radius.pill, overflow: 'hidden', opacity: off ? 0.5 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}>
+      {primary ? (
+        // The website's call to action: a blue gradient pill (`.hm-hero-cta`).
+        <LinearGradient {...gradients.cta} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }}>
+          {label}
+        </LinearGradient>
       ) : (
-        <RNText style={[type.rowTitle as TextStyle, { color: primary ? '#ffffff' : colors.link }]}>{title}</RNText>
+        <View style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }}>{label}</View>
       )}
     </Pressable>
   );
@@ -102,7 +111,7 @@ export function Field({ label, style, ...props }: TextInputProps & { label: stri
         placeholderTextColor={colors.textSecondary}
         {...props}
         style={[
-          { minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.md, fontSize: 16 },
+          withFont({ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.md, fontSize: 16, fontWeight: '500' }),
           style,
         ]}
       />
@@ -115,7 +124,7 @@ export function ErrorText({ children }: { children?: ReactNode }) {
   const { colors } = useTheme();
   if (!children) return null;
   return (
-    <RNText accessibilityRole="alert" style={[type.body as TextStyle, { color: colors.ink.red }]}>
+    <RNText accessibilityRole="alert" style={withFont([type.body as TextStyle, { color: colors.ink.red }])}>
       {children}
     </RNText>
   );

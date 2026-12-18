@@ -1,6 +1,7 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
@@ -11,6 +12,7 @@ import { CACHE_MAX_AGE_MS, persister, queryClient } from '@/store';
 import { RemindersScheduler } from '@/features/settings/RemindersScheduler';
 import { SettingsApplier } from '@/features/settings/SettingsApplier';
 import { SyncManager } from '@/store/SyncManager';
+import { interFonts } from '@/ui/fonts';
 import { useTheme } from '@/ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -24,12 +26,15 @@ function Gate() {
   const { state } = useAuth();
   const status = state.status;
   const { t } = useTranslation();
+  // The website's face, Inter. If it cannot load the app carries on in the system face rather than never opening.
+  const [fontsLoaded, fontError] = useFonts(interFonts);
+  const fontsSettled = fontsLoaded || fontError !== null;
 
   useEffect(() => {
-    if (status !== 'loading') void SplashScreen.hideAsync();
-  }, [status]);
+    if (status !== 'loading' && fontsSettled) void SplashScreen.hideAsync();
+  }, [status, fontsSettled]);
 
-  if (status === 'loading') return null; // the splash screen is still up
+  if (status === 'loading' || !fontsSettled) return null; // the splash screen is still up
 
   const needsSetup = status === 'setting-up' || status === 'needs-name' || status === 'error';
   return (
