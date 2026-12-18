@@ -3,6 +3,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { View } from 'react-native';
 
 import { QuickActions } from '@/features/quick/QuickActions';
+import { Tour } from '@/features/tour/Tour';
 
 import { useTranslation } from '@/i18n';
 import { useTheme } from '@/ui/theme';
@@ -39,6 +40,7 @@ export default function TabsLayout() {
       </NativeTabs.Trigger>
     </NativeTabs>
     {onCoach ? null : <QuickActions />}
+    <Tour />
     </View>
   );
 }
