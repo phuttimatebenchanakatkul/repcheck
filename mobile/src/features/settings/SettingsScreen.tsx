@@ -13,6 +13,7 @@ import { ACCOUNT_GRACE_DAYS, colorSchemeOverride, formatDueDate, providerName } 
 import { localeFor, type UnitPrefs } from '@/logic/units';
 import { AI_PRIVACY, LEGAL_LINKS } from '@/links';
 import { chooseReminders, useRemindersOn } from '@/store/remindersPref';
+import { replayTour } from '@/store/tourPref';
 import { getSupabase } from '@/supabase/client';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { askPermission } from '@/ui/reminders';
@@ -390,6 +391,9 @@ export default function SettingsScreen() {
       <AiSection />
       <RemindersSection />
       <BlockedSection />
+      <Section title={t('settings.help.title')} sub={t('settings.help.sub')}>
+        <Button tone="solid" style={{ alignSelf: 'flex-start' }} title={t('settings.help.replay')} onPress={() => replayTour()} />
+      </Section>
       <Section title={t('settings.legal.title')}>
         {LEGAL_LINKS.map((link) => (
           <Row key={link.key} onPress={() => router.push({ pathname: '/legal/[page]', params: { page: link.key } })} label={t(link.label)}>

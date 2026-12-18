@@ -2,6 +2,13 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.65.0.0] - 2026-12-18
+
+### Added
+
+- **The first-run tour.** A new phone sees a four-step card ("1 of 4": welcome, workouts, food, form check) with Skip and Next, the same
+  words as the website's tour. Settings has a "Replay the tour" button under Help & tutorial.
+
 ## [0.64.0.0] - 2026-12-18
 
 ### Changed
