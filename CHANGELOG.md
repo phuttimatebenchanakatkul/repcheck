@@ -2,6 +2,14 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.64.0.0] - 2026-12-18
+
+### Changed
+
+- **Friends, Challenges, HYROX, Weight history, Logging history and Full stats now look like the website.** Friends has the code and QR side
+  by side with a Copy code pill; Challenges has the amber streak pill and big exercise title; HYROX has the numbered station row and a
+  gold trophy on the leaderboard; filter chips are solid blue when chosen. History screens use round chevron arrows and bolder numbers.
+
 ## [0.63.0.0] - 2026-12-18
 
 ### Changed

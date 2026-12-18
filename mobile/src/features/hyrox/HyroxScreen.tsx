@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { getApi } from '@/api';
 import { useActions, useCoachingProfile, useHyroxPrefs, useHyroxRaces, useSettings } from '@/data/hooks';
 import { useTranslation } from '@/i18n';
+import { useTheme } from '@/ui/theme';
 import { NO_PRACTICE, STATIONS, defaultCustomRace, finishedCustomRace, type CustomBlock, STATION_KEYS, allPersonalBests, finishedRace, formatClock, laneOrDefault, leaderboardResult, profileGender, type Category, type Format, type Gender, type Practice, type Race, type Split, practiceAfter } from '@/logic/hyrox';
 import { newId } from '@/logic/ids';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
@@ -27,11 +28,12 @@ type Page = 'home' | 'setup' | 'running' | 'finished' | 'history' | 'leaderboard
 /** The first screen: your fastest time (or an invitation), the eight stations, and the way in to a race. */
 function Hero({ races, onStart, onHistory, onInfo }: { races: readonly Race[]; onStart: () => void; onHistory: () => void; onInfo: (station: string) => void }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const best = allPersonalBests(races)[0] ?? null;
   return (
-    <Card>
+    <Card style={{ padding: 26, gap: 12, borderRadius: 28 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text variant="eyebrow" secondary>
+        <Text secondary style={{ fontSize: 13, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' }}>
           {t('hyrox.hero.kicker')}
         </Text>
         {races.length ? (
@@ -60,21 +62,25 @@ function Hero({ races, onStart, onHistory, onInfo }: { races: readonly Race[]; o
         </>
       ) : (
         <>
-          <Text variant="title" testID="hero-title">
+          <Text testID="hero-title" style={{ fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1 }}>
             {t('hyrox.hero.emptyTitle')}
           </Text>
-          <Text variant="body" secondary>
+          <Text secondary style={{ fontSize: 17 }}>
             {t('hyrox.hero.emptySub')}
           </Text>
         </>
       )}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {STATION_KEYS.map((key) => (
-          <Pressable key={key} accessibilityRole="button" accessibilityLabel={STATIONS.find((s) => s.key === key)?.title ?? key} onPress={() => onInfo(key)} hitSlop={space.xs} style={{ minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center' }}>
-            <StationIcon name={key} size={28} />
+      <View style={{ flexDirection: 'row', gap: 4 }}>
+        {STATION_KEYS.map((key, i) => (
+          <Pressable key={key} accessibilityRole="button" accessibilityLabel={STATIONS.find((s) => s.key === key)?.title ?? key} onPress={() => onInfo(key)} hitSlop={space.xs} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
+            <Text secondary style={{ fontSize: 12, fontWeight: '700' }}>{i + 1}</Text>
+            <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+              <StationIcon name={key} size={20} />
+            </View>
           </Pressable>
         ))}
       </View>
+      <Text secondary style={{ fontSize: 13, textAlign: 'center' }}>{t('hyrox.hero.tapHint')}</Text>
       <Button title={t('hyrox.startRace')} onPress={onStart} />
       <Button tone="plain" title={t('hyrox.viewPersonalBests')} onPress={onHistory} />
     </Card>

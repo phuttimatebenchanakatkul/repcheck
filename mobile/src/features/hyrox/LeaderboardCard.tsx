@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
@@ -7,7 +8,8 @@ import { useTranslation } from '@/i18n';
 import { BOARD_TABS, GENDERS, formatClock, type Category, type Format, type Gender } from '@/logic/hyrox';
 import { Button, Card, ErrorText, Text } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
-import { radius, space } from '@/ui/tokens';
+import { Icon, icons } from '@/ui/Icon';
+import { gradients, radius, space } from '@/ui/tokens';
 import { Chip, Row } from '@/ui/widgets';
 
 import { useBoardChanged, useHyroxBoard } from './queries';
@@ -69,10 +71,15 @@ export function LeaderboardCard({ gender, onGender, onBack }: { gender: Gender |
   }
 
   return (
-    <Card>
-      <Text variant="rowTitle" accessibilityRole="header">
-        {t('hyrox.leaderboard.button')}
-      </Text>
+    <Card style={{ padding: 22, gap: 14, borderRadius: 28 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <LinearGradient {...gradients.amber} style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon inner={icons.trophy} color="#ffffff" size={22} />
+        </LinearGradient>
+        <Text accessibilityRole="header" style={{ flex: 1, fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }}>
+          {t('hyrox.leaderboard.button')}
+        </Text>
+      </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         {GENDERS.map((id) => (
           <Chip key={id} label={t(`hyrox.gender.${id}`)} selected={id === gender} onPress={() => onGender(id)} />

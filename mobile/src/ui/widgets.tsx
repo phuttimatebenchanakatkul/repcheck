@@ -113,8 +113,8 @@ export function Chip({ label, onPress, selected, style }: { label: string; onPre
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      style={[{ minHeight: 36, paddingHorizontal: space.md, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: selected ? colors.green.tint : colors.card, borderWidth: 1, borderColor: selected ? colors.green.fill : colors.border }, style]}>
-      <Text variant="label" style={{ color: selected ? colors.ink.green : colors.text }}>
+      style={[{ minHeight: 40, paddingHorizontal: 18, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: selected ? '#2f66e8' : colors.bg, borderWidth: 1, borderColor: selected ? '#2f66e8' : colors.border }, style]}>
+      <Text style={{ fontSize: 15, fontWeight: '700', color: selected ? '#ffffff' : colors.text }}>
         {label}
       </Text>
     </Pressable>

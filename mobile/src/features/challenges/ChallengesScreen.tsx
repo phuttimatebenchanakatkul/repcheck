@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -11,7 +12,8 @@ import { localeFor } from '@/logic/units';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
-import { radius, space } from '@/ui/tokens';
+import { Icon, icons } from '@/ui/Icon';
+import { gradients, radius, space } from '@/ui/tokens';
 import { Segmented } from '@/ui/widgets';
 
 import { ExerciseIcon } from './ExerciseIcon';
@@ -26,7 +28,7 @@ function Row({ rank, label, reps, meta, strong, me, onMore, moreLabel }: { rank:
       testID={me ? 'my-standing' : `rank-${rank}`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: me ? colors.blue.tint : undefined }}
     >
-      <Text variant={strong ? 'title' : 'rowTitle'} secondary={!me} style={{ minWidth: 44 }}>
+      <Text secondary={!me} style={{ minWidth: 44, fontSize: strong ? 20 : 16, fontWeight: '800' }}>
         #{rank}
       </Text>
       <View style={{ flex: 1 }}>
@@ -73,14 +75,17 @@ export default function ChallengesScreen() {
   return (
     <Screen>
       <OfflineBanner />
-      <Card>
+      <Card style={{ padding: 28, gap: 22, borderRadius: 28 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text variant="body" secondary>
+          <Text secondary style={{ fontSize: 13, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', flexShrink: 1 }}>
             {now.toLocaleDateString(localeFor(language), { weekday: 'long', month: 'long', day: 'numeric' })}
           </Text>
-          <Text variant="label" testID="streak">
-            {t('home.streakCount', { n: streak.data.current })}
-          </Text>
+          <LinearGradient {...gradients.amber} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999 }}>
+            <Icon inner={icons.flame} solid color="#ffffff" size={16} />
+            <Text testID="streak" style={{ fontSize: 15, fontWeight: '800', color: '#ffffff' }}>
+              {t('home.streakCount', { n: streak.data.current })}
+            </Text>
+          </LinearGradient>
         </View>
         {today.isError ? (
           <>
@@ -91,7 +96,7 @@ export default function ChallengesScreen() {
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
               <ExerciseIcon exercise={exercise} />
-              <Text variant="title" style={{ flex: 1 }} testID="exercise">
+              <Text style={{ flex: 1, fontSize: 26, fontWeight: '800', letterSpacing: -0.6 }} testID="exercise">
                 {t('challenges.todayIs', { exercise: t(`challenges.${exercise}`) })}
               </Text>
             </View>
@@ -104,7 +109,7 @@ export default function ChallengesScreen() {
         )}
       </Card>
 
-      <Text variant="title" style={{ fontSize: 22 }} accessibilityRole="header">
+      <Text style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.3, marginLeft: 4, marginTop: 8 }} accessibilityRole="header">
         {t('challenges.leaderboard')}
       </Text>
       <Segmented
@@ -117,7 +122,7 @@ export default function ChallengesScreen() {
         ]}
       />
 
-      <Card>
+      <Card style={{ padding: 18, gap: 8 }}>
         {board.isPending ? (
           <Text variant="body" secondary>
             {t('common.loading')}
@@ -144,8 +149,8 @@ export default function ChallengesScreen() {
             ))}
             {!mine && others.length === 0 ? (
               <View style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.lg }}>
-                <Text variant="rowTitle">{t('challenges.emptyTitle')}</Text>
-                <Text variant="body" secondary>
+                <Text style={{ fontSize: 20, fontWeight: '800' }}>{t('challenges.emptyTitle')}</Text>
+                <Text secondary style={{ fontSize: 15 }}>
                   {t('challenges.emptySub')}
                 </Text>
               </View>
