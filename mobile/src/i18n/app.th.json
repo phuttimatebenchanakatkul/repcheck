@@ -55,6 +55,7 @@
   "app.nutrition.prevWeek": "สัปดาห์ก่อนหน้า",
   "app.nutrition.nextWeek": "สัปดาห์ถัดไป",
   "app.nutrition.dayLogged": "{day} มีบันทึกอาหาร",
+  "app.nutrition.analyzePhoto": "วิเคราะห์รูปอาหาร",
   "app.nutrition.showDetails": "แสดงรายละเอียด",
   "app.nutrition.hideDetails": "ซ่อนรายละเอียด",
   "app.nutrition.favorite": "เพิ่มในรายการโปรด",

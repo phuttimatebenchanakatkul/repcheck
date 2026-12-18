@@ -6,7 +6,8 @@ import { localeFor } from '@/logic/units';
 
 import { Text } from './components';
 import { useTheme } from './theme';
-import { radius, space } from './tokens';
+import { Icon, icons } from './Icon';
+import { space } from './tokens';
 
 /** The week (Monday first) around the chosen day, a dot under each day that has something logged, and arrows to step a week. */
 export function DateStrip({
@@ -28,17 +29,15 @@ export function DateStrip({
   const locale = localeFor(language);
   const days = weekDays(startOfWeek(selected));
 
-  const arrow = (label: string, glyph: string, to: string) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => onSelect(to)} hitSlop={space.sm} style={{ width: 32, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-      <Text variant="title" style={{ color: colors.link }}>
-        {glyph}
-      </Text>
+  const arrow = (label: string, icon: keyof typeof icons, to: string) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => onSelect(to)} hitSlop={space.sm} style={{ width: 36, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon inner={icons[icon]} color={colors.textSecondary} size={16} />
     </Pressable>
   );
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {arrow(t('app.nutrition.prevWeek'), '‹', addDays(selected, -7))}
+      {arrow(t('app.nutrition.prevWeek'), 'chevronLeft', addDays(selected, -7))}
       <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
         {days.map((day) => {
           const date = parseIso(day) as Date;
@@ -52,19 +51,29 @@ export function DateStrip({
               accessibilityLabel={logged ? loggedLabel(long) : long}
               accessibilityState={{ selected: isSelected }}
               onPress={() => onSelect(day)}
-              style={{ width: 42, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: radius.md, backgroundColor: isSelected ? colors.buttonFill : 'transparent' }}>
-              <Text variant="caption" style={{ color: isSelected ? '#ffffff' : colors.textSecondary }}>
+              style={{ flex: 1, minHeight: 60, alignItems: 'center', gap: 6, paddingVertical: 4 }}>
+              <Text secondary style={{ fontSize: 11, fontWeight: '600', letterSpacing: 0.22 }}>
                 {date.toLocaleDateString(locale, { weekday: 'narrow' })}
               </Text>
-              <Text variant="rowTitle" style={{ color: isSelected ? '#ffffff' : day === today ? colors.ink.green : colors.text }}>
-                {date.getDate()}
-              </Text>
-              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: logged ? (isSelected ? '#ffffff' : colors.green.fill) : 'transparent' }} />
+              <View
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 17,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: isSelected ? colors.blue.fill : colors.bg,
+                  borderWidth: 2,
+                  borderColor: day === today && !isSelected ? colors.blue.fill : 'transparent',
+                }}>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: isSelected ? '#ffffff' : colors.text }}>{date.getDate()}</Text>
+              </View>
+              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: logged ? colors.green.fill : 'transparent' }} />
             </Pressable>
           );
         })}
       </View>
-      {arrow(t('app.nutrition.nextWeek'), '›', addDays(selected, 7))}
+      {arrow(t('app.nutrition.nextWeek'), 'chevronRight', addDays(selected, 7))}
     </View>
   );
 }

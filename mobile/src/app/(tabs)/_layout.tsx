@@ -1,3 +1,4 @@
+import { useSegments } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { View } from 'react-native';
 
@@ -10,6 +11,8 @@ import { useTheme } from '@/ui/theme';
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  // The coach's message box sits right above the tab bar, where the floating "+" would cover its send button.
+  const onCoach = (useSegments() as string[]).includes('coach');
 
   return (
     <View style={{ flex: 1 }}>
@@ -35,7 +38,7 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf="bubble.left.fill" md="chat" />
       </NativeTabs.Trigger>
     </NativeTabs>
-    <QuickActions />
+    {onCoach ? null : <QuickActions />}
     </View>
   );
 }

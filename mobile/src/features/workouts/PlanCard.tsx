@@ -5,9 +5,9 @@ import { parseIso, weekdayIndex } from '@/logic/dates';
 import type { SplitPlan } from '@/logic/types';
 import { localeFor } from '@/logic/units';
 import { WEEKDAY_KEYS, setsRepsText, todaysSplit } from '@/logic/workouts';
-import { Button, Card, Text } from '@/ui/components';
+import { Card, Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
-import { space } from '@/ui/tokens';
 
 /**
  * What today's split says to do. A tap on an exercise logs it for TODAY (the website's quick add, whichever day is being viewed) and
@@ -34,34 +34,42 @@ export function PlanCard({
   const rest = !split && !!plan && plan.schedule[WEEKDAY_KEYS[weekdayIndex(today)]] === 'Rest';
 
   return (
-    <Card>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text variant="eyebrow" secondary accessibilityRole="header">
+    <Card style={{ paddingVertical: 20, paddingHorizontal: 22, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700', flexShrink: 1 }}>
           {t('workouts.plan.title')}
         </Text>
-        <Button tone="plain" title={plan ? t('workouts.plan.editSplit') : t('workouts.plan.planSplit')} onPress={onOpen} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={onOpen}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, minHeight: 36, borderRadius: 999, borderWidth: 1, borderColor: colors.border, opacity: pressed ? 0.7 : 1 })}>
+          <Icon inner={icons.pencil} color={colors.text} size={14} />
+          <Text style={{ fontSize: 12, fontWeight: '600' }}>{plan ? t('workouts.plan.editSplit') : t('workouts.plan.planSplit')}</Text>
+        </Pressable>
       </View>
       {!plan ? (
-        <Text variant="body" secondary>
-          {t('app.workouts.noPlan')}
+        <Text secondary style={{ fontSize: 13, lineHeight: 19 }}>
+          {t('workouts.plan.empty')}
         </Text>
       ) : rest ? (
-        <Text variant="body" secondary>
+        <Text secondary style={{ fontSize: 13 }}>
           {t('workouts.plan.restDay')}
         </Text>
       ) : !split ? (
-        <Text variant="body" secondary>
+        <Text secondary style={{ fontSize: 13 }}>
           {t('workouts.plan.restText')}
         </Text>
       ) : (
-        <View style={{ gap: space.sm }}>
-          <Text variant="rowTitle">{t('workouts.plan.dayPlanLabel', { weekday, label: split.label })}</Text>
+        <View style={{ gap: 10 }}>
+          <Text secondary style={{ fontSize: 13, fontWeight: '600', marginBottom: 4 }}>
+            {t('workouts.plan.dayPlanLabel', { weekday, label: split.label })}
+          </Text>
           {split.exercises.length === 0 ? (
-            <Text variant="body" secondary>
+            <Text secondary style={{ fontSize: 13 }}>
               {t('workouts.plan.noExercisesText')}
             </Text>
           ) : (
-            split.exercises.map((exercise) => {
+            split.exercises.map((exercise, index) => {
               const added = loggedToday.has(exercise);
               return (
                 <Pressable
@@ -71,16 +79,25 @@ export function PlanCard({
                   accessibilityState={{ disabled: added }}
                   disabled={added}
                   onPress={() => onAdd(exercise)}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text variant="label">{exercise}</Text>
-                    <Text variant="caption" secondary>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, backgroundColor: colors.bg, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 }}>
+                  <View style={{ width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.tint }}>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: colors.ink.blue }}>{index + 1}</Text>
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: '600' }}>
+                      {exercise}
+                    </Text>
+                    <Text secondary style={{ fontSize: 11, fontWeight: '500' }}>
                       {setsRepsText(exercise)}
                     </Text>
                   </View>
-                  <Text variant="title" style={{ color: added ? colors.ink.green : colors.link }}>
-                    {added ? '✓' : '+'}
-                  </Text>
+                  {added ? (
+                    <Icon inner={icons.check} color={colors.green.fill} size={20} stroke={3.5} />
+                  ) : (
+                    <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}>
+                      <Icon inner={icons.plus} color={colors.text} size={13} />
+                    </View>
+                  )}
                 </Pressable>
               );
             })

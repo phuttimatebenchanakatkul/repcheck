@@ -4,9 +4,12 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useTranslation } from '@/i18n';
 import { MAX_MESSAGE_CHARS, chatBlocks, formatCountdown, type ChatTurn, type ReportFeature } from '@/logic/chat';
 import { AiConsent } from '@/ui/AiConsent';
+import { LinearGradient } from 'expo-linear-gradient';
+
 import { Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
-import { radius, space } from '@/ui/tokens';
+import { gradients, radius, space } from '@/ui/tokens';
 
 import { RichBlocks } from '../analyze/RichText';
 import { ReplyFooter } from './SourcesFooter';
@@ -21,10 +24,8 @@ function Bubble({ turn, feature }: { turn: ChatTurn; feature: ReportFeature }) {
       style={{
         alignSelf: mine ? 'flex-end' : 'flex-start',
         maxWidth: '92%',
-        backgroundColor: mine ? colors.green.tint : colors.card,
-        borderWidth: mine ? 0 : 1,
-        borderColor: colors.border,
-        borderRadius: radius.lg,
+        backgroundColor: mine ? colors.blue.tint : colors.bg,
+        borderRadius: 18,
         padding: space.md,
         gap: space.xs,
       }}>
@@ -107,8 +108,9 @@ export function ChatView({
                     accessibilityRole="button"
                     disabled={disabled}
                     onPress={() => void session.send(question)}
-                    style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: space.lg, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.5 : 1 }}>
-                    <Text variant="body">{question}</Text>
+                    style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.5 : 1 }}>
+                    <Text style={{ flex: 1, fontSize: 15, fontWeight: '700' }}>{question}</Text>
+                    <Icon inner={icons.arrowRight} color={colors.textSecondary} size={16} />
                   </Pressable>
                 ))
               : null}
@@ -154,17 +156,17 @@ export function ChatView({
           returnKeyType="send"
           blurOnSubmit
           onSubmitEditing={() => void session.send()}
-          style={{ flex: 1, minHeight: 48, maxHeight: 120, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.md, paddingTop: 13, paddingBottom: 13, fontSize: 16 }}
+          style={{ flex: 1, minHeight: 52, maxHeight: 120, borderRadius: 26, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingLeft: 20, paddingRight: 60, paddingTop: 15, paddingBottom: 15, fontSize: 16, fontFamily: 'Inter_500Medium' }}
         />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('app.chat.send')}
           disabled={disabled || !session.draft.trim()}
           onPress={() => void session.send()}
-          style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.buttonFill, opacity: disabled || !session.draft.trim() ? 0.4 : 1 }}>
-          <Text style={{ color: '#ffffff', fontSize: 22, fontWeight: '700' }} accessibilityElementsHidden importantForAccessibility="no">
-            ↑
-          </Text>
+          style={{ position: 'absolute', right: space.lg + 6, width: 40, height: 40, borderRadius: 20, overflow: 'hidden', opacity: disabled || !session.draft.trim() ? 0.4 : 1 }}>
+          <LinearGradient {...gradients.cta} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon inner={icons.send} color="#ffffff" size={18} stroke={2.2} />
+          </LinearGradient>
         </Pressable>
       </View>
     </KeyboardAvoidingView>

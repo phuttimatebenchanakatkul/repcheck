@@ -1,11 +1,11 @@
 /** Small building blocks shared by the daily-loop screens: a bottom sheet, a progress bar and ring, a segmented control, chips. */
 import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { Text } from './components';
 import { useTheme } from './theme';
-import { radius, space } from './tokens';
+import { radius, shadow, space } from './tokens';
 
 /** A page sheet (the iOS card that slides up over the screen). Its own Done button closes it; content scrolls. */
 export function Sheet({ visible, title, closeLabel, onClose, children }: { visible: boolean; title: string; closeLabel: string; onClose: () => void; children: ReactNode }) {
@@ -48,7 +48,7 @@ export function Bar({ percent, color, label }: { percent: number; color: string;
 }
 
 /** A ring filled `fill` (0..1) clockwise from the top, with `children` in the middle. */
-export function Ring({ fill, size = 132, stroke = 12, color, children, label }: { fill: number; size?: number; stroke?: number; color: string; children?: ReactNode; label?: string }) {
+export function Ring({ fill, size = 132, stroke = 12, color, gradient, track, children, label }: { fill: number; size?: number; stroke?: number; color: string; /** The website's ring fades between two colours around the circle. */ gradient?: readonly [string, string]; /** The unfilled part of the circle (the border colour when not given). */ track?: string; children?: ReactNode; label?: string }) {
   const { colors } = useTheme();
   const clamped = Math.max(0, Math.min(1, Number.isFinite(fill) ? fill : 0));
   const r = (size - stroke) / 2;
@@ -56,12 +56,20 @@ export function Ring({ fill, size = 132, stroke = 12, color, children, label }: 
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} style={{ position: 'absolute' }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.border} strokeWidth={stroke} fill="none" />
+        {gradient ? (
+          <Defs>
+            <LinearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor={gradient[0]} />
+              <Stop offset="1" stopColor={gradient[1]} />
+            </LinearGradient>
+          </Defs>
+        ) : null}
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={track ?? colors.border} strokeWidth={stroke} fill="none" />
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={color}
+          stroke={gradient ? 'url(#ring-gradient)' : color}
           strokeWidth={stroke}
           fill="none"
           strokeLinecap="round"
@@ -115,8 +123,8 @@ export function Chip({ label, onPress, selected, style }: { label: string; onPre
 
 /** A pressable row that reads as one control to a screen reader. */
 export function Row({ children, onPress, label, selected, style }: { children: ReactNode; onPress?: () => void; label?: string; selected?: boolean; style?: StyleProp<ViewStyle> }) {
-  const { colors } = useTheme();
-  const base: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, padding: space.md, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border };
+  const { colors, scheme } = useTheme();
+  const base: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, padding: space.md, backgroundColor: colors.card, borderRadius: 18, ...(selected === undefined ? shadow[scheme] : { borderWidth: 1.5, borderColor: colors.border }) };
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress} style={({ pressed }) => [base, { opacity: pressed ? 0.8 : 1 }, style]}>

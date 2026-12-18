@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useActions, useCustomExercises, useExerciseFavorites, useSettings, useSplitPlan, useWorkoutDay, useWorkoutRecent } from '@/data/hooks';
 import { useTranslation } from '@/i18n';
@@ -11,11 +11,12 @@ import type { CustomExerciseMode, SplitPlan, WorkoutEntry } from '@/logic/types'
 import { localeFor } from '@/logic/units';
 import { newWorkoutEntry, todaysSplit, type CustomExerciseMeta } from '@/logic/workouts';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
-import { Row } from '@/ui/widgets';
 import { DateStrip } from '@/ui/DateStrip';
 import { success } from '@/ui/haptics';
+import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
-import { space } from '@/ui/tokens';
+import { TopBar } from '@/ui/TopBar';
+import { useTheme } from '@/ui/theme';
 
 import { CustomExerciseSheet, ExercisePicker, emojiForExercise } from './ExercisePicker';
 import { PlanCard } from './PlanCard';
@@ -30,6 +31,7 @@ export default function WorkoutsScreen() {
   const { t, language } = useTranslation();
   const locale = localeFor(language);
   const router = useRouter();
+  const { colors } = useTheme();
   const today = toIsoDate(new Date());
   const [day, setDay] = useState(today);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -90,6 +92,7 @@ export default function WorkoutsScreen() {
 
   return (
     <Screen>
+      <TopBar title={t('page.workouts.heading')} />
       <OfflineBanner />
       <PlanCard
         plan={plan.data}
@@ -98,21 +101,29 @@ export default function WorkoutsScreen() {
         onAdd={(name) => void addExercise(name, {}, today)}
         onOpen={() => setPlanOpen(true)}
       />
+      <Card style={{ padding: 22, gap: 0 }}>
       <DateStrip selected={day} today={today} loggedDays={loggedDays} loggedLabel={(date) => t('app.workouts.dayLogged', { day: date })} onSelect={setDay} />
 
-      <View style={{ gap: space.xs }}>
-        <Text variant="title" style={{ fontSize: 22 }} accessibilityRole="header">
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginTop: 18, marginBottom: 14 }}>
+        <Text style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.19 }} accessibilityRole="header">
           {dayTitle(day, today, locale, { today: t('nutrition.day.today'), yesterday: t('workouts.day.yesterday') })}
         </Text>
         {entries.data.length > 0 && (
-          <Text variant="body" secondary>
+          <Text secondary style={{ fontSize: 12.5, fontWeight: '600' }}>
             {t('workouts.day.exercises', { n: entries.data.length, s: entries.data.length === 1 ? '' : 's' })} · {t('workouts.day.sets', { n: totalSets, s: totalSets === 1 ? '' : 's' })}
           </Text>
         )}
       </View>
 
-      <Button title={t('workouts.logExercise')} onPress={() => setPicking(true)} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setPicking(true)}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 15, borderRadius: 16, backgroundColor: colors.blue.fill, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+        <Icon inner={icons.plus} color="#ffffff" size={18} stroke={2.4} />
+        <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#ffffff' }}>{t('workouts.logExercise')}</Text>
+      </Pressable>
       <ErrorText>{error}</ErrorText>
+      <View style={{ gap: 10, marginTop: 14 }}>
 
       {entries.isLoading ? (
         <Text variant="body" secondary>
@@ -126,17 +137,17 @@ export default function WorkoutsScreen() {
           <Button tone="plain" title={t('app.nutrition.retry')} onPress={entries.refetch} />
         </Card>
       ) : entries.data.length === 0 ? (
-        <Card>
-          <Text style={{ fontSize: 40, textAlign: 'center' }} accessibilityElementsHidden importantForAccessibility="no">
-            🌱
-          </Text>
-          <Text variant="rowTitle" style={{ textAlign: 'center' }}>
-            {t('workouts.empty.title')}
-          </Text>
-          <Text variant="body" secondary style={{ textAlign: 'center' }}>
+        <View style={{ alignItems: 'center', paddingTop: 20, paddingBottom: 12, paddingHorizontal: 16 }}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.tint, marginBottom: 14 }}>
+            <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+              🌱
+            </Text>
+          </View>
+          <Text style={{ fontSize: 15, fontWeight: '700', textAlign: 'center' }}>{t('workouts.empty.title')}</Text>
+          <Text secondary style={{ fontSize: 13, lineHeight: 19, textAlign: 'center', marginTop: 5 }}>
             {t('workouts.empty.sub')}
           </Text>
-        </Card>
+        </View>
       ) : (
         entries.data.map((entry: WorkoutEntry) => (
           <WorkoutCard
@@ -155,20 +166,29 @@ export default function WorkoutsScreen() {
           />
         ))
       )}
+      </View>
+      </Card>
 
       {/* Nothing logged on the day you are looking at, nothing to ask about: the card follows the selected day, as on the website. */}
       {entries.data.length > 0 ? (
-        <Row onPress={() => router.push({ pathname: '/workout-chat', params: { day } })} label={t('workoutChat.title')}>
-          <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
-            🤖
-          </Text>
-          <View style={{ flex: 1 }}>
-            <Text variant="rowTitle">{t('workoutChat.title')}</Text>
-            <Text variant="caption" secondary>
-              {t('workoutChat.subtitle')}
-            </Text>
-          </View>
-        </Row>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('workoutChat.title')} onPress={() => router.push({ pathname: '/workout-chat', params: { day } })}>
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>
+            <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.fill }}>
+              <Text style={{ fontSize: 22 }} accessibilityElementsHidden importantForAccessibility="no">
+                🤖
+              </Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: 17, fontWeight: '800' }}>{t('workoutChat.title')}</Text>
+              <Text secondary style={{ fontSize: 13, marginTop: 2 }}>
+                {t('workoutChat.subtitle')}
+              </Text>
+            </View>
+            <View style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon inner={icons.chevronRight} color={colors.textSecondary} size={16} />
+            </View>
+          </Card>
+        </Pressable>
       ) : null}
 
       <ExercisePicker

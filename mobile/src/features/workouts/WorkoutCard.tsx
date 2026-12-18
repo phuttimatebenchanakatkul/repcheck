@@ -18,6 +18,7 @@ import {
 } from '@/logic/workouts';
 import { Button, Card, Text } from '@/ui/components';
 import { success, tap } from '@/ui/haptics';
+import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 import { Segmented } from '@/ui/widgets';
@@ -189,36 +190,43 @@ export function WorkoutCard({
 
   return (
     <View style={{ gap: space.sm }}>
-      <Card style={{ padding: 0, borderColor: complete ? colors.green.fill : colors.border }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${entry.exercise}, ${expanded ? t('app.nutrition.hideDetails') : t('app.nutrition.showDetails')}${complete ? ', ✓' : ''}`}
-          accessibilityState={{ expanded }}
-          onPress={toggle}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64 }}>
-          <View>
-            <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${entry.exercise}, ${expanded ? t('app.nutrition.hideDetails') : t('app.nutrition.showDetails')}${complete ? ', ✓' : ''}`}
+        accessibilityState={{ expanded }}
+        onPress={toggle}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14, minHeight: 64, borderRadius: 18, backgroundColor: colors.bg }}>
+        <View>
+          <View style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}>
+            <Text style={{ fontSize: 20 }} accessibilityElementsHidden importantForAccessibility="no">
               {emoji}
             </Text>
-            {complete && (
-              <Text style={{ position: 'absolute', right: -6, bottom: -4, fontSize: 14, color: colors.ink.green }} accessibilityElementsHidden importantForAccessibility="no" testID="complete-check">
-                ✓
-              </Text>
-            )}
           </View>
-          <View style={{ flex: 1 }}>
-            <Text variant="rowTitle" numberOfLines={1}>
-              {entry.exercise}
-            </Text>
-            <Text variant="caption" secondary>
-              {workoutSub(shown, units, locale, t)}
-            </Text>
-          </View>
-        </Pressable>
-      </Card>
+          {complete && (
+            <View
+              testID="complete-check"
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+              style={{ position: 'absolute', right: -9, bottom: -9, width: 27, height: 27, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green.fill, borderWidth: 3, borderColor: colors.bg }}>
+              <Icon inner={icons.check} color="#ffffff" size={12} stroke={3} />
+            </View>
+          )}
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '700' }}>
+            {entry.exercise}
+          </Text>
+          <Text secondary style={{ fontSize: 12, marginTop: 3 }}>
+            {workoutSub(shown, units, locale, t)}
+          </Text>
+        </View>
+        <View style={{ padding: 6, transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+          <Icon inner={icons.chevronDown} color={colors.textSecondary} size={20} />
+        </View>
+      </Pressable>
 
       {expanded && (
-        <Card>
+        <Card style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 14, shadowOpacity: 0, elevation: 0 }}>
           {showsUnilateralToggle(entry.exercise, custom) && (
             <Segmented
               value={eachSide ? 'each' : 'both'}

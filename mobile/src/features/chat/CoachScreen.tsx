@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getApi } from '@/api';
@@ -7,7 +7,8 @@ import { useActions, useCoachThread } from '@/data/hooks';
 import { useTranslation } from '@/i18n';
 import { historyForServer, todaysCoachTurns, type ChatTurn } from '@/logic/chat';
 import { toIsoDate } from '@/logic/dates';
-import { Button, Text } from '@/ui/components';
+import { Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
@@ -37,7 +38,11 @@ export default function CoachScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.sm }}>
         <OfflineBanner />
-        {turns.length > 0 ? <Button tone="plain" title={t('coach.newChat')} onPress={() => void actions.clearCoach()} /> : null}
+        {turns.length > 0 ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={t('coach.newChat')} onPress={() => void actions.clearCoach()} style={{ alignSelf: 'flex-end', width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon inner={icons.pencil} color={colors.textSecondary} size={18} />
+          </Pressable>
+        ) : null}
       </View>
       <ChatView
         turns={turns}
@@ -50,16 +55,18 @@ export default function CoachScreen() {
         limitPlaceholder={t('coach.limitReachedPlaceholder')}
         empty={
           <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.lg }}>
-            <Text style={{ fontSize: 40 }} accessibilityElementsHidden importantForAccessibility="no">
-              💪
-            </Text>
-            <Text variant="title" style={{ textAlign: 'center' }}>
+            <View style={{ width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.fill, marginBottom: 14, shadowColor: colors.blue.fill, shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 4 } }}>
+              <Text style={{ fontSize: 30 }} accessibilityElementsHidden importantForAccessibility="no">
+                💪
+              </Text>
+            </View>
+            <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '800', letterSpacing: -0.44, textAlign: 'center' }}>
               {t('coach.welcomeTitle')}
             </Text>
-            <Text variant="body" secondary style={{ textAlign: 'center' }}>
+            <Text secondary style={{ fontSize: 15, lineHeight: 21, textAlign: 'center' }}>
               {t('coach.welcomeBody')}
             </Text>
-            <Text variant="caption" secondary style={{ textAlign: 'center' }}>
+            <Text secondary style={{ fontSize: 12.5, lineHeight: 18, textAlign: 'center' }}>
               {t('coach.sourcesNote')}
             </Text>
           </View>

@@ -27,7 +27,7 @@ const press = async (name: string | RegExp) => {
   await fireEvent.press(await screen.findByRole('button', { name }));
 };
 
-const kcalIn = (testID: string) => Number(String(screen.getByTestId(testID).props.children));
+const kcalIn = (testID: string) => Number(String(screen.getByTestId(testID).props.children).split(' ')[0]);
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -356,7 +356,7 @@ describe('survivors: sheets close, ingredients, errors, wording', () => {
     const h = dataHarness();
     h.db.seed('nutrition_entries', [nutritionRow('a', TODAY, at(8), { grams: 100, base_protein: 20 })]);
     await open(h);
-    expect(await screen.findByText('20 / 150 g')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Protein 20 / 150 g')).toBeOnTheScreen();
   });
 
   it('the quick add, create-a-food and goals sheets close once they have done their job', async () => {
@@ -574,7 +574,7 @@ describe('the weekly check-in', () => {
     h.db.seed('coaching_profiles', [profile(addDays(TODAY, -4))]);
     await open(h);
     expect(await screen.findByTestId('checkin-wait')).toHaveTextContent('Come back in 3 days for the check-in');
-    expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Check in' }).props.accessibilityState.disabled).toBe(true);
   });
 
   it('says nothing without a coaching profile', async () => {
