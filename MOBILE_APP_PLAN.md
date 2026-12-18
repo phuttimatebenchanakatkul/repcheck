@@ -1147,7 +1147,7 @@ copy was removed after testing because this project becomes production.
    `--dry-run --files-dir` on both before anything else.
 2. ~~Per-user row ceilings for the directly-writable tables.~~ Done in v0.57.0.0 with the
    website's own numbers (see "Per-account ceilings"); change them in a new migration if you want others.
-3. Legacy `hour` entries: leave at midnight, or convert `hour` into a time.
+3. ~~Legacy `hour` entries~~: none in the production export (checked 2026-12-18), so nothing to decide.
 4. **Sign-up and the display-name filter** (App Review 1.2): resolved by construction, see
    "The Flask port". An account created straight against Supabase Auth has no profile and so
    nowhere to put data; only `POST /api/profile` makes a profile, and it applies the filter.
