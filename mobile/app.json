@@ -63,6 +63,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "phuttimate",
+    "extra": {
+      "eas": {
+        "projectId": "88fee579-e077-48ec-9852-4f4b817adcd3"
+      }
     }
   }
 }

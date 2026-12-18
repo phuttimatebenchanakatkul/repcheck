@@ -694,8 +694,8 @@ from the Supabase URL; `EXPO_PUBLIC_API_URL` is only an override for pointing a 
 
 What is still yours, in order (none of it can be done from here):
 
-1. `npx eas-cli login`, then `npx eas-cli init` in `mobile/` (writes the project id into `app.json`; commit it).
-2. On expo.dev, create the two variables above in the **development**, **preview** and **production** environments (the URL and publishable key
+1. ~~`npx eas-cli login`, then `npx eas-cli init`~~ Done 2026-12-18: project `@phuttimate/repcheck`, id in `app.json`.
+2. ~~Done 2026-12-18.~~ On expo.dev, create the two variables above in the **development**, **preview** and **production** environments (the URL and publishable key
    are public by design; the server is the Supabase Edge Function, already deployed, so there is no third value).
 3. `npx eas-cli build --profile development --platform ios`, install it on your phone (an internal build needs the phone registered with
    `eas device:create` and an Apple Developer account signed in to EAS), then `npx expo start --dev-client`.
