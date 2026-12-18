@@ -50,7 +50,7 @@ export default function FullStatsScreen() {
             <Text variant="caption" secondary>
               {t('fullStats.dailyAvg')}
             </Text>
-            <Text variant="title" style={{ fontSize: 22 }} testID="stat-average">
+            <Text style={{ fontSize: 26, fontWeight: '800', letterSpacing: -0.6 }} testID="stat-average">
               {stats.average === null ? '—' : `${stats.average.toLocaleString(locale)} kcal`}
             </Text>
           </View>
@@ -58,7 +58,7 @@ export default function FullStatsScreen() {
             <Text variant="caption" secondary>
               {t('fullStats.daysOnTarget')}
             </Text>
-            <Text variant="title" style={{ fontSize: 22 }} testID="stat-target">
+            <Text style={{ fontSize: 26, fontWeight: '800', letterSpacing: -0.6 }} testID="stat-target">
               {stats.onTarget}/{stats.logged} {t('fullStats.daysLogged')}
             </Text>
           </View>
@@ -106,7 +106,7 @@ export default function FullStatsScreen() {
         </Text>
         {detail.hasData ? (
           <>
-            <Text variant="title" style={{ fontSize: 28 }} testID="detail-kcal">
+            <Text style={{ fontSize: 30, fontWeight: '800', letterSpacing: -0.8 }} testID="detail-kcal">
               {detail.calories.toLocaleString(locale)} <Text variant="body" secondary>{t('fullStats.totalCalories')}</Text>
             </Text>
             {(

@@ -25,6 +25,7 @@ import { Button, Card, Screen, Text } from '@/ui/components';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
+import { Icon, icons } from '@/ui/Icon';
 import { Segmented, Sheet } from '@/ui/widgets';
 
 import { MonthCalendar, MonthNav, useMonthLabel } from './MonthCalendar';
@@ -129,13 +130,13 @@ export default function WeightHistoryScreen() {
           ) : (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md }}>
               <Pressable accessibilityRole="button" accessibilityLabel={t('app.history.prevMonth')} onPress={() => setView({ ...view, year: view.year - 1 })} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                <Text variant="title">‹</Text>
+                <Icon inner={icons.chevronLeft} color={colors.text} size={18} />
               </Pressable>
-              <Text variant="rowTitle" accessibilityRole="header" style={{ minWidth: 150, textAlign: 'center' }}>
+              <Text accessibilityRole="header" style={{ minWidth: 150, textAlign: 'center', fontSize: 20, fontWeight: '800' }}>
                 {view.year}
               </Text>
               <Pressable accessibilityRole="button" accessibilityLabel={t('app.history.nextMonth')} onPress={() => setView({ ...view, year: view.year + 1 })} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                <Text variant="title">›</Text>
+                <Icon inner={icons.chevronRight} color={colors.text} size={18} />
               </Pressable>
             </View>
           )}
@@ -151,7 +152,7 @@ export default function WeightHistoryScreen() {
                   <Text variant="caption" secondary>
                     {stat.label}
                   </Text>
-                  <Text variant="rowTitle" style={{ color: stat.color }} testID={`stat-${stat.key}`}>
+                  <Text style={{ color: stat.color, fontSize: 22, fontWeight: '800', letterSpacing: -0.4 }} testID={`stat-${stat.key}`}>
                     {stat.value}
                   </Text>
                 </View>
@@ -219,7 +220,7 @@ export default function WeightHistoryScreen() {
 
       {entries.length > 0 && (
         <>
-          <Text variant="rowTitle" accessibilityRole="header">
+          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.3, marginLeft: 4, marginTop: 8 }}>
             {t('weight.loggingHistoryTitle')}
           </Text>
           <Card>
