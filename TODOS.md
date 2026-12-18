@@ -4,6 +4,11 @@
 
 ### Run the importer against a real production export before launch
 
+**Rows done (2026-12-18)** -- a real production export (kept outside the repo) passes `--dry-run --skip-files`: every account imports,
+nothing quarantined, orphaned or unimportable, and the accounting balances. It includes Google and Apple accounts (the Apple ones with
+private-relay addresses, which are real, deliverable addresses; no placeholder-email accounts). Still to do: the same with `--files-dir` once
+the Render disk's `progress_photos/` and `analyze_videos/` are copied, and a fresh export on launch day itself.
+
 **What:** `scripts/migrate_sqlite_to_supabase.py` has only been run on the 28-account dev database and a synthetic one. Neither has a Google or Apple account, an account past its 30-day deletion window, or the older data shapes real users have.
 
 **Why:** The importer stops (exit 2) on any account it cannot import, and its accounting must balance; a real export is where either could trip. Better to learn that now than on launch day.

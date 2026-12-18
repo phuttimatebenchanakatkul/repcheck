@@ -2,6 +2,14 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.60.0.2] - 2026-12-18
+
+### Changed
+
+- **The data move has been rehearsed on real data.** A copy of the live website's database went through the importer's dry run: every
+  account and every saved row would come across, nothing is rejected, and the counts balance. Nothing was written anywhere. The photos and
+  clips are a separate copy, still to come. The open question about old hour-only entries is closed: there are none.
+
 ## [0.60.0.1] - 2026-12-14
 
 ### Fixed
