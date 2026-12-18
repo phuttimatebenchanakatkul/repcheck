@@ -22,6 +22,8 @@ export interface Palette {
   text: string;
   textSecondary: string;
   border: string;
+  /** The website's `--sidebar-active`: the soft fill of a tile or an inset row. */
+  sidebarActive: string;
   /** Links and the focus ring: --link, not --blue (--blue is 3.39:1 on the dark card). */
   link: string;
   green: Accent;
@@ -43,6 +45,7 @@ export const palette: Record<Scheme, Palette> = {
     text: '#101114',
     textSecondary: '#6b6d78',
     border: '#edeff2',
+    sidebarActive: '#f1f2f5',
     link: '#2f66e8',
     green: { fill: '#1fa971', tint: '#e7f6ee' },
     red: { fill: '#d1453b', tint: '#fdeceb' },
@@ -59,6 +62,7 @@ export const palette: Record<Scheme, Palette> = {
     text: '#f5f5f7',
     textSecondary: '#8e8e93',
     border: '#2c2c2e',
+    sidebarActive: '#262628',
     link: '#6d9bf5',
     green: { fill: '#1fa971', tint: '#12321f' },
     red: { fill: '#d1453b', tint: '#3a1f1e' },
@@ -71,7 +75,23 @@ export const palette: Record<Scheme, Palette> = {
   },
 };
 
-export const radius = { sm: 11, md: 14, lg: 20, sheet: 34, pill: 999 } as const;
+export const radius = { sm: 11, md: 14, lg: 20, xl: 22, sheet: 34, pill: 999 } as const;
+
+/** The website's `--shadow` (resting elevation of every card), as React Native shadow props: its two layers are folded into the larger one. */
+export const shadow = {
+  light: { shadowColor: '#101114', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 2 },
+  dark: { shadowColor: '#000000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.45, shadowRadius: 15, elevation: 4 },
+} as const;
+
+/** The website's 135-degree gradients (`linear-gradient(135deg, a, b)`), for expo-linear-gradient. */
+export const gradients = {
+  /** Primary calls to action (`.hm-hero-cta`). */
+  cta: { colors: ['#4d7ff5', '#2f66e8'], start: { x: 0, y: 0 }, end: { x: 1, y: 1 } },
+  /** The streak chip once there is a streak. */
+  streak: { colors: ['#f5a94e', '#e8832f'], start: { x: 0, y: 0 }, end: { x: 1, y: 1 } },
+  /** The weekly check-in banner. */
+  amber: { colors: ['#e8a33f', '#b9832a'], start: { x: 0, y: 0 }, end: { x: 1, y: 1 } },
+} as const;
 
 /** 4-pt grid. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

@@ -1,29 +1,37 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
-import { signOut } from '@/auth/actions';
-import { useCoachingProfile, useGoals, useNutritionDay, useSettings, useStreak, useWeights, useWorkoutDay } from '@/data/hooks';
+import { useCoachingProfile, useGoals, useNutritionDay, useStreak } from '@/data/hooks';
 import { useTranslation } from '@/i18n';
-import { addDays, parseIso, toIsoDate } from '@/logic/dates';
-import { calorieRing, percentOf, sumMacrosForDay } from '@/logic/macros';
-import { lastDays } from '@/logic/streak';
-import { formatWeightKg, localeFor } from '@/logic/units';
-import { getSupabase } from '@/supabase/client';
+import { toIsoDate } from '@/logic/dates';
+import { sumMacrosForDay } from '@/logic/macros';
+import { localeFor } from '@/logic/units';
 import { Button, Card, Screen, Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
+import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
-import { space } from '@/ui/tokens';
-import { Bar, Ring } from '@/ui/widgets';
+import { gradients } from '@/ui/tokens';
 
+import { useAnalysisHistory } from '../analyze/queries';
 import { InactivityBanner } from '../coaching/InactivityBanner';
 import { useCheckinStatus } from '../coaching/useCheckin';
 import { DeletionBanner } from '../settings/DeletionBanner';
-import { WeightForm } from '../history/WeightForm';
+
+type Mode = 'consumed' | 'remaining';
+
+/** Monday of the week containing `now`, then the seven ISO days from it (the website's Monday-first strip). */
+function weekFromMonday(now: Date): string[] {
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => toIsoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
+}
 
 /**
- * Today at a glance: the streak, calories and macros against the goals, a quick weigh-in, and the two things most people open the
- * app to do. Everything reads the same saved-plus-waiting data the other screens do, so it is right with no signal too.
+ * Home, as the website's was: the greeting and account circle, the "Analyze a workout" hero (date, streak chip, this week's form scores,
+ * the upload button), the last analysis, the check-in banner, and today's calories and macros with the Consumed/Remaining switch.
  */
 export default function HomeScreen() {
   const { t, language } = useTranslation();
@@ -38,21 +46,40 @@ export default function HomeScreen() {
   const streak = useStreak(now);
   const entries = useNutritionDay(today);
   const goals = useGoals();
-  const workouts = useWorkoutDay(today);
-  const settings = useSettings();
   const coaching = useCoachingProfile();
   const checkin = useCheckinStatus(today);
-  const weights = useWeights(addDays(today, -365), today);
+  const history = useAnalysisHistory().data ?? [];
+  const [mode, setMode] = useState<Mode>('remaining');
 
   const totals = sumMacrosForDay(entries.data);
-  const ring = calorieRing(totals.calories, goals.data.calories);
-  const units = settings.data.units;
-  const latest = weights.data[weights.data.length - 1];
-  const week = lastDays(now, 7);
-  const exerciseCount = workouts.data.length;
+  const eatenKcal = Math.round(totals.calories);
+  const goalKcal = Math.round(goals.data.calories);
+  const consumedMode = mode === 'consumed';
+
+  // Each day's score is that day's newest analysis (the list is newest first).
+  const scoreByDay = new Map<string, number | null>();
+  for (const entry of history) {
+    const ms = new Date(entry.created_at).getTime();
+    if (!Number.isFinite(ms)) continue;
+    const day = toIsoDate(new Date(ms));
+    if (!scoreByDay.has(day)) scoreByDay.set(day, entry.overall_score);
+  }
+  const latest = history[0];
+  const week = weekFromMonday(now);
+  const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  const rows = [
+    { key: 'calories', label: t('common.calories'), value: eatenKcal, goal: goalKcal, unit: '', color: colors.blue.fill },
+    { key: 'protein', label: t('common.protein'), value: Math.round(totals.protein), goal: Math.round(goals.data.protein), unit: 'g', color: colors.red.fill },
+    { key: 'fat', label: t('common.fat'), value: Math.round(totals.fat), goal: Math.round(goals.data.fat), unit: 'g', color: colors.amber.fill },
+    { key: 'carbs', label: t('common.carbs'), value: Math.round(totals.carbs), goal: Math.round(goals.data.carbs), unit: 'g', color: colors.green.fill },
+  ];
+  const bigValue = consumedMode ? eatenKcal : Math.max(0, goalKcal - eatenKcal);
+  const dateLabel = now.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
     <Screen>
+      <TopBar title={t('home.greeting', { name })} />
       <OfflineBanner />
       <DeletionBanner />
       {/* No coaching profile yet (a new account, or one that never finished the questions): offer the targets. */}
@@ -66,127 +93,166 @@ export default function HomeScreen() {
         </Card>
       ) : null}
       <InactivityBanner />
-      {checkin.daysRemaining === 0 ? (
-        <Card>
-          <Text variant="rowTitle">{t('coaching.checkin.title')}</Text>
-          <Text variant="body" secondary>
-            {t('coaching.checkin.sub')}
-          </Text>
-          <Button title={t('coaching.checkin.button')} onPress={() => router.push('/checkin')} />
-        </Card>
-      ) : null}
-      <Text variant="title" style={{ fontSize: 28 }}>
-        {t('home.greeting', { name })}
-      </Text>
 
-      <Card>
-        <Text variant="eyebrow" secondary>
-          {t('streaks.current')}
-        </Text>
-        <Text variant="title" style={{ fontSize: 26 }} testID="streak-count">
-          {t('home.streakCount', { n: streak.data.current })}
-        </Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space.sm }}>
-          {week.map((day) => {
-            const active = streak.data.active.has(day);
-            const date = parseIso(day) as Date;
+      {/* The hero */}
+      <Card style={{ borderRadius: 22, padding: 22, gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <Text secondary style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', flexShrink: 1 }} numberOfLines={1}>
+            {dateLabel}
+          </Text>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/streaks')}>
+            {streak.data.current > 0 ? (
+              <LinearGradient {...gradients.streak} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999 }}>
+                <Icon inner={icons.flame} solid color="#ffffff" size={14} />
+                <Text testID="streak-count" style={{ fontSize: 12, fontWeight: '800', color: '#ffffff' }}>
+                  {t('home.streakCount', { n: streak.data.current })}
+                </Text>
+              </LinearGradient>
+            ) : (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.sidebarActive }}>
+                <Icon inner={icons.flame} solid color={colors.textSecondary} size={14} />
+                <Text testID="streak-count" secondary style={{ fontSize: 12, fontWeight: '800' }}>
+                  {t('home.streakCount', { n: 0 })}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+        </View>
+
+        <View style={{ gap: 4 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: '800', letterSpacing: -0.6 }}>
+            {t('home.hero.analyzeTitle')}
+          </Text>
+          <Text secondary style={{ fontSize: 13.5, lineHeight: 19 }}>
+            {t('home.hero.analyzeSub')}
+          </Text>
+        </View>
+
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {week.map((day, i) => {
+            const isToday = day === today;
+            const score = scoreByDay.get(day);
             return (
-              <View
-                key={day}
-                accessible
-                accessibilityLabel={`${date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}, ${active ? t('streaks.legend.active') : t('streaks.legend.none')}`}
-                style={{ alignItems: 'center', gap: space.xs }}>
-                <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.green.fill : colors.border }}>
-                  <Text variant="caption" style={{ color: active ? '#ffffff' : colors.textSecondary }}>
-                    {active ? '✓' : ''}
+              <View key={day} style={{ alignItems: 'center', gap: 6 }}>
+                <Text secondary style={{ fontSize: 11, fontWeight: '700' }}>
+                  {letters[i]}
+                </Text>
+                <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.border, borderWidth: 2, borderColor: isToday ? colors.blue.fill : 'transparent' }}>
+                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: score === undefined || score === null ? colors.textSecondary : colors.text }}>
+                    {score === undefined || score === null ? '—' : String(score)}
                   </Text>
                 </View>
-                <Text variant="caption" secondary>
-                  {date.toLocaleDateString(locale, { weekday: 'narrow' })}
-                </Text>
               </View>
             );
           })}
         </View>
-        {streak.data.longest > 0 && (
-          <Text variant="caption" secondary>
-            {t('streaks.longest')}: {streak.data.longest}
-          </Text>
-        )}
-        <Button tone="plain" title={t('app.history.viewStreak')} onPress={() => router.push('/streaks')} />
+
+        <Button title={t('home.hero.uploadCta')} onPress={() => router.navigate('/analyze')} />
       </Card>
 
-      <Card>
-        <Text variant="eyebrow" secondary>
-          {t('home.macros.title')}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
-          <Ring fill={ring.fill} size={104} stroke={10} color={ring.over ? colors.red.fill : colors.green.fill} label={t('home.macros.title')}>
-            <Text variant="title" style={{ fontSize: 22 }} testID="home-consumed">
-              {ring.consumed}
+      {latest ? (
+        <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text secondary style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase' }}>
+              {t('home.lastAnalysis.label')}
             </Text>
-            <Text variant="caption" secondary>
-              kcal
+            <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '800' }}>
+              {latest.exercise_label}
             </Text>
-          </Ring>
-          <View style={{ flex: 1, gap: space.sm }}>
-            {(
-              [
-                ['protein', totals.protein, goals.data.protein, colors.blue.fill],
-                ['fat', totals.fat, goals.data.fat, colors.amber.fill],
-                ['carbs', totals.carbs, goals.data.carbs, colors.purple.fill],
-              ] as const
-            ).map(([key, value, goal, color]) => (
-              <View key={key} style={{ gap: 2 }}>
-                <Text variant="caption" secondary>
-                  {t(`common.${key}`)} {value} / {goal} g
+            {latest.reps ? (
+              <Text secondary style={{ fontSize: 12.5 }}>
+                {t('home.lastAnalysis.reps', { n: latest.reps })}
+              </Text>
+            ) : null}
+          </View>
+          <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/analysis', params: { id: String(latest.id) } })} hitSlop={8}>
+            <Text style={{ fontSize: 13, fontWeight: '800', color: colors.link }}>{t('home.lastAnalysis.details')}</Text>
+          </Pressable>
+        </Card>
+      ) : null}
+
+      {checkin.daysRemaining === 0 ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/checkin')}>
+          <LinearGradient {...gradients.amber} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16 }}>
+            <Icon inner='<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' color="#ffffff" size={18} />
+            <Text style={{ flex: 1, fontSize: 14, fontWeight: '800', color: '#ffffff' }}>{t('home.checkinReady')}</Text>
+            <Icon inner={icons.arrowRight} color="#ffffff" size={16} stroke={2.5} />
+          </LinearGradient>
+        </Pressable>
+      ) : null}
+
+      <Text accessibilityRole="header" style={{ fontSize: 15, fontWeight: '800', marginTop: 4, marginLeft: 4 }}>
+        {t('home.today')}
+      </Text>
+
+      {/* Calories & macros */}
+      <Card style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 15, fontWeight: '800' }}>{t('home.macros.title')}</Text>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/full-stats')} style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.sidebarActive, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Text style={{ fontSize: 11.5, fontWeight: '800' }}>{t('home.macros.fullStats')}</Text>
+            <Icon inner={icons.chevronRight} color={colors.text} size={12} stroke={2.5} />
+          </Pressable>
+        </View>
+
+        <View style={{ gap: 2 }}>
+          <Text secondary style={{ fontSize: 13, fontWeight: '700' }}>
+            {consumedMode ? t('home.macros.todaysIntake') : t('home.macros.remainingToday')}
+          </Text>
+          <Text testID={consumedMode ? 'home-consumed' : 'home-remaining'} style={{ fontSize: 30, fontWeight: '800', letterSpacing: -0.9 }}>
+            {bigValue.toLocaleString(locale)}
+            <Text secondary style={{ fontSize: 14, fontWeight: '700', letterSpacing: 0 }}> {consumedMode ? 'kcal' : t('home.food.kcalLeft')}</Text>
+          </Text>
+          <Text secondary style={{ fontSize: 12.5 }}>
+            {t('home.food.ofGoal', { n: goalKcal.toLocaleString(locale) })}
+          </Text>
+        </View>
+
+        <View style={{ gap: 9 }}>
+          {rows.map((r) => {
+            const consumedPct = r.goal > 0 ? Math.max(0, Math.min(100, (r.value / r.goal) * 100)) : r.value > 0 ? 100 : 0;
+            const fill = consumedMode ? consumedPct : Math.max(0, 100 - consumedPct);
+            const valueText = consumedMode ? `${r.value}${r.unit}` : t('home.macros.left', { n: `${Math.max(0, Math.round(r.goal - r.value))}${r.unit}` });
+            return (
+              <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text secondary style={{ width: 52, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
+                  {r.label}
                 </Text>
-                <Bar percent={percentOf(value, goal)} color={color} label={t(`common.${key}`)} />
+                <View style={{ flex: 1, height: 18, borderRadius: 4, backgroundColor: colors.bg, overflow: 'hidden' }}>
+                  <View style={{ width: `${fill}%`, height: '100%', backgroundColor: r.color }} />
+                </View>
+                <Text style={{ width: 66, textAlign: 'right', fontSize: 12, fontWeight: '800' }} numberOfLines={1}>
+                  {valueText}
+                </Text>
               </View>
-            ))}
+            );
+          })}
+          <View style={{ flexDirection: 'row' }}>
+            <View style={{ width: 60 }} />
+            <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
+              {['0%', '50%', '100%'].map((tick) => (
+                <Text key={tick} secondary style={{ fontSize: 10, fontWeight: '600' }}>
+                  {tick}
+                </Text>
+              ))}
+            </View>
+            <View style={{ width: 74 }} />
           </View>
         </View>
-        <Text variant="body" secondary testID="home-remaining">
-          {ring.over ? `${Math.abs(ring.remaining)} ${t('nutrition.totals.kcalOver')}` : t('home.macros.left', { n: ring.remaining })}
-        </Text>
-      </Card>
 
-      <View style={{ flexDirection: 'row', gap: space.md }}>
-        <View style={{ flex: 1 }}>
-          <Button title={t('nutrition.logFood')} onPress={() => router.navigate('/nutrition')} />
+        <View style={{ flexDirection: 'row', backgroundColor: colors.bg, borderRadius: 999, padding: 3, gap: 3 }}>
+          {(['consumed', 'remaining'] as const).map((m) => (
+            <Pressable
+              key={m}
+              accessibilityRole="button"
+              accessibilityState={{ selected: mode === m }}
+              onPress={() => setMode(m)}
+              style={{ flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: mode === m ? colors.card : 'transparent' }}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: mode === m ? colors.text : colors.textSecondary }}>{t(`coaching.week.${m}`)}</Text>
+            </Pressable>
+          ))}
         </View>
-        <View style={{ flex: 1 }}>
-          <Button title={t('workouts.logExercise')} onPress={() => router.navigate('/workouts')} />
-        </View>
-      </View>
-      {exerciseCount > 0 && (
-        <Text variant="body" secondary>
-          {t('nav.workouts')}: {t('workouts.day.exercises', { n: exerciseCount, s: exerciseCount === 1 ? '' : 's' })}
-        </Text>
-      )}
-
-      <Card>
-        <Text variant="eyebrow" secondary>
-          {t('weight.emptyCta')}
-        </Text>
-        {latest ? (
-          <Text variant="body" secondary testID="latest-weight">
-            {t('weight.latest')}: {formatWeightKg(latest.kg, units)}
-          </Text>
-        ) : (
-          <Text variant="body" secondary>
-            {t('weight.emptyTitle')}
-          </Text>
-        )}
-        <WeightForm day={today} units={units} />
-        <Button tone="plain" title={t('app.history.viewHistory')} onPress={() => router.push('/weight')} />
       </Card>
-
-      <Button tone="plain" title={t('nav.hyrox')} onPress={() => router.push('/hyrox')} />
-      <Button tone="plain" title={t('page.challenges.heading')} onPress={() => router.push('/challenges')} />
-      <Button tone="plain" title={t('nav.friends')} onPress={() => router.push('/friends')} />
-      <Button tone="plain" title={t('nav.settings')} onPress={() => router.push('/settings')} />
-      <Button tone="plain" title={t('app.setup.signOut')} onPress={() => void signOut(getSupabase())} />
     </Screen>
   );
 }

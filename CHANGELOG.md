@@ -2,6 +2,18 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.61.0.0] - 2026-12-18
+
+### Changed
+
+- **The app starts looking like the website again, beginning with Home.** The app now uses the website's typeface (Inter), its soft card
+  shadows, and its blue gradient buttons. Home is rebuilt to the website's layout: the greeting with your initial in a circle, the
+  "Analyze a workout" card with the date, your streak, this week's form scores and the Upload button, your last analysis, the weekly
+  check-in banner, and the calories and macros card with its Consumed / Remaining switch.
+- **The floating "+" is back**, over the bottom tab bar (which is unchanged): Scan a meal, Analyze a lift, Log today's weight, Scan
+  barcode and Challenges, with HYROX, Friends, Settings and Log out under More options.
+- Logging a weight moved from Home into the "+" sheet, as on the website.
+
 ## [0.60.0.3] - 2026-12-18
 
 ### Changed

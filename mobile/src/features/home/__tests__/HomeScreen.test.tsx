@@ -7,12 +7,9 @@ import HomeScreen from '../HomeScreen';
 
 const mockNavigate = jest.fn();
 const mockPush = jest.fn();
-const mockSignOut = jest.fn();
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: mockNavigate, push: mockPush }) }));
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ state: { status: 'ready', profile: { name: 'Sam' }, session: { user: { id: 'user-1' } } } }) }));
-jest.mock('@/auth/actions', () => ({ signOut: (...args: unknown[]) => mockSignOut(...args) }));
-jest.mock('@/supabase/client', () => ({ getSupabase: () => ({ marker: 'supabase' }) }));
 
 const NOW = new Date();
 const TODAY = toIsoDate(NOW);
@@ -37,20 +34,35 @@ const press = async (name: string | RegExp) => {
 beforeEach(() => {
   mockNavigate.mockClear();
   mockPush.mockClear();
-  mockSignOut.mockClear();
 });
 
 describe('the top of the page', () => {
   it('greets the person by name', async () => {
     await open();
     expect(await screen.findByText(/Hey Sam/)).toBeOnTheScreen();
+    await press('Settings'); // the account circle opens Settings
+    expect(mockPush).toHaveBeenCalledWith('/settings');
   });
 
-  it('a day with nothing logged: a zero streak and the default goal left', async () => {
+  it('the hero asks to analyze a workout, and the button opens Analyze', async () => {
+    await open();
+    expect(await screen.findByText('Analyze a workout')).toBeOnTheScreen();
+    await press('Upload a set');
+    expect(mockNavigate).toHaveBeenCalledWith('/analyze');
+  });
+
+  it('a day with nothing logged: a zero streak and the whole goal left', async () => {
     await open();
     await waitFor(() => expect(screen.getByTestId('streak-count').props.children).toBe('0 day streak'));
-    expect(screen.getByTestId('home-consumed').props.children).toBe(0);
-    expect(screen.getByTestId('home-remaining').props.children).toBe('1985 left');
+    expect(screen.getByText('Remaining today')).toBeOnTheScreen();
+    expect(screen.getByText('of 1,985 kcal today')).toBeOnTheScreen();
+    expect(screen.getByText('150g left')).toBeOnTheScreen();
+  });
+
+  it('shows the seven days of the week, Monday first', async () => {
+    await open();
+    await screen.findByText('Analyze a workout');
+    expect(screen.getAllByText('—')).toHaveLength(7);
   });
 });
 
@@ -60,8 +72,6 @@ describe('the streak', () => {
     h.db.seed('nutrition_entries', [nutritionRow('a', TODAY, at(TODAY, 8)), nutritionRow('b', addDays(TODAY, -1), at(addDays(TODAY, -1), 8)), nutritionRow('c', addDays(TODAY, -2), at(addDays(TODAY, -2), 8))]);
     await open(h);
     await waitFor(() => expect(screen.getByTestId('streak-count').props.children).toBe('3 day streak'));
-    expect(screen.getAllByLabelText(/Streak day$/)).toHaveLength(3);
-    expect(screen.getByText('Longest streak ever: 3')).toBeOnTheScreen();
   });
 
   it('a streak that ran to yesterday is still alive before today has anything', async () => {
@@ -99,20 +109,24 @@ describe('the streak', () => {
 });
 
 describe('calories and macros today', () => {
-  it('shows what has been eaten against the goal', async () => {
+  it('shows what is left, and switches to what was eaten', async () => {
     const h = dataHarness();
     h.db.seed('nutrition_entries', [nutritionRow('a', TODAY, at(TODAY, 8), { grams: 200, base_calories: 150, base_protein: 10, base_fat: 5, base_carbs: 20 })]);
     await open(h);
-    await waitFor(() => expect(screen.getByTestId('home-consumed').props.children).toBe(300));
-    expect(screen.getByTestId('home-remaining').props.children).toBe('1685 left');
-    expect(screen.getByText('Protein 20 / 150 g')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByText('130g left')).toBeOnTheScreen());
+    expect(screen.getByTestId('home-remaining')).toBeOnTheScreen();
+    await press('Consumed');
+    expect(screen.getByText("Today's intake")).toBeOnTheScreen();
+    expect(screen.getByText('20g')).toBeOnTheScreen();
+    expect(screen.getByTestId('home-consumed')).toBeOnTheScreen();
   });
 
-  it('says how far over when over', async () => {
+  it('never shows less than nothing left when over', async () => {
     const h = dataHarness();
     h.db.seed('nutrition_entries', [nutritionRow('a', TODAY, at(TODAY, 8), { grams: 1000, base_calories: 250 })]);
     await open(h);
-    await waitFor(() => expect(screen.getByTestId('home-remaining').props.children).toBe('515 kcal over'));
+    await waitFor(() => expect(screen.getByTestId('streak-count').props.children).toBe('1 day streak'));
+    expect(screen.getByTestId('home-remaining')).toHaveTextContent(/^0/);
   });
 
   it('does not count yesterday', async () => {
@@ -120,176 +134,13 @@ describe('calories and macros today', () => {
     h.db.seed('nutrition_entries', [nutritionRow('y', addDays(TODAY, -1), at(addDays(TODAY, -1), 8), { grams: 1000, base_calories: 250 })]);
     await open(h);
     await waitFor(() => expect(screen.getByTestId('streak-count').props.children).toBe('1 day streak'));
-    expect(screen.getByTestId('home-consumed').props.children).toBe(0);
+    expect(screen.getByText('150g left')).toBeOnTheScreen();
   });
-});
 
-describe('the quick actions', () => {
-  it('open the nutrition and workouts tabs', async () => {
+  it('Full stats opens the weekly page', async () => {
     await open();
-    await press('Log a food');
-    expect(mockNavigate).toHaveBeenCalledWith('/nutrition');
-    await press('Log an exercise');
-    expect(mockNavigate).toHaveBeenCalledWith('/workouts');
-  });
-
-  it('signing out goes through the auth action with the app’s client', async () => {
-    await open();
-    await press('Log out');
-    expect(mockSignOut).toHaveBeenCalledWith({ marker: 'supabase' });
-  });
-});
-
-describe('weighing in', () => {
-  it('saves a weight for today, shows it as the latest, and sends it when there is signal', async () => {
-    const h = await open();
-    expect(await screen.findByText('No weight logged yet')).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '81.5');
-    await press('Save');
-    await waitFor(() => expect(screen.getByTestId('latest-weight').props.children.join('')).toBe('Latest: 81.5 kg'));
-    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('');
-    await act(async () => {
-      await h.flush();
-    });
-    expect(h.db.rows('weight_entries')).toMatchObject([{ user_id: USER, log_date: TODAY, kg: 81.5 }]);
-  });
-
-  it('the save button waits for a number', async () => {
-    await open();
-    expect((await screen.findByRole('button', { name: 'Save' })).props.accessibilityState.disabled).toBe(true);
-    await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '80');
-    expect(screen.getByRole('button', { name: 'Save' }).props.accessibilityState.disabled).toBe(false);
-  });
-
-  it.each([['0'], ['abc'], ['401'], ['-5']])('refuses "%s" and queues nothing', async (typed) => {
-    const h = await open();
-    await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), typed);
-    await press('Save');
-    expect(await screen.findByText('Enter a valid weight.')).toBeOnTheScreen();
-    expect(h.outbox.pending(USER)).toEqual([]);
-  });
-
-  it('a person who uses pounds types pounds and kilograms are stored', async () => {
-    const h = dataHarness();
-    h.db.seed('user_settings', [{ user_id: USER, units_weight: 'lb' }]);
-    await open(h);
-    await fireEvent.changeText(await screen.findByLabelText('Weight (lb)'), '180');
-    await press('Save');
-    await waitFor(() => expect(h.outbox.pending(USER)).toHaveLength(1));
-    await act(async () => {
-      await h.flush();
-    });
-    expect(h.db.rows('weight_entries')[0].kg).toBeCloseTo(81.6466, 3);
-    await waitFor(() => expect(screen.getByTestId('latest-weight').props.children.join('')).toBe('Latest: 180 lb'));
-  });
-
-  it('with no signal the weight shows and waits', async () => {
-    const h = dataHarness();
-    h.goOffline();
-    await open(h);
-    await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), '79');
-    await press('Save');
-    await waitFor(() => expect(screen.getByTestId('latest-weight').props.children.join('')).toBe('Latest: 79 kg'));
-    await act(async () => {
-      await h.flush();
-    });
-    expect(h.outbox.pending(USER)).toHaveLength(1);
-  });
-
-  it('a second weigh-in on the same day replaces the first', async () => {
-    const h = await open();
-    for (const typed of ['82', '81']) {
-      await fireEvent.changeText(await screen.findByLabelText('Weight (kg)'), typed);
-      await press('Save');
-      await waitFor(() => expect(screen.getByLabelText('Weight (kg)').props.value).toBe(''));
-    }
-    expect(h.outbox.pending(USER)).toHaveLength(1);
-    await waitFor(() => expect(screen.getByTestId('latest-weight').props.children.join('')).toBe('Latest: 81 kg'));
-  });
-});
-
-describe('survivors: the week and the longest streak', () => {
-  it('shows the last seven days, today last', async () => {
-    await open();
-    await waitFor(() => expect(screen.getAllByLabelText(/No activity$|Streak day$/)).toHaveLength(7));
-  });
-
-  it('with nothing logged there is no "longest streak" line', async () => {
-    await open();
-    await screen.findByTestId('streak-count');
-    expect(screen.queryByText(/Longest streak ever/)).toBeNull();
-  });
-});
-
-describe('the history pages', () => {
-  it('the streak card opens the streak history, the weight card the weight history', async () => {
-    await open();
-    await press('Streak history');
-    expect(mockPush).toHaveBeenCalledWith('/streaks');
-    await press('View history');
-    expect(mockPush).toHaveBeenCalledWith('/weight');
-  });
-});
-
-describe('survivors: today’s workouts line, longest streak', () => {
-  const workout = (n: number) => ({ user_id: USER, id: `w${n}`, log_date: TODAY, exercise: `Lift ${n}`, added_at: new Date(at(TODAY, 8 + n)).toISOString(), unilateral: false, extra: {} });
-
-  it('says how many exercises were done today: one, then several, none says nothing', async () => {
-    const one = dataHarness();
-    one.db.seed('workout_entries', [workout(1)]);
-    const view = await render(<one.Provider><HomeScreen /></one.Provider>);
-    expect(await screen.findByText('Workouts: 1 exercise')).toBeOnTheScreen();
-    await view.unmount();
-
-    const two = dataHarness();
-    two.db.seed('workout_entries', [workout(1), workout(2)]);
-    await render(<two.Provider><HomeScreen /></two.Provider>);
-    expect(await screen.findByText('Workouts: 2 exercises')).toBeOnTheScreen();
-  });
-
-  it('no workout today: no line', async () => {
-    await open();
-    await screen.findByTestId('streak-count');
-    expect(screen.queryByText(/^Workouts:/)).toBeNull();
-  });
-
-  it('a streak of one day still shows the longest streak', async () => {
-    const h = dataHarness();
-    h.db.seed('nutrition_entries', [nutritionRow('a', TODAY, at(TODAY, 8))]);
-    await open(h);
-    expect(await screen.findByText('Longest streak ever: 1')).toBeOnTheScreen();
-  });
-});
-
-describe('hyrox', () => {
-  it('Home opens it', async () => {
-    await open();
-    await press('HYROX');
-    expect(mockPush).toHaveBeenCalledWith('/hyrox');
-  });
-});
-
-describe('challenges', () => {
-  it('Home opens them', async () => {
-    await open();
-    await press('Challenges');
-    expect(mockPush).toHaveBeenCalledWith('/challenges');
-  });
-});
-
-describe('friends', () => {
-  it('Home opens them', async () => {
-    await open();
-    await press('Friends');
-    expect(mockPush).toHaveBeenCalledWith('/friends');
-  });
-});
-
-describe('settings', () => {
-  it('Home opens them', async () => {
-    await open();
-    await press('Settings');
-    expect(mockPush).toHaveBeenCalledWith('/settings');
+    await fireEvent.press(await screen.findByRole('link', { name: /Full stats/ }));
+    expect(mockPush).toHaveBeenCalledWith('/full-stats');
   });
 });
 
@@ -330,8 +181,7 @@ describe('the weekly check-in', () => {
     const h = dataHarness();
     h.db.seed('coaching_profiles', [profile(addDays(TODAY, -7))]);
     await open(h);
-    expect(await screen.findByText('Weekly check-in')).toBeOnTheScreen();
-    await press('Check in');
+    await press('Your weekly check-in is ready');
     expect(mockPush).toHaveBeenCalledWith('/checkin');
   });
 
@@ -341,13 +191,13 @@ describe('the weekly check-in', () => {
     await open(h);
     await waitFor(() => expect(h.db.calls).toContain('read:coaching_profiles'));
     await act(async () => undefined);
-    expect(screen.queryByText('Weekly check-in')).toBeNull();
+    expect(screen.queryByText('Your weekly check-in is ready')).toBeNull();
   });
 
   it('is not offered with no coaching profile', async () => {
     const h = await open();
     await waitFor(() => expect(h.db.calls).toContain('read:coaching_profiles'));
     await act(async () => undefined);
-    expect(screen.queryByText('Weekly check-in')).toBeNull();
+    expect(screen.queryByText('Your weekly check-in is ready')).toBeNull();
   });
 });

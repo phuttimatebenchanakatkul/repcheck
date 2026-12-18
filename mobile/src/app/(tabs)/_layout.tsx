@@ -1,4 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { View } from 'react-native';
+
+import { QuickActions } from '@/features/quick/QuickActions';
 
 import { useTranslation } from '@/i18n';
 import { useTheme } from '@/ui/theme';
@@ -9,6 +12,7 @@ export default function TabsLayout() {
   const { colors } = useTheme();
 
   return (
+    <View style={{ flex: 1 }}>
     <NativeTabs backgroundColor={colors.card} tintColor={colors.ink.green} labelStyle={{ color: colors.textSecondary, selected: { color: colors.ink.green } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t('nav.home')}</NativeTabs.Trigger.Label>
@@ -31,5 +35,7 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf="bubble.left.fill" md="chat" />
       </NativeTabs.Trigger>
     </NativeTabs>
+    <QuickActions />
+    </View>
   );
 }
