@@ -59,7 +59,7 @@ export function CustomBuilder({ blocks, onChange, onReset }: { blocks: readonly 
 
   return (
     <Card>
-      <Text variant="rowTitle" accessibilityRole="header">
+      <Text accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>
         {t('hyrox.custom.yourRace')}
       </Text>
       <View style={{ flexDirection: 'row', gap: space.sm }}>

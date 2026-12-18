@@ -2,6 +2,14 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.66.0.0] - 2026-12-18
+
+### Changed
+
+- **The HYROX race screens match the website.** The running screen has the big timer and station counter, the finish screen has the large
+  time with a tinted banner, and every section heading is the same bold size as the rest of the app.
+- Checked every main screen in light theme: they follow the website's light look.
+
 ## [0.65.0.0] - 2026-12-18
 
 ### Added

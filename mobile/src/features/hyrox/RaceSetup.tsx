@@ -133,7 +133,7 @@ function DoublesSplit({ setup, laneM, units, practice, onPractice }: { setup: Re
   const [typing, setTyping] = useState<Record<string, string>>({});
   return (
     <Card>
-      <Text variant="rowTitle" accessibilityRole="header">
+      <Text accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>
         {t('hyrox.step.doublesSplit')}
       </Text>
       {ROUND_STATIONS.map((key) => {
@@ -276,7 +276,7 @@ export function RaceSetup({
           {setup.format === 'doubles' ? <DoublesSplit setup={setup as Ready} laneM={lane} units={units} practice={practice} onPractice={onPractice} /> : null}
 
           <Card>
-            <Text variant="rowTitle" accessibilityRole="header">
+            <Text accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>
               {t('hyrox.step.agenda')}
             </Text>
             <Text variant="body" testID="agenda-summary">

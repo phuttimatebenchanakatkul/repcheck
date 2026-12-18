@@ -23,7 +23,7 @@ function PbBoard({ races, onOpen }: { races: readonly Race[]; onOpen: (race: Rac
   if (!boards.length) {
     return (
       <Card>
-        <Text variant="rowTitle" accessibilityRole="header">
+        <Text accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>
           {t('hyrox.pb.boardTitle')}
         </Text>
         <Text variant="rowTitle" testID="pb-empty">
@@ -42,7 +42,7 @@ function PbBoard({ races, onOpen }: { races: readonly Race[]; onOpen: (race: Rac
   const best = rows[0].totalSeconds;
   return (
     <Card>
-      <Text variant="rowTitle" accessibilityRole="header">
+      <Text accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>
         {t('hyrox.pb.boardTitle')}
       </Text>
       {boards.length > 1 ? (
@@ -128,7 +128,7 @@ export function HistoryView({ races, onRemove, onBack, onAnalysed }: { races: re
     <View style={{ gap: space.md }}>
       <PbBoard races={races} onOpen={(race) => setOpen(race.id)} />
       <Card>
-        <Text variant="rowTitle" accessibilityRole="header">
+        <Text accessibilityRole="header" style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>
           {t('hyrox.history.title')}
         </Text>
         {rows.length === 0 ? (
