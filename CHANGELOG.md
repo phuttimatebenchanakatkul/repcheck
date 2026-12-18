@@ -2,6 +2,13 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.60.0.3] - 2026-12-18
+
+### Changed
+
+- **The app is linked to its Expo project** (`@phuttimate/repcheck`), so it can be built for the iPhone on Expo's servers. The two public
+  values it needs (the Supabase address and its publishable key) are set on expo.dev for the development, preview and store builds.
+
 ## [0.60.0.2] - 2026-12-18
 
 ### Changed
