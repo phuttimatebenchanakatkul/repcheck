@@ -2,6 +2,16 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.62.0.0] - 2026-12-18
+
+### Changed
+
+- **Workouts, Nutrition, Analyze and Coach now look like the website.** Each has the page title with your initial in a circle, the same
+  soft cards, round day strip, blue buttons and rounded list rows. Nutrition's totals are the website's ring with what is left in the
+  middle, the three macro tiles and the "Analyze a food photo" button, with Check in and Edit goals beside the title. The coach has its
+  blue mascot, the arrow suggestion rows and a pill message box with a round send button.
+- The floating "+" steps aside on the Coach tab so it never covers the send button.
+
 ## [0.61.0.0] - 2026-12-18
 
 ### Changed

@@ -9,6 +9,7 @@ import type { Ingredient, NutritionEntry } from '@/logic/types';
 import { formatTime, localeFor, type UnitPrefs } from '@/logic/units';
 import { Button, Card, Text } from '@/ui/components';
 import { tap } from '@/ui/haptics';
+import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 
@@ -103,43 +104,46 @@ export function EntryCard({
 
   return (
     <View style={{ gap: space.sm }}>
-      <Card style={{ padding: 0 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingRight: space.sm }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${entry.food}, ${expanded ? t('app.nutrition.hideDetails') : t('app.nutrition.showDetails')}`}
-            accessibilityState={{ expanded }}
-            onPress={toggle}
-            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, minHeight: 64 }}>
-            <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+      <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 18, backgroundColor: colors.bg, paddingRight: 6 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${entry.food}, ${expanded ? t('app.nutrition.hideDetails') : t('app.nutrition.showDetails')}`}
+          accessibilityState={{ expanded }}
+          onPress={toggle}
+          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingLeft: 14, minHeight: 64 }}>
+          <View style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}>
+            <Text style={{ fontSize: 22 }} accessibilityElementsHidden importantForAccessibility="no">
               {iconForFood(entry.food)}
             </Text>
-            <View style={{ flex: 1 }}>
-              <Text variant="rowTitle" numberOfLines={1}>
-                {entry.food}
-              </Text>
-              <Text variant="caption" secondary>
-                {entrySub(shown, units, locale)}
-              </Text>
-            </View>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={favorite ? t('app.nutrition.unfavorite') : t('app.nutrition.favorite')}
-            accessibilityState={{ selected: favorite }}
-            onPress={() => {
-              tap();
-              onFavorite(entry.food, !favorite);
-            }}
-            hitSlop={space.sm}
-            style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 22, color: favorite ? colors.red.fill : colors.textSecondary }}>{favorite ? '♥' : '♡'}</Text>
-          </Pressable>
-        </View>
-      </Card>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '700' }}>
+              {entry.food}
+            </Text>
+            <Text secondary style={{ fontSize: 12, marginTop: 3 }}>
+              {entrySub(shown, units, locale)}
+            </Text>
+          </View>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={favorite ? t('app.nutrition.unfavorite') : t('app.nutrition.favorite')}
+          accessibilityState={{ selected: favorite }}
+          onPress={() => {
+            tap();
+            onFavorite(entry.food, !favorite);
+          }}
+          hitSlop={space.sm}
+          style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon inner={icons.heart} color={favorite ? colors.red.fill : colors.textSecondary} size={22} solid={favorite} />
+        </Pressable>
+        <Pressable accessible={false} importantForAccessibility="no" onPress={toggle} style={{ width: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+          <Icon inner={icons.chevronDown} color={colors.textSecondary} size={20} />
+        </Pressable>
+      </View>
 
       {expanded && (
-        <Card>
+        <Card style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 14, shadowOpacity: 0, elevation: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
             <Text variant="title" style={{ fontSize: 26 }} testID="entry-kcal">
               {macros.calories}

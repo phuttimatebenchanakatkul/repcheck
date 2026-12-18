@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { ApiError, getApi } from '@/api';
 import type { PickedVideo } from '@/api/analyze';
@@ -12,7 +12,10 @@ import type { Analysis } from '@/logic/analyzeResult';
 import { AiConsent } from '@/ui/AiConsent';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { success } from '@/ui/haptics';
+import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
+import { TopBar } from '@/ui/TopBar';
+import { useTheme } from '@/ui/theme';
 import { chooseVideo, recordVideo, type VideoResult } from '@/ui/videos';
 import { space } from '@/ui/tokens';
 import { Row } from '@/ui/widgets';
@@ -54,6 +57,7 @@ function Working() {
 export default function AnalyzeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { colors } = useTheme();
   const queryClient = useQueryClient();
   const userId = useUserId();
   const { state, refreshProfile } = useAuth();
@@ -142,12 +146,13 @@ export default function AnalyzeScreen() {
   const ready = !!exercise && !!video;
   return (
     <Screen>
+      <TopBar title={t('page.analyze.heading')} />
       <OfflineBanner />
-      <Text variant="body" secondary>
+      <Text secondary style={{ fontSize: 13.5, lineHeight: 19, marginHorizontal: 4 }}>
         {t('app.analyze.sub')}
       </Text>
 
-      <Text variant="eyebrow" secondary accessibilityRole="header">
+      <Text secondary accessibilityRole="header" style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', marginLeft: 4 }}>
         {t('app.analyze.exerciseLabel')}
       </Text>
       <Row onPress={() => setPicking(true)} label={exercise ? `${exercise}, ${t('analyze.changeExercise')}` : t('analyze.chooseExercise')}>
@@ -174,11 +179,25 @@ export default function AnalyzeScreen() {
           </>
         ) : (
           <>
-            <Text variant="body" secondary>
+            <Text secondary style={{ fontSize: 13.5, lineHeight: 19 }}>
               {t('analyze.recordHint')}
             </Text>
             <Button title={t('app.analyze.record')} onPress={() => void recordVideo().then(picked)} />
-            <Button tone="plain" title={t('app.analyze.choose')} onPress={() => void chooseVideo().then(picked)} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('app.analyze.choose')}
+              onPress={() => void chooseVideo().then(picked)}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.border, backgroundColor: colors.bg, opacity: pressed ? 0.8 : 1 })}>
+              <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.tint }}>
+                <Icon inner={icons.video} color={colors.ink.blue} size={22} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 16, fontWeight: '700' }}>{t('analyze.dropTitle')}</Text>
+                <Text secondary style={{ fontSize: 13, marginTop: 2 }}>
+                  {t('analyze.dropSub')}
+                </Text>
+              </View>
+            </Pressable>
           </>
         )}
       </Card>
@@ -192,7 +211,7 @@ export default function AnalyzeScreen() {
         </Text>
       ) : null}
 
-      <Text variant="eyebrow" secondary accessibilityRole="header" style={{ marginTop: space.md }}>
+      <Text secondary accessibilityRole="header" style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', marginTop: space.md, marginLeft: 4 }}>
         {t('analyze.recentAnalyses')}
       </Text>
       {history.isError && entries.length === 0 ? (

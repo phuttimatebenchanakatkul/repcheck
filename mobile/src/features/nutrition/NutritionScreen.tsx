@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { NewCustomFood } from '@/api/endpoints';
 import { useActions, useCustomFoods, useFoodFavorites, useGoals, useNutritionDay, useNutritionRecent, useSettings } from '@/data/hooks';
@@ -12,8 +12,10 @@ import { sumMacrosForDay } from '@/logic/macros';
 import type { NutritionEntry } from '@/logic/types';
 import { localeFor } from '@/logic/units';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
-import { space } from '@/ui/tokens';
+import { TopBar } from '@/ui/TopBar';
+import { useTheme } from '@/ui/theme';
 
 import { InactivityBanner } from '@/features/coaching/InactivityBanner';
 import { useCheckinStatus } from '@/features/coaching/useCheckin';
@@ -33,6 +35,7 @@ type Adding = { mode: 'entry' } | { mode: 'ingredient'; target: NutritionEntry }
  */
 export default function NutritionScreen() {
   const { t, language } = useTranslation();
+  const { colors } = useTheme();
   const locale = localeFor(language);
   const today = toIsoDate(new Date());
   const [day, setDay] = useState(today);
@@ -103,46 +106,48 @@ export default function NutritionScreen() {
 
   return (
     <Screen>
+      <TopBar title={t('page.nutrition.heading')} />
       <OfflineBanner />
       <InactivityBanner />
-      <DateStrip selected={day} today={today} loggedDays={loggedDays} loggedLabel={(date) => t('app.nutrition.dayLogged', { day: date })} onSelect={setDay} />
 
-      <TotalsCard totals={totals} goals={goals.data} onEditGoals={() => setGoalsOpen(true)} />
-      <View style={{ flexDirection: 'row', gap: space.md }}>
-        <View style={{ flex: 1 }}>
-          <Button tone="plain" title={t('home.macros.fullStats')} onPress={() => router.push('/full-stats')} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button tone="plain" title={t('weight.loggingHistoryTitle')} onPress={() => router.push('/logging-history')} />
-        </View>
-      </View>
-
-      {checkin.daysRemaining === null ? null : checkin.daysRemaining === 0 ? (
-        <Card>
-          <Text variant="rowTitle">{t('coaching.checkin.title')}</Text>
-          <Text variant="body" secondary>
-            {t('coaching.checkin.sub')}
-          </Text>
-          <Button title={t('coaching.checkin.button')} onPress={() => router.push('/checkin')} />
-        </Card>
-      ) : (
-        <Text variant="caption" secondary testID="checkin-wait">
+      <TotalsCard
+        totals={totals}
+        goals={goals.data}
+        checkin={checkin.daysRemaining === null ? null : checkin.daysRemaining === 0 ? 'ready' : 'waiting'}
+        onCheckin={() => router.push('/checkin')}
+        onEditGoals={() => setGoalsOpen(true)}
+        onScan={() => setScanning('meal')}
+      />
+      {checkin.daysRemaining !== null && checkin.daysRemaining > 0 ? (
+        <Text secondary style={{ fontSize: 12, marginLeft: 4 }} testID="checkin-wait">
           {t('coaching.checkin.comeBackIn', { n: checkin.daysRemaining, s: checkin.daysRemaining === 1 ? '' : 's' })}
         </Text>
-      )}
+      ) : null}
 
-      <View style={{ gap: space.xs }}>
-        <Text variant="title" style={{ fontSize: 22 }} accessibilityRole="header">
+      <Card style={{ padding: 22, gap: 0 }}>
+      <DateStrip selected={day} today={today} loggedDays={loggedDays} loggedLabel={(date) => t('app.nutrition.dayLogged', { day: date })} onSelect={setDay} />
+
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginTop: 18, marginBottom: 14 }}>
+        <Text style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.19 }} accessibilityRole="header">
           {dayTitle(day, today, locale, { today: t('nutrition.day.today'), yesterday: t('nutrition.day.yesterday') })}
         </Text>
         {entries.data.length > 0 && (
-          <Text variant="body" secondary>
+          <Text secondary style={{ fontSize: 12.5, fontWeight: '600' }}>
             {t('nutrition.day.items', { n: entries.data.length, s: entries.data.length === 1 ? '' : 's' })} · {totals.calories} kcal
           </Text>
         )}
       </View>
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setAdding({ mode: 'entry' })}
+        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 15, borderRadius: 16, backgroundColor: colors.blue.fill, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+        <Icon inner={icons.plus} color="#ffffff" size={18} stroke={2.4} />
+        <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#ffffff' }}>{t('nutrition.logFood')}</Text>
+      </Pressable>
+
       <ErrorText>{error}</ErrorText>
+      <View style={{ gap: 10, marginTop: 14 }}>
 
       {entries.isLoading ? (
         <Text variant="body" secondary>
@@ -156,17 +161,17 @@ export default function NutritionScreen() {
           <Button tone="plain" title={t('app.nutrition.retry')} onPress={entries.refetch} />
         </Card>
       ) : entries.data.length === 0 ? (
-        <Card>
-          <Text style={{ fontSize: 40, textAlign: 'center' }} accessibilityElementsHidden importantForAccessibility="no">
-            🥗
-          </Text>
-          <Text variant="rowTitle" style={{ textAlign: 'center' }}>
-            {t('nutrition.empty.title')}
-          </Text>
-          <Text variant="body" secondary style={{ textAlign: 'center' }}>
+        <View style={{ alignItems: 'center', paddingTop: 20, paddingBottom: 12, paddingHorizontal: 16 }}>
+          <View style={{ width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.tint, marginBottom: 14 }}>
+            <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+              🥗
+            </Text>
+          </View>
+          <Text style={{ fontSize: 15, fontWeight: '700', textAlign: 'center' }}>{t('nutrition.empty.title')}</Text>
+          <Text secondary style={{ fontSize: 13, lineHeight: 19, textAlign: 'center', marginTop: 5 }}>
             {t('nutrition.empty.sub')}
           </Text>
-        </Card>
+        </View>
       ) : (
         entries.data.map((entry) => (
           <EntryCard
@@ -186,8 +191,13 @@ export default function NutritionScreen() {
           />
         ))
       )}
+      </View>
+      </Card>
 
-      <Button title={t('nutrition.logFood')} onPress={() => setAdding({ mode: 'entry' })} />
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 4 }}>
+        <Button tone="plain" title={t('home.macros.fullStats')} onPress={() => router.push('/full-stats')} />
+        <Button tone="plain" title={t('weight.loggingHistoryTitle')} onPress={() => router.push('/logging-history')} />
+      </View>
 
       <AddFoodSheet
         visible={adding !== null}

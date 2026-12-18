@@ -49,7 +49,7 @@ describe('an empty day', () => {
     expect(await screen.findByText('Nothing logged yet')).toBeOnTheScreen();
     expect(screen.getByText('Today', { exact: true })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Log an exercise' })).toBeOnTheScreen();
-    expect(screen.getByText('No split planned yet.')).toBeOnTheScreen();
+    expect(screen.getByText(/No split configured yet/)).toBeOnTheScreen();
   });
 });
 

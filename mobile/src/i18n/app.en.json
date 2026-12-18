@@ -55,6 +55,7 @@
   "app.nutrition.prevWeek": "Previous week",
   "app.nutrition.nextWeek": "Next week",
   "app.nutrition.dayLogged": "{day}, food logged",
+  "app.nutrition.analyzePhoto": "Analyze a food photo",
   "app.nutrition.showDetails": "Show details",
   "app.nutrition.hideDetails": "Hide details",
   "app.nutrition.favorite": "Add to favorites",
