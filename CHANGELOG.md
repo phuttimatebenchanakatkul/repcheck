@@ -2,6 +2,12 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.66.0.2] - 2026-12-19
+
+### Fixed
+
+- The App Store Connect app id sits under `ios` in `mobile/eas.json`, where EAS accepts it.
+
 ## [0.66.0.1] - 2026-12-19
 
 ### Changed
