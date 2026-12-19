@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { QuickActions } from '@/features/quick/QuickActions';
 import { Tour } from '@/features/tour/Tour';
+import { useTourOpen } from '@/store/tourPref';
 
 import { useTranslation } from '@/i18n';
 import { useTheme } from '@/ui/theme';
@@ -14,6 +15,8 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   // The coach's message box sits right above the tab bar, where the floating "+" would cover its send button.
   const onCoach = (useSegments() as string[]).includes('coach');
+  // While the tour is pointing at one button, the floating "+" would be a second thing to tap.
+  const touring = useTourOpen();
 
   return (
     <View style={{ flex: 1 }}>
@@ -39,7 +42,7 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf="bubble.left.fill" md="chat" />
       </NativeTabs.Trigger>
     </NativeTabs>
-    {onCoach ? null : <QuickActions />}
+    {onCoach || touring ? null : <QuickActions />}
     <Tour />
     </View>
   );

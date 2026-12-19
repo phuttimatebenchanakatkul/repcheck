@@ -2,6 +2,15 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.66.1.0] - 2026-12-19
+
+### Fixed
+
+- **The first-run tour now walks you through the app instead of describing it from the wrong page.** Each step takes you to the tab it is
+  about, highlights the one button to tap, and waits until you have used it (opened the workout log, the food log, or the camera). When you
+  close it, the tour carries on to the next step and its page by itself. **Skip** moves straight to the next step and takes you there at
+  once; **End tour** leaves altogether. Wander off to another tab mid-step and the tour brings you back.
+
 ## [0.66.0.2] - 2026-12-19
 
 ### Fixed
