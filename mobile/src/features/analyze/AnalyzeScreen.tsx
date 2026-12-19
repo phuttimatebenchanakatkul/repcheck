@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { ApiError, getApi } from '@/api';
+import { TourSpot } from '@/features/tour/TourSpot';
+import { tourActionSettled, tourActionStarted } from '@/store/tourPref';
 import type { PickedVideo } from '@/api/analyze';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTranslation } from '@/i18n';
@@ -182,7 +184,17 @@ export default function AnalyzeScreen() {
             <Text secondary style={{ fontSize: 13.5, lineHeight: 19 }}>
               {t('analyze.recordHint')}
             </Text>
-            <Button title={t('app.analyze.record')} onPress={() => void recordVideo().then(picked)} />
+            <TourSpot id="analyze">
+              <Button
+                title={t('app.analyze.record')}
+                onPress={() => {
+                  tourActionStarted('analyze'); // the first-run tour waits here until the camera closes
+                  void recordVideo()
+                    .then(picked)
+                    .finally(() => tourActionSettled('analyze'));
+                }}
+              />
+            </TourSpot>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('app.analyze.choose')}

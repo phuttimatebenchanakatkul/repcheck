@@ -15,6 +15,8 @@ import { DateStrip } from '@/ui/DateStrip';
 import { success } from '@/ui/haptics';
 import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
+import { TourSpot } from '@/features/tour/TourSpot';
+import { useTourFollowThrough } from '@/store/tourPref';
 import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
 
@@ -37,6 +39,8 @@ export default function WorkoutsScreen() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [creating, setCreating] = useState<{ name: string } | null>(null);
+  // The first-run tour asks for the log to be opened; it moves on once the user is done with it.
+  useTourFollowThrough('workouts', picking || creating !== null);
   const [planOpen, setPlanOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -115,13 +119,15 @@ export default function WorkoutsScreen() {
         )}
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setPicking(true)}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 15, borderRadius: 16, backgroundColor: colors.blue.fill, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-        <Icon inner={icons.plus} color="#ffffff" size={18} stroke={2.4} />
-        <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#ffffff' }}>{t('workouts.logExercise')}</Text>
-      </Pressable>
+      <TourSpot id="workouts">
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setPicking(true)}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 15, borderRadius: 16, backgroundColor: colors.blue.fill, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+          <Icon inner={icons.plus} color="#ffffff" size={18} stroke={2.4} />
+          <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#ffffff' }}>{t('workouts.logExercise')}</Text>
+        </Pressable>
+      </TourSpot>
       <ErrorText>{error}</ErrorText>
       <View style={{ gap: 10, marginTop: 14 }}>
 

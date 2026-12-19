@@ -14,6 +14,8 @@ import { localeFor } from '@/logic/units';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
+import { TourSpot } from '@/features/tour/TourSpot';
+import { useTourFollowThrough } from '@/store/tourPref';
 import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
 
@@ -45,6 +47,8 @@ export default function NutritionScreen() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
   const [scanning, setScanning] = useState<'meal' | 'barcode' | null>(null);
+  // The first-run tour asks for the food log to be opened; it moves on once the user is done with it.
+  useTourFollowThrough('nutrition', adding !== null || scanning !== null || quickOpen || customOpen);
   /** Set when a scanned barcode matched nothing and the person is making that food themselves. */
   const [barcode, setBarcode] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
@@ -138,13 +142,15 @@ export default function NutritionScreen() {
         )}
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setAdding({ mode: 'entry' })}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 15, borderRadius: 16, backgroundColor: colors.blue.fill, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-        <Icon inner={icons.plus} color="#ffffff" size={18} stroke={2.4} />
-        <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#ffffff' }}>{t('nutrition.logFood')}</Text>
-      </Pressable>
+      <TourSpot id="nutrition">
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setAdding({ mode: 'entry' })}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 15, borderRadius: 16, backgroundColor: colors.blue.fill, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+          <Icon inner={icons.plus} color="#ffffff" size={18} stroke={2.4} />
+          <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#ffffff' }}>{t('nutrition.logFood')}</Text>
+        </Pressable>
+      </TourSpot>
 
       <ErrorText>{error}</ErrorText>
       <View style={{ gap: 10, marginTop: 14 }}>

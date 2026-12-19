@@ -1,6 +1,7 @@
 {
   "app.auth.welcomeBack": "Welcome back",
   "app.auth.loginSub": "Log in to your RepCheck account.",
+  "app.tour.end": "End tour",
   "app.auth.createAccount": "Create your account",
   "app.auth.continueApple": "Continue with Apple",
   "app.auth.continueGoogle": "Continue with Google",
