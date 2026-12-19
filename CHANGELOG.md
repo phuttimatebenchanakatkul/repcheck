@@ -2,6 +2,12 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.66.0.1] - 2026-12-19
+
+### Changed
+
+- The iOS build now uploads itself to TestFlight when it finishes (the App Store Connect app id is in `mobile/eas.json`).
+
 ## [0.66.0.0] - 2026-12-18
 
 ### Changed
