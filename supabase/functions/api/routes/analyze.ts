@@ -1,4 +1,5 @@
 /** AI form analysis and its history. See _shared/analyze.ts for the rules and _shared/analyzeForm.ts for how a clip is graded. */
+import { videoModel } from "../../_shared/videoModel.ts";
 import type { Router } from "../../_shared/app.ts";
 import { getProfile } from "../../_shared/accounts.ts";
 import * as analyze from "../../_shared/analyze.ts";
@@ -72,7 +73,7 @@ export function register(router: Router): void {
 
     let graded;
     try {
-      graded = await gradeClip(services.gemini, upload.data, suffix, exercise);
+      graded = await gradeClip(services.gemini, upload.data, suffix, exercise, { model: videoModel() });
     } catch (e) {
       await refund();
       if (e instanceof FormFailure) return fail(e.message, 400);
