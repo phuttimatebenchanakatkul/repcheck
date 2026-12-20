@@ -2,6 +2,14 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.66.2.1] - 2026-12-20
+
+### Fixed
+
+- Measured with the real grading prompt: `gemini-3.8-flash` reads a clip in about 30 to 35 seconds (a 65-second clip too), with slow
+  moments past a minute, and the old `gemini-3.6-flash` took more than two minutes. The grader and the challenge rep counter now get 100
+  seconds instead of 60 so a slow moment no longer ends in "took longer than 60 seconds".
+
 ## [0.66.2.0] - 2026-12-20
 
 ### Fixed
