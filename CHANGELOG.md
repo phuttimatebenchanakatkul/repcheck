@@ -2,6 +2,15 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.66.2.0] - 2026-12-20
+
+### Fixed
+
+- **Analyze workout and the challenge rep counter work again.** The two clip graders were pinned to `gemini-3.6-flash` and `gemini-3.5-flash`,
+  which now take 45 seconds to more than two minutes to read even a 10-second clip, so every real clip ran past the 60-second limit and
+  the app said the analysis "took longer than 60 seconds". They now use `gemini-3.8-flash` (about 7 seconds for the same clip). The
+  `VIDEO_MODEL` secret can move them to another model without a redeploy. Not a billing problem: the AI key answers normally.
+
 ## [0.66.1.0] - 2026-12-19
 
 ### Fixed

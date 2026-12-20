@@ -1,5 +1,6 @@
 /** Friends, blocking and reporting, challenges (including submitting a clip, which a model counts the reps of), the leaderboards, HYROX results
  *  and the streak's server-side dates. */
+import { videoModel } from "../../_shared/videoModel.ts";
 import type { Context, Router } from "../../_shared/app.ts";
 import { getProfile } from "../../_shared/accounts.ts";
 import { ALLOWED_EXTENSIONS, MAX_UPLOAD_BYTES, RECORDED_EXTENSIONS } from "../../_shared/analyze.ts";
@@ -176,7 +177,7 @@ export function register(router: Router): void {
     };
     let result;
     try {
-      result = await countReps(services.gemini, upload.data, suffix, exercise);
+      result = await countReps(services.gemini, upload.data, suffix, exercise, { model: videoModel() });
       await services.db.transaction((tx) => social.saveSubmission(tx, Number(params.challenge_id), userId, result!.reps, result!.notes));
     } catch (e) {
       await giveBack();
