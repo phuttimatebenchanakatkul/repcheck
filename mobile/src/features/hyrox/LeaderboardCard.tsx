@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { SafetySheet, type SafetyTarget } from '@/features/social/SafetySheet';
 import { useSocialChanged } from '@/features/social/queries';
@@ -10,7 +10,7 @@ import { Button, Card, ErrorText, Text } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
 import { Icon, icons } from '@/ui/Icon';
 import { gradients, radius, space } from '@/ui/tokens';
-import { Chip, Row } from '@/ui/widgets';
+import { Chip, Row, Segmented } from '@/ui/widgets';
 
 import { useBoardChanged, useHyroxBoard } from './queries';
 
@@ -71,25 +71,21 @@ export function LeaderboardCard({ gender, onGender, onBack }: { gender: Gender |
   }
 
   return (
-    <Card style={{ padding: 22, gap: 14, borderRadius: 28 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <LinearGradient {...gradients.amber} style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon inner={icons.trophy} color="#ffffff" size={22} />
+    <Card style={{ padding: 24, gap: 14, borderRadius: 22 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <LinearGradient {...gradients.amber} style={{ width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon inner={icons.trophy} color="#ffffff" size={16} />
         </LinearGradient>
-        <Text accessibilityRole="header" style={{ flex: 1, fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }}>
+        <Text accessibilityRole="header" style={{ flex: 1, fontSize: 15, fontWeight: '700' }}>
           {t('hyrox.leaderboard.button')}
         </Text>
+        <Segmented compact value={gender} onChange={onGender} label={t('hyrox.leaderboard.button')} options={GENDERS.map((id) => ({ value: id, label: t(`hyrox.gender.${id}`) }))} />
       </View>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        {GENDERS.map((id) => (
-          <Chip key={id} label={t(`hyrox.gender.${id}`)} selected={id === gender} onPress={() => onGender(id)} />
-        ))}
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {BOARD_TABS.map((entry, i) => (
-          <Chip key={`${entry.category}-${entry.format}`} label={`${t(`hyrox.format.${entry.format}.title`)} · ${t(`hyrox.category.${entry.category}.title`)}`} selected={i === tab} onPress={() => setTab(i)} />
+          <Chip small key={`${entry.category}-${entry.format}`} label={`${t(`hyrox.format.${entry.format}.title`)} · ${t(`hyrox.category.${entry.category}.title`)}`} selected={i === tab} onPress={() => setTab(i)} />
         ))}
-      </ScrollView>
+      </View>
 
       {board.isPending ? (
         <Text variant="body" secondary>
@@ -103,9 +99,9 @@ export function LeaderboardCard({ gender, onGender, onBack }: { gender: Gender |
       ) : (
         <>
           {board.data.rows.length === 0 ? (
-            <View style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.lg }}>
-              <Text variant="rowTitle">{t('hyrox.leaderboard.emptyTitle')}</Text>
-              <Text variant="body" secondary>
+            <View style={{ alignItems: 'center', gap: 4, paddingVertical: space.lg }}>
+              <Text style={{ fontSize: 15, fontWeight: '700' }}>{t('hyrox.leaderboard.emptyTitle')}</Text>
+              <Text secondary style={{ fontSize: 13 }}>
                 {t('hyrox.leaderboard.emptySub')}
               </Text>
             </View>

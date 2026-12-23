@@ -64,11 +64,14 @@ export default function LoggingHistoryScreen() {
       <OfflineBanner />
       <Card>
         <MonthNav month={month} latest={monthOf(now)} onChange={setMonth} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.md }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16 }}>
           {(['logged', 'fasting', 'incomplete', 'none'] as const).map((status) => (
-            <Text key={status} variant="body" secondary testID={`count-${status}`}>
-              {counts[status]} {t(STATUS_LABEL[status])}
-            </Text>
+            <View key={status} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: color[status] ?? colors.border }} />
+              <Text secondary style={{ fontSize: 12 }} testID={`count-${status}`}>
+                {counts[status]} {t(STATUS_LABEL[status])}
+              </Text>
+            </View>
           ))}
         </View>
         {empty ? (

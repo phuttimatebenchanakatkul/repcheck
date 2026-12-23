@@ -29,15 +29,15 @@ export function TopBar({ title }: { title: string }) {
   const name = accountName();
   const initial = (Array.from(name.trim())[0] ?? '').toUpperCase();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, paddingTop: 4, marginBottom: 4 }}>
-      <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontSize: 28, fontWeight: '800', letterSpacing: -0.84 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 4, paddingTop: 4, marginBottom: 4 }}>
+      <Text accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontSize: 19, fontWeight: '800', letterSpacing: -0.57 }}>
         {title}
       </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('nav.settings')}
         onPress={() => router.push('/settings')}
-        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.blue.tint, alignItems: 'center', justifyContent: 'center', marginLeft: 12 }}>
+        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.blue.tint, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginLeft: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '700', color: colors.ink.blue }}>{initial}</Text>
       </Pressable>
     </View>

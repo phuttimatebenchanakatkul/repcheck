@@ -29,7 +29,8 @@ export function Text({ variant = 'body', secondary, style, ...props }: TextProps
 /** A full screen: themed background, safe-area insets, and a centred column that stops growing on a tablet. */
 export function Screen({ children, scroll = true, style }: { children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
-  const column: ViewStyle = { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', padding: space.lg, gap: space.md };
+  // The website's page column: 8px side margins, 16px between cards, the header 12px below the top.
+  const column: ViewStyle = { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: space.sm, paddingTop: space.sm, paddingBottom: space.lg, gap: space.lg };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
       {scroll ? (
@@ -47,7 +48,7 @@ export function Screen({ children, scroll = true, style }: { children: ReactNode
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { colors, scheme } = useTheme();
   return (
-    <View style={[{ backgroundColor: colors.card, borderRadius: radius.lg, padding: 18, gap: space.sm }, shadow[scheme], style]}>
+    <View style={[{ backgroundColor: colors.card, borderRadius: radius.lg, padding: 14, gap: space.sm }, shadow[scheme], style]}>
       {children}
     </View>
   );
@@ -59,7 +60,10 @@ export function Button({
   loading,
   disabled,
   tone = 'primary',
+  muted,
   style,
+  height = 48,
+  labelSize,
 }: {
   title: string;
   onPress: () => void;
@@ -67,20 +71,25 @@ export function Button({
   disabled?: boolean;
   /** primary: the blue gradient call to action. solid: the website's white pill in dark (ink pill in light), for account and settings forms. danger / dangerOutline: red. plain: a text button. */
   tone?: 'primary' | 'plain' | 'solid' | 'danger' | 'dangerOutline';
+  /** A plain button in the secondary text colour, as the website's quiet links are. */
+  muted?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** The website's buttons are 43 to 48px tall depending on where they sit. */
+  height?: number;
+  labelSize?: number;
 }) {
   const { colors } = useTheme();
   const off = disabled || loading;
   const primary = tone === 'primary';
   const fillBg = tone === 'solid' ? colors.text : tone === 'danger' ? colors.red.fill : null;
   const fillInk = tone === 'solid' ? colors.bg : '#ffffff';
-  const plainInk = tone === 'dangerOutline' ? colors.ink.red : colors.link;
+  const plainInk = tone === 'dangerOutline' ? colors.ink.red : muted ? colors.textSecondary : colors.link;
   const label = (
     <>
       {loading ? (
         <ActivityIndicator color={primary || fillBg ? fillInk : colors.text} />
       ) : (
-        <RNText style={withFont([type.rowTitle as TextStyle, { fontSize: primary ? 14.5 : 15, fontWeight: '800', color: primary ? '#ffffff' : fillBg ? fillInk : plainInk }])}>{title}</RNText>
+        <RNText style={withFont([type.rowTitle as TextStyle, { fontSize: labelSize ?? (primary ? 14.5 : 15), fontWeight: '800', color: primary ? '#ffffff' : fillBg ? fillInk : plainInk }])}>{title}</RNText>
       )}
     </>
   );
@@ -93,11 +102,11 @@ export function Button({
       style={({ pressed }) => [{ borderRadius: radius.pill, overflow: 'hidden', opacity: off ? 0.5 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}>
       {primary ? (
         // The website's call to action: a blue gradient pill (`.hm-hero-cta`).
-        <LinearGradient {...gradients.cta} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }}>
+        <LinearGradient {...gradients.cta} style={{ minHeight: height, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }}>
           {label}
         </LinearGradient>
       ) : (
-        <View style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl, backgroundColor: fillBg ?? 'transparent', borderWidth: tone === 'dangerOutline' ? 1.5 : 0, borderColor: colors.ink.red, borderRadius: radius.pill }}>{label}</View>
+        <View style={{ minHeight: height, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl, backgroundColor: fillBg ?? 'transparent', borderWidth: tone === 'dangerOutline' ? 1.5 : 0, borderColor: colors.ink.red, borderRadius: radius.pill }}>{label}</View>
       )}
     </Pressable>
   );

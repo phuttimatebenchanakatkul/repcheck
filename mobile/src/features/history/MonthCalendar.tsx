@@ -5,7 +5,6 @@ import { monthDays, shiftMonth, type Month } from '@/logic/history';
 import { Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
-import { space } from '@/ui/tokens';
 
 /** "Month Year" with the month name in the person's language (the website's common.month.N strings). */
 export function useMonthLabel() {
@@ -32,9 +31,9 @@ export function MonthNav({ month, latest, earliest, onChange }: { month: Month; 
     </Pressable>
   );
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
       {arrow(t('app.history.prevMonth'), 'chevronLeft', atEarliest, -1)}
-      <Text style={{ minWidth: 150, textAlign: 'center', fontSize: 20, fontWeight: '800', letterSpacing: -0.3 }} accessibilityRole="header">
+      <Text style={{ minWidth: 140, textAlign: 'center', fontSize: 15, fontWeight: '700' }} accessibilityRole="header">
         {label(month)}
       </Text>
       {arrow(t('app.history.nextMonth'), 'chevronRight', atLatest, 1)}
@@ -66,7 +65,7 @@ export function MonthCalendar({
 }) {
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, justifyContent: 'center' }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center', paddingHorizontal: 8 }}>
       {monthDays(month).map((day) => {
         const fill = colorFor ? colorFor(day) : has(day) ? activeColor : null;
         const active = fill !== null;
@@ -90,7 +89,7 @@ export function MonthCalendar({
               borderColor: colors.blue.fill,
               opacity: future ? 0.3 : 1,
             }}>
-            <Text style={{ fontSize: 15, fontWeight: '700', color: active ? '#ffffff' : colors.text }}>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: active ? '#ffffff' : colors.text }}>
               {Number(day.slice(8))}
             </Text>
           </Pressable>

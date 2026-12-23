@@ -110,13 +110,15 @@ export function EntryCard({
           accessibilityLabel={`${entry.food}, ${expanded ? t('app.nutrition.hideDetails') : t('app.nutrition.showDetails')}`}
           accessibilityState={{ expanded }}
           onPress={toggle}
-          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingLeft: 14, minHeight: 64 }}>
-          <FoodIcon name={entry.food} size={44} radius={22} tile={colors.card} />
+          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 13, paddingLeft: 12, minHeight: 66 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            <FoodIcon name={entry.food} size={38} round tile={colors.card} />
+          </View>
           <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '700' }}>
+            <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '700' }}>
               {entry.food}
             </Text>
-            <Text secondary style={{ fontSize: 12, marginTop: 3 }}>
+            <Text secondary style={{ fontSize: 11, marginTop: 2 }}>
               {entrySub(shown, units, locale)}
             </Text>
           </View>

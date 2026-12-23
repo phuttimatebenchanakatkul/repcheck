@@ -5,7 +5,7 @@ import { FOOD_UNITS, gramsToUnit, UNIT_LABELS, unitToGrams } from '@/logic/macro
 import type { FoodUnit } from '@/logic/types';
 import { Text } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
-import { radius, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 import { Segmented } from '@/ui/widgets';
 
 /**
@@ -58,9 +58,7 @@ export function AmountField({
 
   return (
     <View style={{ gap: space.sm }}>
-      <Text variant="eyebrow" secondary>
-        {label}
-      </Text>
+      <Text style={{ fontSize: 15, fontWeight: '700' }}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <TextInput
           accessibilityLabel={label}
@@ -69,11 +67,11 @@ export function AmountField({
           value={text}
           onChangeText={edit}
           onEndEditing={onCommit}
-          style={{ flex: 1, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.md, fontSize: 18, fontVariant: ['tabular-nums'] }}
+          style={{ flex: 1, minWidth: 0, minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, color: colors.text, paddingHorizontal: 16, fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'] }}
         />
         {units.length > 1 ? (
-          <View style={{ width: 168 }}>
-            <Segmented options={units.map((u) => ({ value: u, label: UNIT_LABELS[u] }))} value={chosen} onChange={switchUnit} label={unitLabel} />
+          <View>
+            <Segmented compact options={units.map((u) => ({ value: u, label: UNIT_LABELS[u] }))} value={chosen} onChange={switchUnit} label={unitLabel} />
           </View>
         ) : (
           <Text variant="rowTitle">{UNIT_LABELS[units[0] ?? 'g']}</Text>

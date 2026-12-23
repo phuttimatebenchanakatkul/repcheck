@@ -132,7 +132,7 @@ export default function WeightHistoryScreen() {
               <Pressable accessibilityRole="button" accessibilityLabel={t('app.history.prevMonth')} onPress={() => setView({ ...view, year: view.year - 1 })} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon inner={icons.chevronLeft} color={colors.text} size={18} />
               </Pressable>
-              <Text accessibilityRole="header" style={{ minWidth: 150, textAlign: 'center', fontSize: 20, fontWeight: '800' }}>
+              <Text accessibilityRole="header" style={{ minWidth: 140, textAlign: 'center', fontSize: 15, fontWeight: '700' }}>
                 {view.year}
               </Text>
               <Pressable accessibilityRole="button" accessibilityLabel={t('app.history.nextMonth')} onPress={() => setView({ ...view, year: view.year + 1 })} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
@@ -142,17 +142,17 @@ export default function WeightHistoryScreen() {
           )}
 
           {stats ? (
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <View style={{ flexDirection: 'row', gap: 30, marginTop: 4 }}>
               {[
                 { key: 'latest', label: t('weight.latest'), value: fmt(stats.latest), color: colors.text },
                 { key: 'average', label: t('weight.average'), value: fmt(stats.average), color: colors.text },
                 { key: 'change', label: t('weight.change'), value: signed(stats.change), color: colorFor(stats.direction) },
               ].map((stat) => (
-                <View key={stat.key} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
-                  <Text variant="caption" secondary>
+                <View key={stat.key} style={{ gap: 2 }}>
+                  <Text secondary style={{ fontSize: 12 }}>
                     {stat.label}
                   </Text>
-                  <Text style={{ color: stat.color, fontSize: 22, fontWeight: '800', letterSpacing: -0.4 }} testID={`stat-${stat.key}`}>
+                  <Text style={{ color: stat.color, fontSize: 20, fontWeight: '700' }} testID={`stat-${stat.key}`}>
                     {stat.value}
                   </Text>
                 </View>
@@ -175,13 +175,13 @@ export default function WeightHistoryScreen() {
               weightRows(shown).map((row) => {
                 const date = parseIso(row.day) as Date;
                 return (
-                  <View key={row.day} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-                    <Text variant="body">{`${date.getDate()} ${date.toLocaleDateString(locale, { weekday: 'short' })}`}</Text>
-                    <View style={{ flexDirection: 'row', gap: space.md }}>
-                      <Text variant="body" style={{ color: colorFor(row.direction) }}>
+                  <View key={row.day} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 45, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                    <Text style={{ fontSize: 16, fontWeight: '700' }}>{`${date.getDate()} ${date.toLocaleDateString(locale, { weekday: 'short' })}`}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: row.delta === null ? colors.text : colorFor(row.direction) }}>
                         {row.delta === null ? '—' : signed(row.delta)}
                       </Text>
-                      <Text variant="rowTitle">{fmt(row.kg)}</Text>
+                      <Text style={{ fontSize: 16, fontWeight: '700' }}>{fmt(row.kg)}</Text>
                     </View>
                   </View>
                 );
@@ -220,16 +220,16 @@ export default function WeightHistoryScreen() {
 
       {entries.length > 0 && (
         <>
-          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.3, marginLeft: 4, marginTop: 8 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 15, fontWeight: '700', marginLeft: 4, marginTop: 8 }}>
             {t('weight.loggingHistoryTitle')}
           </Text>
           <Card>
             <MonthNav month={calendar} latest={monthOf(now)} onChange={setCalendar} />
             <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.lg }}>
-              <Text variant="body" secondary testID="logged-count">
+              <Text secondary style={{ fontSize: 12 }} testID="logged-count">
                 {summary.active} {t('loggingHistory.summary.logged')}
               </Text>
-              <Text variant="body" secondary testID="not-logged-count">
+              <Text secondary style={{ fontSize: 12 }} testID="not-logged-count">
                 {summary.inactive} {t('loggingHistory.summary.notLogged')}
               </Text>
             </View>

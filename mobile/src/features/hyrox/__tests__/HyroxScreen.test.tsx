@@ -679,7 +679,7 @@ describe('the leaderboard', () => {
     await open(male());
     expect(await screen.findByTestId('board-1')).toHaveTextContent(/Ann/);
     expect(mockApi.hyroxLeaderboard).toHaveBeenCalledWith('men', 'open', 'singles');
-    expect(screen.getByRole('button', { name: 'Men' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('radio', { name: 'Men' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('button', { name: 'Singles · Open' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByTestId('board-total')).toHaveTextContent('3 athletes worldwide');
   });
@@ -709,7 +709,7 @@ describe('the leaderboard', () => {
     const h = male();
     await open(h);
     await screen.findByTestId('board-1');
-    await press('Women');
+    await fireEvent.press(screen.getByRole('radio', { name: 'Women' }));
     await waitFor(() => expect(mockApi.hyroxLeaderboard).toHaveBeenCalledWith('women', 'open', 'singles'));
     await settle(h);
     expect(h.db.rows('user_settings')[0]).toMatchObject({ hyrox_leaderboard_gender: 'women' });

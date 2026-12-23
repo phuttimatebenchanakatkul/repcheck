@@ -26,14 +26,16 @@ function Section({ title, sub, children, danger }: { title: string; sub?: string
   const { colors } = useTheme();
   return (
     <Card style={[{ padding: 22, gap: 12 }, danger ? { borderWidth: 1, borderColor: colors.red.fill } : null]}>
-      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '800' }}>
-        {title}
-      </Text>
-      {sub ? (
-        <Text secondary style={{ fontSize: 13.5, lineHeight: 19 }}>
-          {sub}
+      <View style={{ gap: 4 }}>
+        <Text accessibilityRole="header" style={{ fontSize: 15, fontWeight: '700' }}>
+          {title}
         </Text>
-      ) : null}
+        {sub ? (
+          <Text secondary style={{ fontSize: 12, lineHeight: 15 }}>
+            {sub}
+          </Text>
+        ) : null}
+      </View>
       {children}
     </Card>
   );
@@ -41,8 +43,18 @@ function Section({ title, sub, children, danger }: { title: string; sub?: string
 
 function Line({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View style={{ gap: space.xs }}>
-      <Text variant="label">{label}</Text>
+    <View style={{ gap: 6 }}>
+      <Text secondary style={{ fontSize: 12, fontWeight: '600' }}>{label}</Text>
+      {children}
+    </View>
+  );
+}
+
+/** The website's preference row: its caption on the left, the switch on the right. */
+function ToggleRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+      <Text style={{ fontSize: 13, fontWeight: '600', flexShrink: 1 }}>{label}</Text>
       {children}
     </View>
   );
@@ -83,20 +95,22 @@ function AccountSection() {
           }}
           maxLength={40}
           autoCapitalize="words"
-          style={{ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, color: colors.text, paddingHorizontal: space.md, fontSize: 16 }}
+          style={{ minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, color: colors.text, paddingHorizontal: 14, fontSize: 16 }}
         />
       </Line>
       <Line label={t('settings.account.emailLabel')}>
-        <Text variant="body" testID="account-email">
-          {user?.email ?? '—'}
-        </Text>
+        <View style={{ minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, paddingHorizontal: 14, justifyContent: 'center' }}>
+          <Text testID="account-email" style={{ fontSize: 16 }}>
+            {user?.email ?? '—'}
+          </Text>
+        </View>
         {provider ? (
           <Text variant="caption" secondary>
             {t('settings.account.emailManagedBy', { provider })}
           </Text>
         ) : null}
       </Line>
-      <Button tone="solid" style={{ alignSelf: 'flex-start' }} title={status.kind === 'saving' ? t('settings.account.saving') : t('settings.account.save')} loading={status.kind === 'saving'} disabled={!name.trim() || name.trim() === profile?.name} onPress={() => void save()} />
+      <Button tone="solid" height={36} labelSize={13} style={{ alignSelf: 'flex-start' }} title={status.kind === 'saving' ? t('settings.account.saving') : t('settings.account.save')} loading={status.kind === 'saving'} disabled={!name.trim() || name.trim() === profile?.name} onPress={() => void save()} />
       {status.kind === 'saved' ? <Text variant="label" style={{ color: colors.ink.green }}>{t('settings.account.saved')}</Text> : null}
       {status.kind === 'error' ? <ErrorText>{status.message}</ErrorText> : null}
     </Section>
@@ -122,8 +136,10 @@ function PreferencesSections() {
 
   return (
     <>
-      <Section title={t('settings.appearance.title')} sub={t('settings.appearance.sub')}>
+      <Section title={t('settings.appearance.title')}>
+        <ToggleRow label={t('settings.appearance.theme')}>
         <Segmented
+          compact
           label={t('settings.appearance.theme')}
           value={settings.theme ?? 'system'}
           options={[
@@ -137,10 +153,13 @@ function PreferencesSections() {
             void save({ ...settings, theme });
           }}
         />
+        </ToggleRow>
       </Section>
 
-      <Section title={t('settings.language.title')} sub={t('settings.language.sub')}>
+      <Section title={t('settings.language.title')}>
+        <ToggleRow label={t('settings.language.appLanguage')}>
         <Segmented
+          compact
           label={t('settings.language.appLanguage')}
           value={language}
           options={[
@@ -152,21 +171,22 @@ function PreferencesSections() {
             void save({ ...settings, language });
           }}
         />
+        </ToggleRow>
       </Section>
 
       <Section title={t('settings.units.title')} sub={t('settings.units.sub')}>
-        <Line label={t('settings.units.weight')}>
-          <Segmented label={t('settings.units.weight')} value={settings.units.weight} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} onChange={(v) => setUnit('weight', v)} />
-        </Line>
-        <Line label={t('settings.units.height')}>
-          <Segmented label={t('settings.units.height')} value={settings.units.height} options={[{ value: 'cm', label: 'cm' }, { value: 'ftin', label: t('settings.units.ftin') }]} onChange={(v) => setUnit('height', v)} />
-        </Line>
-        <Line label={t('settings.units.distance')}>
-          <Segmented label={t('settings.units.distance')} value={settings.units.distance} options={[{ value: 'km', label: 'km' }, { value: 'm', label: 'm' }]} onChange={(v) => setUnit('distance', v)} />
-        </Line>
-        <Line label={t('settings.units.clock')}>
-          <Segmented label={t('settings.units.clock')} value={settings.units.clock} options={[{ value: '12h', label: t('settings.units.12h') }, { value: '24h', label: t('settings.units.24h') }]} onChange={(v) => setUnit('clock', v)} />
-        </Line>
+        <ToggleRow label={t('settings.units.weight')}>
+          <Segmented compact label={t('settings.units.weight')} value={settings.units.weight} options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} onChange={(v) => setUnit('weight', v)} />
+        </ToggleRow>
+        <ToggleRow label={t('settings.units.height')}>
+          <Segmented compact label={t('settings.units.height')} value={settings.units.height} options={[{ value: 'cm', label: 'cm' }, { value: 'ftin', label: t('settings.units.ftin') }]} onChange={(v) => setUnit('height', v)} />
+        </ToggleRow>
+        <ToggleRow label={t('settings.units.distance')}>
+          <Segmented compact label={t('settings.units.distance')} value={settings.units.distance} options={[{ value: 'km', label: 'km' }, { value: 'm', label: 'm' }]} onChange={(v) => setUnit('distance', v)} />
+        </ToggleRow>
+        <ToggleRow label={t('settings.units.clock')}>
+          <Segmented compact label={t('settings.units.clock')} value={settings.units.clock} options={[{ value: '12h', label: t('settings.units.12h') }, { value: '24h', label: t('settings.units.24h') }]} onChange={(v) => setUnit('clock', v)} />
+        </ToggleRow>
         <ErrorText>{error}</ErrorText>
       </Section>
     </>
@@ -199,12 +219,15 @@ function RemindersSection() {
 
   return (
     <Section title={t('app.settings.reminders.title')} sub={t('app.settings.reminders.sub')}>
-      <Line label={t('app.settings.reminders.toggle')}>
-        <Text variant="body" testID="reminders-state" style={{ color: on ? colors.ink.green : colors.textSecondary }}>
-          {on ? t('app.settings.reminders.on') : t('app.settings.reminders.off')}
-        </Text>
-      </Line>
-      <Button title={on ? t('app.settings.reminders.turnOff') : t('app.settings.reminders.turnOn')} tone={on ? 'plain' : 'solid'} loading={busy} onPress={() => void toggle()} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontSize: 13, fontWeight: '600' }}>{t('app.settings.reminders.toggle')}</Text>
+          <Text testID="reminders-state" style={{ fontSize: 12, color: on ? colors.ink.green : colors.textSecondary }}>
+            {on ? t('app.settings.reminders.on') : t('app.settings.reminders.off')}
+          </Text>
+        </View>
+        <Button height={36} labelSize={13} title={on ? t('app.settings.reminders.turnOff') : t('app.settings.reminders.turnOn')} tone={on ? 'plain' : 'solid'} loading={busy} onPress={() => void toggle()} />
+      </View>
       {denied ? <ErrorText>{t('app.settings.reminders.denied')}</ErrorText> : null}
     </Section>
   );
@@ -235,15 +258,18 @@ function AiSection() {
 
   return (
     <Section title={t('settings.ai.title')} sub={t('settings.ai.sub')}>
-      <Line label={t('settings.ai.label')}>
-        <Text variant="body" testID="ai-state" style={{ color: on ? colors.ink.green : colors.textSecondary }}>
-          {on ? t('settings.ai.on') : t('settings.ai.off')}
-        </Text>
-      </Line>
-      <Button title={on ? t('settings.ai.turnOff') : t('settings.ai.turnOn')} tone={on ? 'plain' : 'solid'} loading={busy} onPress={() => void toggle()} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontSize: 13, fontWeight: '600' }}>{t('settings.ai.label')}</Text>
+          <Text testID="ai-state" style={{ fontSize: 12, color: on ? colors.ink.green : colors.textSecondary }}>
+            {on ? t('settings.ai.on') : t('settings.ai.off')}
+          </Text>
+        </View>
+        <Button height={36} labelSize={13} title={on ? t('settings.ai.turnOff') : t('settings.ai.turnOn')} tone={on ? 'plain' : 'solid'} loading={busy} onPress={() => void toggle()} />
+      </View>
       <ErrorText>{error}</ErrorText>
       <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/legal/[page]', params: AI_PRIVACY })} style={{ minHeight: 44, justifyContent: 'center' }}>
-        <Text variant="label" style={{ color: colors.link }}>
+        <Text style={{ fontSize: 12, fontWeight: '600', color: colors.link }}>
           {t('settings.ai.privacy')}
         </Text>
       </Pressable>
@@ -392,19 +418,19 @@ export default function SettingsScreen() {
       <RemindersSection />
       <BlockedSection />
       <Section title={t('settings.help.title')} sub={t('settings.help.sub')}>
-        <Button tone="solid" style={{ alignSelf: 'flex-start' }} title={t('settings.help.replay')} onPress={() => replayTour()} />
+        <Button tone="solid" height={36} labelSize={13} style={{ alignSelf: 'flex-start' }} title={t('settings.help.replay')} onPress={() => replayTour()} />
       </Section>
       <Section title={t('settings.legal.title')}>
         {LEGAL_LINKS.map((link) => (
           <Row key={link.key} onPress={() => router.push({ pathname: '/legal/[page]', params: { page: link.key } })} label={t(link.label)}>
-            <Text variant="rowTitle" style={{ flex: 1 }}>
+            <Text style={{ flex: 1, fontSize: 13.5, fontWeight: '600' }}>
               {t(link.label)}
             </Text>
           </Row>
         ))}
       </Section>
       <Section title={t('settings.logout.title')} sub={t('settings.logout.sub')}>
-        <Button tone="dangerOutline" style={{ alignSelf: 'flex-start' }} title={t('sidebar.logout')} onPress={() => void signOut(getSupabase())} />
+        <Button tone="dangerOutline" height={38} labelSize={13} style={{ alignSelf: 'flex-start' }} title={t('sidebar.logout')} onPress={() => void signOut(getSupabase())} />
       </Section>
       <DeleteSection />
     </Screen>

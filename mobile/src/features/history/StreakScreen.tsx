@@ -11,7 +11,6 @@ import { Card, Screen, Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
-import { space } from '@/ui/tokens';
 
 import { MonthCalendar, MonthNav } from './MonthCalendar';
 
@@ -32,55 +31,59 @@ export default function StreakScreen() {
   return (
     <Screen>
       <OfflineBanner />
-      <Card style={{ padding: 20, borderRadius: 28 }}>
-        <View style={{ flexDirection: 'row', gap: space.md }}>
-          <View style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 20, borderRadius: 20, backgroundColor: colors.bg }}>
-            <Icon inner={icons.flame} solid color={colors.text} size={26} />
-            <Text style={{ fontSize: 34, fontWeight: '800', letterSpacing: -1 }} testID="streak-current">
+      <Card style={{ padding: 20, borderRadius: 20 }}>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 16, borderRadius: 12, backgroundColor: colors.bg }}>
+            <Icon inner={icons.flame} solid color={colors.text} size={20} />
+            <Text style={{ fontSize: 22, fontWeight: '700' }} testID="streak-current">
               {streak.data.current}
             </Text>
-            <Text secondary style={{ fontSize: 13 }}>
+            <Text secondary style={{ fontSize: 11 }}>
               {t('streaks.current')}
             </Text>
           </View>
-          <View style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 20, borderRadius: 20, backgroundColor: colors.bg }}>
-            <Icon inner={icons.trophy} color={colors.text} size={26} />
-            <Text style={{ fontSize: 34, fontWeight: '800', letterSpacing: -1 }} testID="streak-longest">
+          <View style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 16, borderRadius: 12, backgroundColor: colors.bg }}>
+            <Icon inner={icons.trophy} color={colors.text} size={20} />
+            <Text style={{ fontSize: 22, fontWeight: '700' }} testID="streak-longest">
               {streak.data.longest}
             </Text>
-            <Text secondary style={{ fontSize: 13, textAlign: 'center' }}>
+            <Text secondary style={{ fontSize: 11, textAlign: 'center' }}>
               {t('streaks.longest')}
             </Text>
           </View>
         </View>
       </Card>
 
-      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.3, marginLeft: 4, marginTop: 8 }}>
+      <Text accessibilityRole="header" style={{ fontSize: 15, fontWeight: '700', marginLeft: 4, marginTop: 8 }}>
         {t('streaks.calendarTitle')}
       </Text>
-      <Card>
-        <MonthNav month={month} latest={monthOf(now)} earliest={earliest} onChange={setMonth} />
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.lg, marginVertical: space.sm }}>
-          <Text variant="body" secondary testID="streak-summary-active">
+      <MonthNav month={month} latest={monthOf(now)} earliest={earliest} onChange={setMonth} />
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.amber.fill }} />
+          <Text secondary style={{ fontSize: 12 }} testID="streak-summary-active">
             {summary.active} {t('streaks.legend.active')}
           </Text>
-          <Text variant="body" secondary testID="streak-summary-none">
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.border }} />
+          <Text secondary style={{ fontSize: 12 }} testID="streak-summary-none">
             {summary.inactive} {t('streaks.legend.none')}
           </Text>
         </View>
-        {summary.active === 0 && summary.inactive > 0 ? (
-          <Text variant="body" secondary style={{ textAlign: 'center' }}>
-            {t('streaks.emptyMonth')}
-          </Text>
-        ) : null}
-        <MonthCalendar
-          month={month}
-          today={today}
-          has={(day) => active.has(day)}
-          activeColor={colors.amber.fill}
-          describe={(day, on) => `${(parseIso(day) as Date).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}, ${on ? t('streaks.legend.active') : t('streaks.legend.none')}`}
-        />
-      </Card>
+      </View>
+      {summary.active === 0 && summary.inactive > 0 ? (
+        <Text secondary style={{ textAlign: 'center', fontSize: 13 }}>
+          {t('streaks.emptyMonth')}
+        </Text>
+      ) : null}
+      <MonthCalendar
+        month={month}
+        today={today}
+        has={(day) => active.has(day)}
+        activeColor={colors.amber.fill}
+        describe={(day, on) => `${(parseIso(day) as Date).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}, ${on ? t('streaks.legend.active') : t('streaks.legend.none')}`}
+      />
     </Screen>
   );
 }

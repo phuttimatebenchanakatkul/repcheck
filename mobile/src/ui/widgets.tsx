@@ -57,7 +57,7 @@ export function Ring({ fill, size = 132, stroke = 12, color, gradient, track, ch
   const circumference = 2 * Math.PI * r;
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute' }}>
+      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
         {gradient ? (
           <Defs>
             <LinearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
@@ -77,7 +77,6 @@ export function Ring({ fill, size = 132, stroke = 12, color, gradient, track, ch
           strokeLinecap="round"
           strokeDasharray={`${circumference} ${circumference}`}
           strokeDashoffset={circumference * (1 - clamped)}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
       {children}
@@ -85,10 +84,10 @@ export function Ring({ fill, size = 132, stroke = 12, color, gradient, track, ch
   );
 }
 
-export function Segmented<T extends string>({ options, value, onChange, label }: { options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void; label?: string }) {
+export function Segmented<T extends string>({ options, value, onChange, label, compact }: { options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void; label?: string; /** The website's settings switch: sized to its labels and sitting beside its caption, not stretched across the card. */ compact?: boolean }) {
   const { colors, scheme } = useTheme();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: colors.bg, borderRadius: radius.pill, padding: 3 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: colors.bg, borderRadius: radius.pill, padding: compact ? 3 : 3, ...(compact ? { borderWidth: 1, borderColor: colors.border, alignSelf: 'flex-end' } : null) }}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -97,8 +96,8 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            style={{ flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: selected ? (scheme === 'dark' ? '#ffffff' : colors.card) : 'transparent', ...(selected && scheme === 'light' ? shadow.light : {}) }}>
-            <Text style={{ fontSize: 12.5, fontWeight: '700', color: selected ? (scheme === 'dark' ? '#101114' : colors.text) : colors.textSecondary }}>
+            style={{ flex: compact ? undefined : 1, minHeight: compact ? 44 : 40, paddingHorizontal: compact ? 13 : 0, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: selected ? (scheme === 'dark' ? '#ffffff' : colors.card) : 'transparent', ...(selected && scheme === 'light' ? shadow.light : {}) }}>
+            <Text style={{ fontSize: compact ? 12 : 12.5, fontWeight: '700', color: selected ? (scheme === 'dark' ? '#101114' : colors.text) : colors.textSecondary }}>
               {option.label}
             </Text>
           </Pressable>
@@ -108,15 +107,15 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   );
 }
 
-export function Chip({ label, onPress, selected, style }: { label: string; onPress: () => void; selected?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Chip({ label, onPress, selected, style, small }: { label: string; onPress: () => void; selected?: boolean; style?: StyleProp<ViewStyle>; /** The website's compact filter chip (12px, 33 high). */ small?: boolean }) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      style={[{ minHeight: 40, paddingHorizontal: 18, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: selected ? '#2f66e8' : colors.bg, borderWidth: 1, borderColor: selected ? '#2f66e8' : colors.border }, style]}>
-      <Text style={{ fontSize: 15, fontWeight: '700', color: selected ? '#ffffff' : colors.text }}>
+      style={[{ minHeight: small ? 33 : 40, paddingHorizontal: small ? 16 : 18, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: selected ? '#2f66e8' : colors.bg, borderWidth: 1, borderColor: selected ? '#2f66e8' : colors.border }, style]}>
+      <Text style={{ fontSize: small ? 12 : 15, fontWeight: '700', color: selected ? '#ffffff' : colors.text }}>
         {label}
       </Text>
     </Pressable>
