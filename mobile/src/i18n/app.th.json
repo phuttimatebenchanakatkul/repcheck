@@ -64,6 +64,7 @@
   "app.nutrition.unfavorite": "นำออกจากรายการโปรด",
   "app.nutrition.unit": "หน่วย",
   "app.nutrition.add": "เพิ่ม",
+  "app.nutrition.addToLog": "เพิ่มลงบันทึก",
   "app.nutrition.scope": "ค้นหาใน",
   "app.nutrition.servings": "ขนาดต่อหน่วย",
   "app.nutrition.custom.name": "ชื่ออาหาร",

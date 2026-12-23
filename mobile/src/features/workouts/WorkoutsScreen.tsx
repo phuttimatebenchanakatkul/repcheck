@@ -105,11 +105,11 @@ export default function WorkoutsScreen() {
         onAdd={(name) => void addExercise(name, {}, today)}
         onOpen={() => setPlanOpen(true)}
       />
-      <Card style={{ padding: 22, gap: 0 }}>
+      <Card style={{ padding: 14, gap: 0 }}>
       <DateStrip selected={day} today={today} loggedDays={loggedDays} loggedLabel={(date) => t('app.workouts.dayLogged', { day: date })} onSelect={setDay} />
 
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginTop: 18, marginBottom: 14 }}>
-        <Text style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.19 }} accessibilityRole="header">
+        <Text style={{ fontSize: 17, fontWeight: '800', letterSpacing: -0.17 }} accessibilityRole="header">
           {dayTitle(day, today, locale, { today: t('nutrition.day.today'), yesterday: t('workouts.day.yesterday') })}
         </Text>
         {entries.data.length > 0 && (
@@ -177,24 +177,37 @@ export default function WorkoutsScreen() {
 
       {/* Nothing logged on the day you are looking at, nothing to ask about: the card follows the selected day, as on the website. */}
       {entries.data.length > 0 ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={t('workoutChat.title')} onPress={() => router.push({ pathname: '/workout-chat', params: { day } })}>
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.fill }}>
+        <Card style={{ padding: 14, gap: 12, borderRadius: 20 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('workoutChat.title')} onPress={() => router.push({ pathname: '/workout-chat', params: { day } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: 22 }} accessibilityElementsHidden importantForAccessibility="no">
                 🤖
               </Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 17, fontWeight: '800' }}>{t('workoutChat.title')}</Text>
-              <Text secondary style={{ fontSize: 13, marginTop: 2 }}>
+              <Text style={{ fontSize: 14.5, fontWeight: '800' }}>{t('workoutChat.title')}</Text>
+              <Text secondary style={{ fontSize: 11.5, lineHeight: 14 }}>
                 {t('workoutChat.subtitle')}
               </Text>
             </View>
-            <View style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
               <Icon inner={icons.chevronRight} color={colors.textSecondary} size={16} />
             </View>
-          </Card>
-        </Pressable>
+          </Pressable>
+          <Text secondary style={{ fontSize: 13, lineHeight: 19, paddingHorizontal: 2 }}>
+            {t('workoutChat.empty')}
+          </Text>
+          {[t('workoutChat.suggestion1'), t('workoutChat.suggestion2')].map((text) => (
+            <Pressable
+              key={text}
+              accessibilityRole="button"
+              accessibilityLabel={text}
+              onPress={() => router.push({ pathname: '/workout-chat', params: { day } })}
+              style={{ minHeight: 44, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, paddingHorizontal: 14, paddingVertical: 10 }}>
+              <Text style={{ fontSize: 12.5, fontWeight: '600' }}>{text}</Text>
+            </Pressable>
+          ))}
+        </Card>
       ) : null}
 
       <ExercisePicker

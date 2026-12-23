@@ -64,6 +64,7 @@
   "app.nutrition.unfavorite": "Remove from favorites",
   "app.nutrition.unit": "Unit",
   "app.nutrition.add": "Add",
+  "app.nutrition.addToLog": "Add to log",
   "app.nutrition.scope": "Search in",
   "app.nutrition.servings": "Serving sizes",
   "app.nutrition.custom.name": "Food name",

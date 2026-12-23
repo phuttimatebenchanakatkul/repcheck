@@ -139,11 +139,11 @@ export default function NutritionScreen() {
         </Text>
       ) : null}
 
-      <Card style={{ padding: 22, gap: 0 }}>
-      <DateStrip selected={day} today={today} loggedDays={loggedDays} loggedLabel={(date) => t('app.nutrition.dayLogged', { day: date })} onSelect={setDay} />
+      <Card style={{ padding: 14, gap: 0, borderRadius: 14 }}>
+      <DateStrip variant="nutrition" selected={day} today={today} loggedDays={loggedDays} loggedLabel={(date) => t('app.nutrition.dayLogged', { day: date })} onSelect={setDay} />
 
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginTop: 18, marginBottom: 14 }}>
-        <Text style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.19 }} accessibilityRole="header">
+        <Text style={{ fontSize: 17, fontWeight: '800', letterSpacing: -0.17 }} accessibilityRole="header">
           {dayTitle(day, today, locale, { today: t('nutrition.day.today'), yesterday: t('nutrition.day.yesterday') })}
         </Text>
         {entries.data.length > 0 && (

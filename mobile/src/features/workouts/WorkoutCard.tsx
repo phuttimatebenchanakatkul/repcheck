@@ -197,9 +197,9 @@ export function WorkoutCard({
         accessibilityLabel={`${entry.exercise}, ${expanded ? t('app.nutrition.hideDetails') : t('app.nutrition.showDetails')}${complete ? ', ✓' : ''}`}
         accessibilityState={{ expanded }}
         onPress={toggle}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14, minHeight: 64, borderRadius: 18, backgroundColor: colors.bg }}>
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 12, minHeight: 62, borderRadius: 18, backgroundColor: colors.bg }}>
         <View>
-          <ExerciseIcon name={entry.exercise} emoji={emoji} size={44} radius={14} tile={colors.card} />
+          <ExerciseIcon name={entry.exercise} emoji={emoji} size={40} radius={14} tile={colors.card} />
           {complete && (
             <View
               testID="complete-check"
@@ -211,15 +211,15 @@ export function WorkoutCard({
           )}
         </View>
         <View style={{ flex: 1 }}>
-          <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '700' }}>
+          <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '700' }}>
             {entry.exercise}
           </Text>
-          <Text secondary style={{ fontSize: 12, marginTop: 3 }}>
+          <Text secondary style={{ fontSize: 11, marginTop: 3 }}>
             {workoutSub(shown, units, locale, t)}
           </Text>
         </View>
         <View style={{ padding: 6, transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
-          <Icon inner={icons.chevronDown} color={colors.textSecondary} size={20} />
+          <Icon inner={icons.chevronDown} color={colors.textSecondary} size={18} />
         </View>
       </Pressable>
 

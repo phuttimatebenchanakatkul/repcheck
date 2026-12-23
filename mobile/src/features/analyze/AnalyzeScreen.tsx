@@ -12,7 +12,7 @@ import { useTranslation } from '@/i18n';
 import { STATUS_STEP_MS, statusKeyAt } from '@/logic/analyzeResult';
 import type { Analysis } from '@/logic/analyzeResult';
 import { AiConsent } from '@/ui/AiConsent';
-import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
+import { Button, ErrorText, Screen, Text } from '@/ui/components';
 import { success } from '@/ui/haptics';
 import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
@@ -151,13 +151,60 @@ export default function AnalyzeScreen() {
     <Screen>
       <TopBar title={t('page.analyze.heading')} />
       <OfflineBanner />
-      <Text secondary style={{ fontSize: 13.5, lineHeight: 19, marginHorizontal: 4 }}>
-        {t('app.analyze.sub')}
-      </Text>
 
-      <Text secondary accessibilityRole="header" style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', marginLeft: 4 }}>
-        {t('app.analyze.exerciseLabel')}
-      </Text>
+      {/* The website's capture card: a dark viewfinder with the hint over it and the upload and record controls underneath. The phone's own camera opens when the shutter is pressed. */}
+      <View style={{ minHeight: video ? 0 : 440, borderRadius: 20, overflow: 'hidden', backgroundColor: '#0b0b0c', borderWidth: 1, borderColor: colors.border, justifyContent: 'flex-end' }}>
+        {video ? (
+          <View style={{ padding: 14, gap: 8 }}>
+            <Text testID="video-ready" style={{ fontSize: 15, fontWeight: '700', color: '#ffffff' }}>
+              {t('app.analyze.videoReady')}
+            </Text>
+            <Text numberOfLines={1} style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
+              {video.name ?? video.uri.split('/').pop()}
+            </Text>
+            <Button tone="plain" height={44} labelSize={13} title={t('app.analyze.removeVideo')} onPress={() => setVideo(null)} />
+          </View>
+        ) : (
+          <>
+            <View accessibilityElementsHidden importantForAccessibility="no" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 150, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon inner={icons.video} color="rgba(255,255,255,0.14)" size={72} />
+            </View>
+            <View style={{ padding: 14, paddingBottom: 18, gap: 18 }}>
+              <View style={{ backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 16, paddingVertical: 12, paddingHorizontal: 16 }}>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#ffffff', textAlign: 'center', lineHeight: 20 }}>
+                  {t('analyze.recordHint')}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('app.analyze.choose')}
+                  onPress={() => void chooseVideo().then(picked)}
+                  style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.55)', opacity: pressed ? 0.7 : 1 })}>
+                  <Icon inner={icons.upload} color="#ffffff" size={20} />
+                </Pressable>
+                <TourSpot id="analyze">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('app.analyze.record')}
+                    onPress={() => {
+                      tourActionStarted('analyze'); // the first-run tour waits here until the camera closes
+                      void recordVideo()
+                        .then(picked)
+                        .finally(() => tourActionSettled('analyze'));
+                    }}
+                    style={({ pressed }) => ({ width: 68, height: 68, borderRadius: 34, borderWidth: 3, borderColor: '#ffffff', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
+                    <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.red.fill }} />
+                  </Pressable>
+                </TourSpot>
+                <View style={{ width: 44, height: 44 }} />
+              </View>
+            </View>
+          </>
+        )}
+      </View>
+      <ErrorText>{notice}</ErrorText>
+
       <Row onPress={() => setPicking(true)} label={exercise ? `${exercise}, ${t('analyze.changeExercise')}` : t('analyze.chooseExercise')}>
         {exercise ? <ExerciseIcon name={exercise} size={36} radius={10} /> : null}
         <Text variant="rowTitle" style={{ flex: 1 }} numberOfLines={1}>
@@ -169,53 +216,6 @@ export default function AnalyzeScreen() {
           </Text>
         ) : null}
       </Row>
-
-      <Card>
-        {video ? (
-          <>
-            <Text variant="rowTitle" testID="video-ready">
-              {t('app.analyze.videoReady')}
-            </Text>
-            <Text variant="caption" secondary numberOfLines={1}>
-              {video.name ?? video.uri.split('/').pop()}
-            </Text>
-            <Button tone="plain" title={t('app.analyze.removeVideo')} onPress={() => setVideo(null)} />
-          </>
-        ) : (
-          <>
-            <Text secondary style={{ fontSize: 13.5, lineHeight: 19 }}>
-              {t('analyze.recordHint')}
-            </Text>
-            <TourSpot id="analyze">
-              <Button
-                title={t('app.analyze.record')}
-                onPress={() => {
-                  tourActionStarted('analyze'); // the first-run tour waits here until the camera closes
-                  void recordVideo()
-                    .then(picked)
-                    .finally(() => tourActionSettled('analyze'));
-                }}
-              />
-            </TourSpot>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('app.analyze.choose')}
-              onPress={() => void chooseVideo().then(picked)}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.border, backgroundColor: colors.bg, opacity: pressed ? 0.8 : 1 })}>
-              <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.tint }}>
-                <Icon inner={icons.video} color={colors.ink.blue} size={22} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 16, fontWeight: '700' }}>{t('analyze.dropTitle')}</Text>
-                <Text secondary style={{ fontSize: 13, marginTop: 2 }}>
-                  {t('analyze.dropSub')}
-                </Text>
-              </View>
-            </Pressable>
-          </>
-        )}
-      </Card>
-      <ErrorText>{notice}</ErrorText>
 
       {stage.kind === 'error' ? <ErrorText>{stage.message}</ErrorText> : null}
       <Button title={t('analyze.submit')} disabled={!ready} onPress={submit} />

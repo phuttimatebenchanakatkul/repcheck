@@ -61,7 +61,8 @@ describe('an empty conversation', () => {
     expect(screen.getByText(/Every answer lists the research/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'How do I build muscle without gaining much fat?' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'How can I lose fat without losing muscle?' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'New chat' })).toBeNull();
+    // The website keeps the new-chat button in the corner even before the first question.
+    expect(screen.getByRole('button', { name: 'New chat' })).toBeOnTheScreen();
   });
 
   it('a starter question is asked as it stands', async () => {

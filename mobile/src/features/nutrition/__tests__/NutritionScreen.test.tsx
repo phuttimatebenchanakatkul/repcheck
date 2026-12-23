@@ -200,11 +200,11 @@ describe('logging a food', () => {
     await fireEvent.changeText(search, 'banana');
     await press(/^Banana/);
     expect(await screen.findByDisplayValue('100')).toBeOnTheScreen();
-    const kcal = String(screen.getByTestId('preview-kcal').props.children.join(''));
-    expect(kcal).toMatch(/^\d+ kcal$/);
+    const kcal = String(screen.getByTestId('preview-kcal').props.children);
+    expect(kcal).toMatch(/^\d+$/);
     await fireEvent.changeText(screen.getByDisplayValue('100'), '200');
-    expect(Number.parseInt(String(screen.getByTestId('preview-kcal').props.children.join('')), 10)).toBeGreaterThan(Number.parseInt(kcal, 10));
-    await press('Add');
+    expect(Number.parseInt(String(screen.getByTestId('preview-kcal').props.children), 10)).toBeGreaterThan(Number.parseInt(kcal, 10));
+    await press('Add to log');
     await waitFor(() => expect(h.outbox.pending(USER).length).toBeGreaterThan(0));
     expect(await screen.findByRole('button', { name: /^Banana.*Hide details/ })).toBeOnTheScreen(); // opened for adjusting
     await act(async () => {
@@ -220,7 +220,7 @@ describe('logging a food', () => {
     await press('Log a food');
     await fireEvent.changeText(await screen.findByPlaceholderText('Search for a food...'), 'banana');
     await press(/^Banana/);
-    await press('Add');
+    await press('Add to log');
     expect(await screen.findByRole('button', { name: /^Banana/ })).toBeOnTheScreen();
     await act(async () => {
       const result = await h.flush();
@@ -245,7 +245,7 @@ describe('logging a food', () => {
     expect(await screen.findByText('Recent')).toBeOnTheScreen();
     await press(/^My scanned bowl/);
     expect(await screen.findByDisplayValue('300')).toBeOnTheScreen();
-    await press('Add');
+    await press('Add to log');
     await waitFor(() => expect(h.outbox.pending(USER).length).toBeGreaterThan(0));
     await act(async () => {
       await h.flush();
@@ -465,9 +465,9 @@ describe('survivors: sheets close, ingredients, errors, wording', () => {
     await press('Log a food');
     await fireEvent.changeText(await screen.findByPlaceholderText('Search for a food...'), 'banana');
     await press(/^Banana/);
-    await press('Add');
+    await press('Add to log');
     expect(await screen.findByText(/save that to your account/)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Add' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add to log' })).toBeOnTheScreen();
   });
 
   it('the custom scope says when you have no foods of your own', async () => {
@@ -487,7 +487,7 @@ describe('survivors: sheets close, ingredients, errors, wording', () => {
     expect(await screen.findByDisplayValue('400')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'half · 200 g' }));
     expect(await screen.findByDisplayValue('200')).toBeOnTheScreen();
-    expect(screen.getByTestId('preview-kcal').props.children.join('')).toBe('150 kcal');
+    expect(String(screen.getByTestId('preview-kcal').props.children)).toBe('150');
     expect(screen.getByRole('button', { name: 'half · 200 g' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByRole('button', { name: '1 bottle · 400 g' }).props.accessibilityState.selected).toBe(false);
   });
@@ -512,10 +512,10 @@ describe('survivors: sheets close, ingredients, errors, wording', () => {
     await press('Log a food');
     await fireEvent.changeText(await screen.findByPlaceholderText('Search for a food...'), 'banana');
     await press(/^Banana/);
-    const kcal = screen.getByTestId('preview-kcal').props.children.join('');
+    const kcal = String(screen.getByTestId('preview-kcal').props.children);
     await fireEvent.press(screen.getByRole('radio', { name: 'oz' }));
     expect(await screen.findByDisplayValue('3.5')).toBeOnTheScreen();
-    expect(screen.getByTestId('preview-kcal').props.children.join('')).toBe(kcal);
+    expect(String(screen.getByTestId('preview-kcal').props.children)).toBe(kcal);
   });
 });
 

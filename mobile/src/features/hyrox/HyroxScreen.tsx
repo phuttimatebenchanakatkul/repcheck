@@ -31,9 +31,9 @@ function Hero({ races, onStart, onHistory, onInfo }: { races: readonly Race[]; o
   const { colors } = useTheme();
   const best = allPersonalBests(races)[0] ?? null;
   return (
-    <Card style={{ padding: 26, gap: 12, borderRadius: 28 }}>
+    <Card style={{ padding: 18, gap: 8, borderRadius: 22 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text secondary style={{ fontSize: 13, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' }}>
+        <Text secondary style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' }}>
           {t('hyrox.hero.kicker')}
         </Text>
         {races.length ? (
@@ -62,27 +62,29 @@ function Hero({ races, onStart, onHistory, onInfo }: { races: readonly Race[]; o
         </>
       ) : (
         <>
-          <Text testID="hero-title" style={{ fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1 }}>
+          <Text testID="hero-title" style={{ fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.3, marginTop: 8 }}>
             {t('hyrox.hero.emptyTitle')}
           </Text>
-          <Text secondary style={{ fontSize: 17 }}>
+          <Text secondary style={{ fontSize: 13.5, lineHeight: 16 }}>
             {t('hyrox.hero.emptySub')}
           </Text>
         </>
       )}
-      <View style={{ flexDirection: 'row', gap: 4 }}>
+      <View style={{ flexDirection: 'row', gap: 4, marginTop: 10 }}>
         {STATION_KEYS.map((key, i) => (
           <Pressable key={key} accessibilityRole="button" accessibilityLabel={STATIONS.find((s) => s.key === key)?.title ?? key} onPress={() => onInfo(key)} hitSlop={space.xs} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-            <Text secondary style={{ fontSize: 12, fontWeight: '700' }}>{i + 1}</Text>
-            <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
-              <StationIcon name={key} size={20} />
+            <Text secondary style={{ fontSize: 10, fontWeight: '700' }}>{i + 1}</Text>
+            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ opacity: 0.55 }}>
+                <StationIcon name={key} size={17} />
+              </View>
             </View>
           </Pressable>
         ))}
       </View>
-      <Text secondary style={{ fontSize: 13, textAlign: 'center' }}>{t('hyrox.hero.tapHint')}</Text>
-      <Button title={t('hyrox.startRace')} onPress={onStart} />
-      <Button tone="plain" title={t('hyrox.viewPersonalBests')} onPress={onHistory} />
+      <Text secondary style={{ fontSize: 11, textAlign: 'center' }}>{t('hyrox.hero.tapHint')}</Text>
+      <Button height={43} labelSize={14} title={t('hyrox.startRace')} onPress={onStart} />
+      <Button tone="plain" height={44} labelSize={13} title={t('hyrox.viewPersonalBests')} onPress={onHistory} muted />
     </Card>
   );
 }

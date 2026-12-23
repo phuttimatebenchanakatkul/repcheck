@@ -1,14 +1,14 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { getApi } from '@/api';
 import { useTranslation } from '@/i18n';
 import { Icon, icons } from '@/ui/Icon';
 import { codeFromScan, friendLink, initialOf } from '@/logic/social';
-import { Button, Card, ErrorText, Field, Screen, Text } from '@/ui/components';
+import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { success } from '@/ui/haptics';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
@@ -68,19 +68,19 @@ function MyCode({ code }: { code: string }) {
   };
 
   return (
-    <Card style={{ padding: 22, gap: 6 }}>
-      <Text style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>{t('friends.yourCode.title')}</Text>
-      <Text secondary style={{ fontSize: 14 }}>
+    <Card style={{ padding: 22, gap: 4 }}>
+      <Text style={{ fontSize: 15, fontWeight: '700' }}>{t('friends.yourCode.title')}</Text>
+      <Text secondary style={{ fontSize: 12 }}>
         {t('friends.yourCode.sub')}
       </Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg, marginTop: space.sm, flexWrap: 'wrap' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 12 }}>
         {/* A QR code needs a light ground and a quiet zone whatever the theme, or phones will not read it. */}
-        <View style={{ backgroundColor: '#FFFFFF', padding: 10, borderRadius: 18 }} accessible accessibilityLabel={t('friends.yourCode.title')} accessibilityRole="image">
-          <QRCode value={friendLink(code)} size={130} backgroundColor="#FFFFFF" color="#000000" />
+        <View style={{ backgroundColor: '#FFFFFF', padding: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.border }} accessible accessibilityLabel={t('friends.yourCode.title')} accessibilityRole="image">
+          <QRCode value={friendLink(code)} size={122} backgroundColor="#FFFFFF" color="#000000" />
         </View>
-        <View style={{ gap: space.sm, alignItems: 'flex-start' }}>
-          <View style={{ backgroundColor: colors.bg, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 14 }}>
-            <Text selectable testID="my-code" style={{ fontSize: 22, fontWeight: '700', letterSpacing: 1.5, fontFamily: 'Courier' }}>
+        <View style={{ gap: 10, alignItems: 'flex-start' }}>
+          <View style={{ backgroundColor: colors.bg, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 }}>
+            <Text selectable testID="my-code" style={{ fontSize: 20, fontWeight: '700', letterSpacing: 1.2, fontFamily: 'Courier' }}>
               {code}
             </Text>
           </View>
@@ -88,8 +88,8 @@ function MyCode({ code }: { code: string }) {
             accessibilityRole="button"
             accessibilityLabel={t(copied ? 'friends.copied' : 'friends.copyCode')}
             onPress={() => void copy()}
-            style={{ minHeight: 44, paddingHorizontal: 18, borderRadius: 999, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 14, fontWeight: '700' }}>{t(copied ? 'friends.copied' : 'friends.copyCode')}</Text>
+            style={{ minHeight: 35, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }} hitSlop={5}>
+            <Text style={{ fontSize: 12, fontWeight: '700' }}>{t(copied ? 'friends.copied' : 'friends.copyCode')}</Text>
           </Pressable>
         </View>
       </View>
@@ -142,11 +142,25 @@ export default function FriendsScreen() {
       <OfflineBanner />
       {friends.data ? <MyCode code={friends.data.code} /> : null}
 
-      <Card style={{ padding: 22, gap: 10 }}>
-        <Text style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>{t('friends.addFriend.title')}</Text>
-        <Field label={t('friends.addFriend.sub')} placeholder={t('friends.codePlaceholder')} value={text} onChangeText={setText} autoCapitalize="characters" autoCorrect={false} />
-        <Button tone="solid" style={{ alignSelf: 'flex-start' }} title={t('friends.add')} loading={adding} disabled={!text.trim()} onPress={() => void add(text)} />
-        <Button tone="plain" title={t(scanning ? 'friends.stopScanning' : 'friends.scanQr')} onPress={() => setScanning((on) => !on)} />
+      <Card style={{ padding: 22, gap: 4 }}>
+        <Text style={{ fontSize: 15, fontWeight: '700' }}>{t('friends.addFriend.title')}</Text>
+        <Text secondary style={{ fontSize: 12 }}>
+          {t('friends.addFriend.sub')}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
+          <TextInput
+            accessibilityLabel={t('friends.addFriend.sub')}
+            placeholder={t('friends.codePlaceholder')}
+            placeholderTextColor={colors.textSecondary}
+            value={text}
+            onChangeText={setText}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            style={{ flex: 1, minHeight: 38, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, color: colors.text, paddingHorizontal: 14, fontSize: 16 }}
+          />
+          <Button tone="solid" height={38} labelSize={12} title={t('friends.add')} loading={adding} disabled={!text.trim()} onPress={() => void add(text)} />
+        </View>
+        <Button tone="plain" height={44} labelSize={13} title={t(scanning ? 'friends.stopScanning' : 'friends.scanQr')} onPress={() => setScanning((on) => !on)} />
         {scanning ? <QrScanner onCode={scanned} /> : null}
         {status ? (
           status.ok ? (
@@ -160,7 +174,7 @@ export default function FriendsScreen() {
       </Card>
 
       <Card style={{ padding: 22, gap: 10 }}>
-        <Text style={{ fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>{t('friends.yourFriends.title')}</Text>
+        <Text style={{ fontSize: 15, fontWeight: '700' }}>{t('friends.yourFriends.title')}</Text>
         {friends.isPending ? (
           <Text variant="body" secondary>
             {t('common.loading')}
@@ -175,8 +189,8 @@ export default function FriendsScreen() {
             <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.blue.tint, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm }}>
               <Icon inner={icons.friends} color={colors.blue.fill} size={28} />
             </View>
-            <Text style={{ fontSize: 18, fontWeight: '800' }}>{t('friends.empty')}</Text>
-            <Text secondary style={{ textAlign: 'center', fontSize: 15, lineHeight: 21 }}>
+            <Text style={{ fontSize: 15, fontWeight: '700' }}>{t('friends.empty')}</Text>
+            <Text secondary style={{ textAlign: 'center', fontSize: 13, lineHeight: 19.5 }}>
               {t('friends.emptySub')}
             </Text>
           </View>

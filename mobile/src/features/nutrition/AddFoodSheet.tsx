@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
 import type { CustomFood } from '@/api/endpoints';
 import { useTranslation } from '@/i18n';
@@ -8,7 +9,7 @@ import { foodByName } from '@/logic/foods';
 import { macroLine, scaledMacros } from '@/logic/macros';
 import { recentFoods, topPicksForHour } from '@/logic/suggestions';
 import type { FoodUnit, NutritionEntry } from '@/logic/types';
-import { formatHourLabel, type UnitPrefs } from '@/logic/units';
+import type { UnitPrefs } from '@/logic/units';
 import { newId } from '@/logic/ids';
 import { Button, Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
@@ -25,6 +26,62 @@ const SECTION_LIMIT = 8;
 /** The picture to show for a candidate: its own emoji when it is the person's food, else the website's picture for the name. */
 function pictureFor(candidate: Candidate): { name: string; emoji?: string } {
   return candidate.kind === 'custom' ? { name: candidate.name, emoji: candidate.food.emoji || '🍽️' } : { name: candidate.name };
+}
+
+/** The website's macro donut: calories in the middle, the share of each macro around it and listed beside it. */
+function MacroDonut({ macros }: { macros: { calories: number; protein: number; fat: number; carbs: number } }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const size = 96;
+  const stroke = 12;
+  const r = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * r;
+  const rows = [
+    { key: 'protein', grams: macros.protein, kcal: macros.protein * 4, color: colors.red.fill },
+    { key: 'fat', grams: macros.fat, kcal: macros.fat * 9, color: colors.amber.fill },
+    { key: 'carbs', grams: macros.carbs, kcal: macros.carbs * 4, color: colors.green.fill },
+  ] as const;
+  const total = rows.reduce((sum, row) => sum + row.kcal, 0);
+  const shares = rows.map((row) => (total > 0 ? row.kcal / total : 0));
+  const percents = shares.map((share) => Math.round(share * 100));
+  let offset = 0;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.border} strokeWidth={stroke} fill="none" />
+          {rows.map((row, i) => {
+            const length = shares[i] * circumference;
+            const circle = (
+              <Circle key={row.key} cx={size / 2} cy={size / 2} r={r} stroke={row.color} strokeWidth={stroke} fill="none" strokeDasharray={`${length} ${circumference - length}`} strokeDashoffset={-offset} />
+            );
+            offset += length;
+            return length > 0 ? circle : null;
+          })}
+        </Svg>
+        <Text testID="preview-kcal" style={{ fontSize: 24, fontWeight: '800', color: colors.blue.fill }}>
+          {macros.calories}
+        </Text>
+        <Text secondary style={{ fontSize: 11, fontWeight: '600' }}>
+          {t('common.calories')}
+        </Text>
+      </View>
+      <View style={{ flex: 1, gap: 10 }}>
+        {rows.map((row, i) => (
+          <View key={row.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: row.color }} />
+            <Text style={{ fontSize: 13, fontWeight: '800', width: 36 }}>{percents[i]}%</Text>
+            <Text secondary style={{ flex: 1, fontSize: 12.5 }}>
+              {t(`common.${row.key}`)}
+            </Text>
+            <Text testID={`preview-${row.key}`} secondary style={{ fontSize: 12.5 }}>
+              {Math.round(row.grams)}g
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
 }
 
 /** The calories and the rest of the macro line, as on the website's rows: "142 kcal" bold, then "27P / 3F / 0C" (per 100 g for the library). */
@@ -163,7 +220,6 @@ export function AddFoodSheet({
     </Text>
   );
 
-  const sheetTitle = mode === 'ingredient' ? t('nutrition.modal.addIngredient') : hour !== undefined ? t('nutrition.modal.addFoodAt', { hour: formatHourLabel(hour, units) }) : t('nutrition.modal.logFoodNow');
   const reset = () => {
     setChosen(null);
     setQuery('');
@@ -175,36 +231,24 @@ export function AddFoodSheet({
   };
 
   if (chosen && preview && previewMacros) {
-    const picture = pictureFor(chosen);
     return (
-      <Sheet visible={visible} title={sheetTitle} closeLabel={t('common.close')} onClose={closeSheet}>
+      <Sheet visible={visible} title={chosen.name} closeLabel={t('common.close')} onClose={closeSheet}>
         <View style={{ gap: space.lg }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <FoodIcon name={picture.name} emoji={picture.emoji} size={64} radius={18} round />
-            <View style={{ flex: 1 }}>
-              <Text variant="rowTitle" numberOfLines={2}>
-                {chosen.name}
-              </Text>
-              <Text variant="title" style={{ fontSize: 28 }} testID="preview-kcal">
-                {previewMacros.calories} kcal
-              </Text>
-              <Text variant="label" secondary testID="preview-macros">
-                {macroLine(previewMacros)}
-              </Text>
-            </View>
+          <MacroDonut macros={previewMacros} />
+          <View style={{ backgroundColor: colors.card, borderRadius: 16, padding: 16 }}>
+            <AmountField
+              key={`amount-${amountKey}`}
+              label={candidateIsDish(chosen) ? t('nutrition.amount.totalLabel') : t('nutrition.amount.label')}
+              grams={grams}
+              unit={unit}
+              units={candidateIsDish(chosen) ? ['g'] : undefined}
+              unitLabel={t('app.nutrition.unit')}
+              onChange={(g, u) => {
+                setGrams(g);
+                setUnit(u);
+              }}
+            />
           </View>
-          <AmountField
-            key={`amount-${amountKey}`}
-            label={candidateIsDish(chosen) ? t('nutrition.amount.totalLabel') : t('nutrition.amount.label')}
-            grams={grams}
-            unit={unit}
-            units={candidateIsDish(chosen) ? ['g'] : undefined}
-            unitLabel={t('app.nutrition.unit')}
-            onChange={(g, u) => {
-              setGrams(g);
-              setUnit(u);
-            }}
-          />
           {chosen.kind === 'custom' && (
             <View style={{ gap: space.sm }}>
               <Text variant="eyebrow" secondary>
@@ -226,7 +270,7 @@ export function AddFoodSheet({
               </View>
             </View>
           )}
-          <Button title={t('app.nutrition.add')} onPress={add} disabled={!(grams > 0)} />
+          <Button height={50} labelSize={16} title={t('app.nutrition.addToLog')} onPress={add} disabled={!(grams > 0)} />
           <Button tone="plain" title={t('common.back')} onPress={() => setChosen(null)} />
         </View>
       </Sheet>

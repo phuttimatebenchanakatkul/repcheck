@@ -41,30 +41,30 @@ export function TotalsCard({
   ];
 
   return (
-    <Card style={{ padding: 22, gap: 18 }}>
+    <Card style={{ padding: 14, gap: 18, borderRadius: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '800', flexShrink: 1 }} numberOfLines={1}>
+        <Text accessibilityRole="header" style={{ fontSize: 14, fontWeight: '800', flexShrink: 1 }} numberOfLines={1}>
           {t('nutrition.totals.title')}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {checkin ? (
             <Pressable accessibilityRole="button" accessibilityState={{ disabled: checkin !== 'ready' }} disabled={checkin !== 'ready'} onPress={onCheckin} style={{ borderRadius: 999, overflow: 'hidden', opacity: checkin === 'ready' ? 1 : 0.5 }}>
               {checkin === 'ready' ? (
-                <LinearGradient {...gradients.cta} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 13 }}>
+                <LinearGradient {...gradients.cta} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingHorizontal: 12 }}>
                   <Icon inner={icons.checkSquare} color="#ffffff" size={16} />
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#ffffff' }}>{t('coaching.checkin.button')}</Text>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#ffffff' }}>{t('coaching.checkin.button')}</Text>
                 </LinearGradient>
               ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 13, borderWidth: 1, borderColor: colors.border, borderRadius: 999, backgroundColor: colors.bg }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingHorizontal: 12, borderWidth: 1, borderColor: colors.border, borderRadius: 999, backgroundColor: colors.bg }}>
                   <Icon inner={icons.checkSquare} color={colors.textSecondary} size={16} />
-                  <Text secondary style={{ fontSize: 12, fontWeight: '700' }}>
+                  <Text secondary style={{ fontSize: 11, fontWeight: '700' }}>
                     {t('coaching.checkin.button')}
                   </Text>
                 </View>
               )}
             </Pressable>
           ) : null}
-          <Pressable accessibilityRole="button" onPress={onEditGoals} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 15, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, opacity: pressed ? 0.7 : 1 })}>
+          <Pressable accessibilityRole="button" onPress={onEditGoals} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, opacity: pressed ? 0.7 : 1 })}>
             <Text style={{ fontSize: 12, fontWeight: '700' }}>{t('nutrition.totals.editGoals')}</Text>
           </Pressable>
         </View>
@@ -76,10 +76,10 @@ export function TotalsCard({
           size={168}
           stroke={14}
           color={ring.over ? colors.red.fill : colors.blue.fill}
-          gradient={ring.over ? [colors.red.fill, '#e8837b'] : ['#2f66e8', '#6d94f2']}
+          gradient={ring.over ? ['#e8837b', '#d1453b'] : ['#4d7ff5', '#2f66e8']}
           track={colors.bg}
           label={t('nutrition.totals.title')}>
-          <Text testID="ring-remaining" style={{ fontSize: 30, fontWeight: '800', letterSpacing: -0.6, color: ring.over ? colors.ink.red : colors.text }}>
+          <Text testID="ring-remaining" style={{ fontSize: 25, fontWeight: '800', letterSpacing: -0.5, color: ring.over ? colors.ink.red : colors.text }}>
             {Math.abs(ring.remaining)}
           </Text>
           <Text secondary style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1.3, textTransform: 'uppercase', marginTop: 2 }}>
@@ -91,9 +91,9 @@ export function TotalsCard({
         </Ring>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
         {macros.map((macro) => (
-          <View key={macro.key} accessible accessibilityLabel={`${macro.label} ${macro.value} / ${macro.goal} g`} style={{ flex: 1, minWidth: 0, backgroundColor: colors.bg, borderRadius: 14, paddingVertical: 11, paddingHorizontal: 12 }}>
+          <View key={macro.key} accessible accessibilityLabel={`${macro.label} ${macro.value} / ${macro.goal} g`} style={{ flex: 1, minWidth: 0, backgroundColor: colors.bg, borderRadius: 14, paddingVertical: 9, paddingHorizontal: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
               <View style={{ width: 20, height: 20, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: macro.chip }}>
                 <Icon inner={macro.icon} color={macro.ink} size={14} />
@@ -102,7 +102,7 @@ export function TotalsCard({
                 {macro.label}
               </Text>
             </View>
-            <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '800', letterSpacing: -0.15 }}>
+            <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: '800', letterSpacing: -0.13 }}>
               {macro.value}
               <Text secondary style={{ fontSize: 12, fontWeight: '600', letterSpacing: 0 }}>{`/${macro.goal}g`}</Text>
             </Text>
@@ -113,10 +113,10 @@ export function TotalsCard({
         ))}
       </View>
 
-      <Pressable accessibilityRole="button" onPress={onScan} style={({ pressed }) => ({ borderRadius: 999, overflow: 'hidden', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+      <Pressable accessibilityRole="button" onPress={onScan} style={({ pressed }) => ({ borderRadius: 16, overflow: 'hidden', transform: [{ scale: pressed ? 0.98 : 1 }] })}>
         <LinearGradient {...gradients.cta} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 48, paddingHorizontal: 20 }}>
           <Icon inner={icons.camera} color="#ffffff" size={18} />
-          <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#ffffff' }}>{t('app.nutrition.analyzePhoto')}</Text>
+          <Text style={{ fontSize: 14, fontWeight: '700', color: '#ffffff' }}>{t('app.nutrition.analyzePhoto')}</Text>
         </LinearGradient>
       </Pressable>
     </Card>

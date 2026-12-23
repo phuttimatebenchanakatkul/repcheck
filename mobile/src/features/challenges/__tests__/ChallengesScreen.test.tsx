@@ -58,11 +58,11 @@ beforeEach(() => {
 describe("today's challenge", () => {
   it('names the exercise and offers to record', async () => {
     await open();
-    expect(await screen.findByTestId('exercise')).toHaveTextContent('Today: Push-ups');
+    expect(await screen.findByTestId('exercise')).toHaveTextContent('Push-ups');
     expect(screen.getByRole('button', { name: 'Record an attempt' }).props.accessibilityState.disabled).toBeFalsy();
   });
 
-  it.each([['situps', 'Today: Sit-ups'], ['pullups', 'Today: Pull-ups']])('%s rotates in', async (exercise, text) => {
+  it.each([['situps', 'Sit-ups'], ['pullups', 'Pull-ups']])('%s rotates in', async (exercise, text) => {
     mockApi.todaysChallenge.mockResolvedValue({ exercise, attempted: false });
     await open();
     expect(await screen.findByTestId('exercise')).toHaveTextContent(text);

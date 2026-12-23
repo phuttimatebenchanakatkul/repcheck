@@ -2,6 +2,22 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.68.0.0] - 2026-12-23
+
+### Changed
+
+- **Every screen in the app now uses the website's phone-sized layout.** The earlier restyle had copied the website's desktop sizes, which
+  is why the app still looked generic next to it. Page margins, card padding, titles, the week strip, rows and buttons now use the
+  website's phone measurements (the sizes its phone-width styles use): Home's hero and calories card, the Workouts day card, plan card and
+  workout rows, the Nutrition totals card with its ring, macro tiles and food rows, the Coach and workout-chat cards (one rounded card with
+  the website's message bubbles, suggestion rows and pill input), Settings, Friends, Challenges, HYROX, Streaks, Weight history, Logging
+  history and Full stats. Settings' theme, language and unit choices sit beside their captions in compact switches, as on the website.
+- **Analyze opens on the website's capture card**: a dark viewfinder with the hint over it, an upload button and the red record button.
+  The phone's own camera still opens when you press record (the website's in-page live camera is not rebuilt).
+- **Picking an amount for a food looks like the website's**: the food's name on top, a macro donut with the share of protein, fat and carbs,
+  an amount card with a compact g / oz switch, and one wide "Add to log" button.
+- **Workouts' chat card** shows the website's header, intro line and the two question suggestions, and opens the chat on tap.
+
 ## [0.67.0.0] - 2026-12-23
 
 ### Added

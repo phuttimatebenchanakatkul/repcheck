@@ -35,7 +35,7 @@ export function PlanCard({
   const rest = !split && !!plan && plan.schedule[WEEKDAY_KEYS[weekdayIndex(today)]] === 'Rest';
 
   return (
-    <Card style={{ paddingVertical: 20, paddingHorizontal: 22, gap: 12 }}>
+    <Card style={{ padding: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700', flexShrink: 1 }}>
           {t('workouts.plan.title')}
@@ -43,13 +43,13 @@ export function PlanCard({
         <Pressable
           accessibilityRole="button"
           onPress={onOpen}
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, minHeight: 36, borderRadius: 999, borderWidth: 1, borderColor: colors.border, opacity: pressed ? 0.7 : 1 })}>
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, minHeight: 33, borderRadius: 999, borderWidth: 1, borderColor: colors.border, opacity: pressed ? 0.7 : 1 })}>
           <Icon inner={icons.pencil} color={colors.text} size={14} />
           <Text style={{ fontSize: 12, fontWeight: '600' }}>{plan ? t('workouts.plan.editSplit') : t('workouts.plan.planSplit')}</Text>
         </Pressable>
       </View>
       {!plan ? (
-        <Text secondary style={{ fontSize: 13, lineHeight: 19 }}>
+        <Text secondary style={{ fontSize: 13, lineHeight: 16 }}>
           {t('workouts.plan.empty')}
         </Text>
       ) : rest ? (

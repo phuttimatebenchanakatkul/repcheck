@@ -1,3 +1,5 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +13,7 @@ import { Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
-import { space } from '@/ui/tokens';
+import { gradients, space } from '@/ui/tokens';
 
 import { ChatView } from './ChatView';
 import { useChatSession } from './useChatSession';
@@ -25,6 +27,7 @@ export default function CoachScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const today = toIsoDate(new Date());
   const thread = useCoachThread(today);
   const actions = useActions();
@@ -34,44 +37,56 @@ export default function CoachScreen() {
   const answered = useCallback(() => void actions.markActivity(toIsoDate(new Date()), 'coach_chat'), [actions]);
   const session = useChatSession({ turns, save: actions.saveCoachTurn, ask, onAnswered: answered, errorText: t('coach.errorReaching') });
 
+  const round = { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' } as const;
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
-      <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.sm }}>
+      <View style={{ flex: 1, padding: space.sm, gap: space.sm }}>
         <OfflineBanner />
-        {turns.length > 0 ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('coach.newChat')} onPress={() => void actions.clearCoach()} style={{ alignSelf: 'flex-end', width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon inner={icons.pencil} color={colors.textSecondary} size={18} />
-          </Pressable>
-        ) : null}
-      </View>
-      <ChatView
-        turns={turns}
-        session={session}
-        feature="coach"
-        keyboardOffset={insets.top}
-        placeholder={t('coach.inputPlaceholder')}
-        suggestions={[t('coach.suggestion1'), t('coach.suggestion2')]}
-        limitText={(time) => t('coach.limitReached', { time })}
-        limitPlaceholder={t('coach.limitReachedPlaceholder')}
-        empty={
-          <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.lg }}>
-            <View style={{ width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.fill, marginBottom: 14, shadowColor: colors.blue.fill, shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 4 } }}>
-              <Text style={{ fontSize: 30 }} accessibilityElementsHidden importantForAccessibility="no">
-                💪
+        <ChatView
+          turns={turns}
+          session={session}
+          feature="coach"
+          keyboardOffset={insets.top}
+          placeholder={t('coach.inputPlaceholder')}
+          suggestions={[t('coach.suggestion1'), t('coach.suggestion2')]}
+          limitText={(time) => t('coach.limitReached', { time })}
+          limitPlaceholder={t('coach.limitReachedPlaceholder')}
+          corner={
+            <>
+              <Pressable accessibilityRole="link" accessibilityLabel={t('coach.sourcesButton')} onPress={() => router.push({ pathname: '/legal/[page]', params: { page: 'sources' } })} style={round}>
+                <Icon inner={icons.book} color={colors.textSecondary} size={17} />
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('coach.newChat')} onPress={() => void actions.clearCoach()} style={round}>
+                <Icon inner={icons.pencil} color={colors.textSecondary} size={17} />
+              </Pressable>
+            </>
+          }
+          empty={
+            <View style={{ alignItems: 'center', paddingVertical: 20, paddingHorizontal: 16 }}>
+              <View style={{ width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', marginBottom: 16, overflow: 'hidden', shadowColor: '#2f66e8', shadowOpacity: 0.35, shadowRadius: 30, shadowOffset: { width: 0, height: 14 } }}>
+                <LinearGradient {...gradients.cta} style={{ flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+                    💪
+                  </Text>
+                </LinearGradient>
+              </View>
+              <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800', letterSpacing: -0.18, textAlign: 'center' }}>
+                {t('coach.welcomeTitle')}
+              </Text>
+              <Text secondary style={{ fontSize: 13.5, lineHeight: 21, textAlign: 'center', marginTop: 6, maxWidth: 400 }}>
+                {t('coach.welcomeBody')}
+              </Text>
+              <Text secondary style={{ fontSize: 12.5, lineHeight: 19, textAlign: 'center', marginTop: 12, maxWidth: 360 }}>
+                {t('coach.sourcesNote')}{' '}
+                <Text accessibilityRole="link" onPress={() => router.push({ pathname: '/legal/[page]', params: { page: 'sources' } })} style={{ fontSize: 12.5, fontWeight: '600', color: colors.link, textDecorationLine: 'underline' }}>
+                  {t('coach.sourcesLink')}
+                </Text>
               </Text>
             </View>
-            <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '800', letterSpacing: -0.44, textAlign: 'center' }}>
-              {t('coach.welcomeTitle')}
-            </Text>
-            <Text secondary style={{ fontSize: 15, lineHeight: 21, textAlign: 'center' }}>
-              {t('coach.welcomeBody')}
-            </Text>
-            <Text secondary style={{ fontSize: 12.5, lineHeight: 18, textAlign: 'center' }}>
-              {t('coach.sourcesNote')}
-            </Text>
-          </View>
-        }
-      />
+          }
+        />
+      </View>
     </SafeAreaView>
   );
 }

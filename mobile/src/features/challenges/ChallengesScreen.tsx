@@ -14,7 +14,6 @@ import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
 import { Icon, icons } from '@/ui/Icon';
 import { gradients, radius, space } from '@/ui/tokens';
-import { Segmented } from '@/ui/widgets';
 
 import { ExerciseIcon } from './ExerciseIcon';
 import { RecordSheet } from './RecordSheet';
@@ -56,6 +55,7 @@ function Row({ rank, label, reps, meta, strong, me, onMore, moreLabel }: { rank:
 /** The daily challenge: today's exercise and a way to record an attempt, and the leaderboard (friends or everybody) with report / block on every other name. */
 export default function ChallengesScreen() {
   const { t, language } = useTranslation();
+  const { colors } = useTheme();
   const router = useRouter();
   const now = new Date();
   const [scope, setScope] = useState<LeaderboardScope>(DEFAULT_SCOPE);
@@ -75,14 +75,14 @@ export default function ChallengesScreen() {
   return (
     <Screen>
       <OfflineBanner />
-      <Card style={{ padding: 28, gap: 22, borderRadius: 28 }}>
+      <Card style={{ padding: 14, gap: 18, borderRadius: 20 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text secondary style={{ fontSize: 13, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', flexShrink: 1 }}>
+          <Text secondary style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', flexShrink: 1 }}>
             {now.toLocaleDateString(localeFor(language), { weekday: 'long', month: 'long', day: 'numeric' })}
           </Text>
-          <LinearGradient {...gradients.amber} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999 }}>
-            <Icon inner={icons.flame} solid color="#ffffff" size={16} />
-            <Text testID="streak" style={{ fontSize: 15, fontWeight: '800', color: '#ffffff' }}>
+          <LinearGradient {...gradients.amber} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999 }}>
+            <Icon inner={icons.flame} solid color="#ffffff" size={14} />
+            <Text testID="streak" style={{ fontSize: 13, fontWeight: '800', color: '#ffffff' }}>
               {t('home.streakCount', { n: streak.data.current })}
             </Text>
           </LinearGradient>
@@ -96,11 +96,11 @@ export default function ChallengesScreen() {
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
               <ExerciseIcon exercise={exercise} />
-              <Text style={{ flex: 1, fontSize: 26, fontWeight: '800', letterSpacing: -0.6 }} testID="exercise">
-                {t('challenges.todayIs', { exercise: t(`challenges.${exercise}`) })}
+              <Text style={{ flex: 1, fontSize: 19, fontWeight: '800', letterSpacing: -0.19 }} testID="exercise">
+                {t(`challenges.${exercise}`)}
               </Text>
             </View>
-            <Button title={t(attempted ? 'challenges.alreadyAttemptedToday' : 'challenges.recordAttempt')} disabled={attempted} onPress={() => setRecording(true)} />
+            <Button height={44} labelSize={13} title={t(attempted ? 'challenges.alreadyAttemptedToday' : 'challenges.recordAttempt')} disabled={attempted} onPress={() => setRecording(true)} />
           </>
         ) : (
           <Text variant="body" secondary>
@@ -109,18 +109,24 @@ export default function ChallengesScreen() {
         )}
       </Card>
 
-      <Text style={{ fontSize: 20, fontWeight: '800', letterSpacing: -0.3, marginLeft: 4, marginTop: 8 }} accessibilityRole="header">
+      <Text style={{ fontSize: 15, fontWeight: '800', marginLeft: 4 }} accessibilityRole="header">
         {t('challenges.leaderboard')}
       </Text>
-      <Segmented
-        label={t('challenges.leaderboard')}
-        value={scope}
-        onChange={setScope}
-        options={[
-          { value: 'friends', label: t('challenges.friends') },
-          { value: 'global', label: t('challenges.global') },
-        ]}
-      />
+      <View accessibilityRole="radiogroup" accessibilityLabel={t('challenges.leaderboard')} style={{ flexDirection: 'row', gap: 8, marginTop: -4 }}>
+        {(['friends', 'global'] as const).map((value) => {
+          const selected = scope === value;
+          return (
+            <Pressable
+              key={value}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              onPress={() => setScope(value)}
+              style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: selected ? colors.blue.fill : colors.border, backgroundColor: selected ? colors.blue.fill : colors.bg }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: selected ? '#ffffff' : colors.text }}>{t(`challenges.${value}`)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
       <Card style={{ padding: 18, gap: 8 }}>
         {board.isPending ? (
@@ -148,17 +154,29 @@ export default function ChallengesScreen() {
               />
             ))}
             {!mine && others.length === 0 ? (
-              <View style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.lg }}>
-                <Text style={{ fontSize: 20, fontWeight: '800' }}>{t('challenges.emptyTitle')}</Text>
-                <Text secondary style={{ fontSize: 15 }}>
+              <View style={{ alignItems: 'center', gap: 4, paddingTop: 22, paddingBottom: 18 }}>
+                <View accessibilityElementsHidden importantForAccessibility="no" style={{ alignItems: 'center', marginBottom: 14 }}>
+                  <Text style={{ fontSize: 44, lineHeight: 50 }}>👻</Text>
+                  <View style={{ marginTop: -8, minWidth: 58, height: 24, borderRadius: 6, borderWidth: 2, borderColor: colors.textSecondary, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text secondary style={{ fontSize: 12, fontWeight: '800' }}>1</Text>
+                  </View>
+                </View>
+                <Text style={{ fontSize: 15, fontWeight: '700' }}>{t('challenges.emptyTitle')}</Text>
+                <Text secondary style={{ fontSize: 13 }}>
                   {t('challenges.emptySub')}
                 </Text>
               </View>
             ) : null}
-            <Text variant="caption" secondary testID="board-foot">
-              {board.data.total > board.data.rows.length ? t('challenges.showingTop', { n: board.data.rows.length, total: board.data.total }) : t('challenges.thatsEveryone')}
-            </Text>
-            {board.data.total > board.data.rows.length ? null : <Button tone="plain" title={t('challenges.inviteFriends')} onPress={() => router.push('/friends')} />}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, paddingTop: 12 }}>
+              <Text secondary testID="board-foot" style={{ fontSize: 11.5 }}>
+                {board.data.total > board.data.rows.length ? t('challenges.showingTop', { n: board.data.rows.length, total: board.data.total }) : t('challenges.thatsEveryone')}
+              </Text>
+              {board.data.total > board.data.rows.length ? null : (
+                <Pressable accessibilityRole="button" onPress={() => router.push('/friends')} hitSlop={12}>
+                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: colors.blue.fill }}>{t('challenges.inviteFriends')}</Text>
+                </Pressable>
+              )}
+            </View>
           </>
         )}
       </Card>

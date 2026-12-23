@@ -9,29 +9,32 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
 import { useTheme } from '@/ui/theme';
-import { gradients, radius, space } from '@/ui/tokens';
+import { gradients, radius, shadow, space } from '@/ui/tokens';
 
 import { RichBlocks } from '../analyze/RichText';
 import { ReplyFooter } from './SourcesFooter';
 import type { ChatSession } from './useChatSession';
 
+/** The website's bubbles: the coach's on the page colour, the person's in the blue gradient, each with one squared corner. */
 function Bubble({ turn, feature }: { turn: ChatTurn; feature: ReportFeature }) {
   const { colors } = useTheme();
   const mine = turn.role === 'user';
-  return (
-    <View
-      testID={mine ? 'bubble-user' : 'bubble-assistant'}
-      style={{
-        alignSelf: mine ? 'flex-end' : 'flex-start',
-        maxWidth: '92%',
-        backgroundColor: mine ? colors.blue.tint : colors.bg,
-        borderRadius: 18,
-        padding: space.md,
-        gap: space.xs,
-      }}>
-      <RichBlocks blocks={chatBlocks(turn.text)} />
+  const shape = { borderRadius: 20, borderBottomLeftRadius: mine ? 20 : 6, borderBottomRightRadius: mine ? 6 : 20 } as const;
+  const body = (
+    <>
+      <RichBlocks blocks={chatBlocks(turn.text)} size={15} lineHeight={24} color={mine ? '#ffffff' : undefined} />
       {/* Only a real AI answer carries the footer: a person's own turn, and anything the app said itself, has none. */}
       {!mine && turn.sources !== null ? <ReplyFooter sources={turn.sources} feature={feature} reply={turn.text} /> : null}
+    </>
+  );
+  const common = { alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '92%', paddingVertical: 12, paddingHorizontal: 16, gap: space.xs, ...shape } as const;
+  return mine ? (
+    <LinearGradient testID="bubble-user" {...gradients.cta} style={{ ...common, overflow: 'hidden' }}>
+      {body}
+    </LinearGradient>
+  ) : (
+    <View testID="bubble-assistant" style={{ ...common, backgroundColor: colors.bg }}>
+      {body}
     </View>
   );
 }
@@ -53,6 +56,7 @@ export function ChatView({
   closedText,
   closedPlaceholder,
   header,
+  corner,
   keyboardOffset = 0,
 }: {
   turns: readonly ChatTurn[];
@@ -69,11 +73,13 @@ export function ChatView({
   closedText?: string;
   closedPlaceholder?: string;
   header?: ReactNode;
+  /** Round buttons floating in the card's top corner (new chat, sources). */
+  corner?: ReactNode;
   /** How far down the screen the chat starts (the top inset, plus a header if there is one): the keyboard has to clear this much more. */
   keyboardOffset?: number;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
   const locked = session.lockSeconds !== null;
   const closed = closedText !== undefined;
@@ -96,78 +102,96 @@ export function ChatView({
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={keyboardOffset}>
-      <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: space.lg, gap: space.md }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
-        {header}
-        {!hasThread ? (
-          <View style={{ gap: space.md }}>
+      {/* The website's chat: one calm card holding the conversation, two round buttons floating in its corner, the starter questions, and a pill input. */}
+      <View style={[{ flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, overflow: 'hidden' }, shadow[scheme]]}>
+        {corner ? <View style={{ position: 'absolute', top: 14, right: 14, zIndex: 2, flexDirection: 'row', gap: 8 }}>{corner}</View> : null}
+        {hasThread || !empty ? (
+          <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingTop: corner ? 66 : 14, paddingHorizontal: 14, paddingBottom: 6, gap: 10 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+            {header}
+            {shown.map((turn) => (
+              <Bubble key={turn.id} turn={turn} feature={feature} />
+            ))}
+            {session.sending ? (
+              <View accessibilityLabel={t('app.chat.thinking')} style={{ alignSelf: 'flex-start', padding: space.md }}>
+                <ActivityIndicator />
+              </View>
+            ) : null}
+            {session.notice ? (
+              <View testID="notice" accessibilityRole="alert" style={{ alignSelf: 'flex-start', maxWidth: '92%', backgroundColor: colors.amber.tint, borderRadius: radius.lg, padding: space.md }}>
+                <Text variant="body" style={{ color: colors.ink.amber }}>
+                  {session.notice}
+                </Text>
+              </View>
+            ) : null}
+          </ScrollView>
+        ) : (
+          // Nothing said yet: the greeting sits in the middle of all the open space, the starter questions below it.
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 20 }} keyboardShouldPersistTaps="handled">
+            {header}
             {empty}
-            {!closed
-              ? suggestions.map((question) => (
-                  <Pressable
-                    key={question}
-                    accessibilityRole="button"
-                    disabled={disabled}
-                    onPress={() => void session.send(question)}
-                    style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, backgroundColor: colors.card, borderRadius: 18, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.5 : 1 }}>
-                    <Text style={{ flex: 1, fontSize: 15, fontWeight: '700' }}>{question}</Text>
-                    <Icon inner={icons.arrowRight} color={colors.textSecondary} size={16} />
-                  </Pressable>
-                ))
-              : null}
-          </View>
-        ) : null}
-        {shown.map((turn) => (
-          <Bubble key={turn.id} turn={turn} feature={feature} />
-        ))}
-        {session.sending ? (
-          <View accessibilityLabel={t('app.chat.thinking')} style={{ alignSelf: 'flex-start', padding: space.md }}>
-            <ActivityIndicator />
-          </View>
-        ) : null}
-        {session.notice ? (
-          <View testID="notice" accessibilityRole="alert" style={{ alignSelf: 'flex-start', maxWidth: '92%', backgroundColor: colors.amber.tint, borderRadius: radius.lg, padding: space.md }}>
-            <Text variant="body" style={{ color: colors.ink.amber }}>
-              {session.notice}
-            </Text>
-          </View>
-        ) : null}
-      </ScrollView>
+            {session.notice ? (
+              <View testID="notice" accessibilityRole="alert" style={{ alignSelf: 'center', backgroundColor: colors.amber.tint, borderRadius: radius.lg, padding: space.md }}>
+                <Text variant="body" style={{ color: colors.ink.amber }}>
+                  {session.notice}
+                </Text>
+              </View>
+            ) : null}
+          </ScrollView>
+        )}
 
-      {locked ? (
-        <Text variant="label" testID="limit-text" style={{ textAlign: 'center', color: colors.ink.amber, paddingHorizontal: space.lg, paddingBottom: space.xs }}>
-          {limitText(formatCountdown(session.lockSeconds ?? 0))}
-        </Text>
-      ) : null}
-      {closed ? (
-        <Text variant="label" testID="closed-text" secondary style={{ textAlign: 'center', paddingHorizontal: space.lg, paddingBottom: space.xs }}>
-          {closedText}
-        </Text>
-      ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.sm }}>
-        <TextInput
-          accessibilityLabel={placeholder}
-          placeholder={locked ? limitPlaceholder : closed ? (closedPlaceholder ?? placeholder) : placeholder}
-          placeholderTextColor={colors.textSecondary}
-          value={session.draft}
-          onChangeText={session.setDraft}
-          editable={!disabled}
-          maxLength={MAX_MESSAGE_CHARS}
-          multiline
-          returnKeyType="send"
-          blurOnSubmit
-          onSubmitEditing={() => void session.send()}
-          style={{ flex: 1, minHeight: 52, maxHeight: 120, borderRadius: 26, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingLeft: 20, paddingRight: 60, paddingTop: 15, paddingBottom: 15, fontSize: 16, fontFamily: 'Inter_500Medium' }}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('app.chat.send')}
-          disabled={disabled || !session.draft.trim()}
-          onPress={() => void session.send()}
-          style={{ position: 'absolute', right: space.lg + 6, width: 40, height: 40, borderRadius: 20, overflow: 'hidden', opacity: disabled || !session.draft.trim() ? 0.4 : 1 }}>
-          <LinearGradient {...gradients.cta} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon inner={icons.send} color="#ffffff" size={18} stroke={2.2} />
-          </LinearGradient>
-        </Pressable>
+        {!hasThread && !closed && suggestions.length > 0 ? (
+          <View style={{ gap: 8, paddingHorizontal: 14, paddingBottom: 10 }}>
+            {suggestions.map((question) => (
+              <Pressable
+                key={question}
+                accessibilityRole="button"
+                disabled={disabled}
+                onPress={() => void session.send(question)}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: colors.bg, borderRadius: 14, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.5 : 1 }}>
+                <Text style={{ flex: 1, fontSize: 13, fontWeight: '600' }}>{question}</Text>
+                <Icon inner={icons.arrowRight} color={colors.textSecondary} size={16} />
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+
+        {locked ? (
+          <Text variant="label" testID="limit-text" style={{ textAlign: 'center', fontSize: 12, color: colors.ink.amber, paddingHorizontal: 20, paddingBottom: 8 }}>
+            {limitText(formatCountdown(session.lockSeconds ?? 0))}
+          </Text>
+        ) : null}
+        {closed ? (
+          <Text variant="label" testID="closed-text" secondary style={{ textAlign: 'center', fontSize: 12, paddingHorizontal: 20, paddingBottom: 8 }}>
+            {closedText}
+          </Text>
+        ) : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, marginHorizontal: 10, marginBottom: 10, paddingVertical: 6, paddingLeft: 18, paddingRight: 6, backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.border, borderRadius: 999 }}>
+          <TextInput
+            accessibilityLabel={placeholder}
+            placeholder={locked ? limitPlaceholder : closed ? (closedPlaceholder ?? placeholder) : placeholder}
+            placeholderTextColor={colors.textSecondary}
+            value={session.draft}
+            onChangeText={session.setDraft}
+            editable={!disabled}
+            maxLength={MAX_MESSAGE_CHARS}
+            multiline
+            numberOfLines={1}
+            returnKeyType="send"
+            blurOnSubmit
+            onSubmitEditing={() => void session.send()}
+            style={{ flex: 1, minWidth: 0, minHeight: 44, maxHeight: 120, paddingVertical: 13, color: colors.text, fontSize: 16, fontFamily: 'Inter_400Regular', ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null) }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('app.chat.send')}
+            disabled={disabled || !session.draft.trim()}
+            onPress={() => void session.send()}
+            style={{ width: 44, height: 44, borderRadius: 22, opacity: disabled || !session.draft.trim() ? 0.4 : 1, shadowColor: '#2f66e8', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+            <LinearGradient {...gradients.cta} style={{ flex: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon inner={icons.send} color="#ffffff" size={18} stroke={2.2} />
+            </LinearGradient>
+          </Pressable>
+        </View>
       </View>
     </KeyboardAvoidingView>
   );

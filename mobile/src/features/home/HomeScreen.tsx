@@ -95,7 +95,7 @@ export default function HomeScreen() {
       <InactivityBanner />
 
       {/* The hero */}
-      <Card style={{ borderRadius: 22, padding: 22, gap: 14 }}>
+      <Card style={{ borderRadius: 22, padding: 18, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <Text secondary style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', flexShrink: 1 }} numberOfLines={1}>
             {dateLabel}
@@ -104,14 +104,14 @@ export default function HomeScreen() {
             {streak.data.current > 0 ? (
               <LinearGradient {...gradients.streak} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999 }}>
                 <Icon inner={icons.flame} solid color="#ffffff" size={14} />
-                <Text testID="streak-count" style={{ fontSize: 12, fontWeight: '800', color: '#ffffff' }}>
+                <Text testID="streak-count" style={{ fontSize: 12.5, fontWeight: '800', color: '#ffffff' }}>
                   {t('home.streakCount', { n: streak.data.current })}
                 </Text>
               </LinearGradient>
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.sidebarActive }}>
                 <Icon inner={icons.flame} solid color={colors.textSecondary} size={14} />
-                <Text testID="streak-count" secondary style={{ fontSize: 12, fontWeight: '800' }}>
+                <Text testID="streak-count" secondary style={{ fontSize: 12.5, fontWeight: '800' }}>
                   {t('home.streakCount', { n: 0 })}
                 </Text>
               </View>
@@ -120,10 +120,10 @@ export default function HomeScreen() {
         </View>
 
         <View style={{ gap: 4 }}>
-          <Text accessibilityRole="header" style={{ fontSize: 26, fontWeight: '800', letterSpacing: -0.6 }}>
+          <Text accessibilityRole="header" style={{ fontSize: 23, fontWeight: '800', letterSpacing: -0.69 }}>
             {t('home.hero.analyzeTitle')}
           </Text>
-          <Text secondary style={{ fontSize: 13.5, lineHeight: 19 }}>
+          <Text secondary style={{ fontSize: 13.5, lineHeight: 16 }}>
             {t('home.hero.analyzeSub')}
           </Text>
         </View>
@@ -134,11 +134,11 @@ export default function HomeScreen() {
             const score = scoreByDay.get(day);
             return (
               <View key={day} style={{ alignItems: 'center', gap: 6 }}>
-                <Text secondary style={{ fontSize: 11, fontWeight: '700' }}>
+                <Text secondary style={{ fontSize: 10, fontWeight: '700' }}>
                   {letters[i]}
                 </Text>
-                <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.border, borderWidth: 2, borderColor: isToday ? colors.blue.fill : 'transparent' }}>
-                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: score === undefined || score === null ? colors.textSecondary : colors.text }}>
+                <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.border, borderWidth: 2, borderColor: isToday ? colors.blue.fill : 'transparent' }}>
+                  <Text style={{ fontSize: 12, fontWeight: '700', color: score === undefined || score === null ? colors.textSecondary : colors.text }}>
                     {score === undefined || score === null ? '—' : String(score)}
                   </Text>
                 </View>
@@ -147,7 +147,7 @@ export default function HomeScreen() {
           })}
         </View>
 
-        <Button title={t('home.hero.uploadCta')} onPress={() => router.navigate('/analyze')} />
+        <Button title={t('home.hero.uploadCta')} onPress={() => router.navigate('/analyze')} height={43} labelSize={14} />
       </Card>
 
       {latest ? (
@@ -186,10 +186,10 @@ export default function HomeScreen() {
       </Text>
 
       {/* Calories & macros */}
-      <Card style={{ gap: 12 }}>
+      <Card style={{ gap: 12, padding: 18 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ fontSize: 15, fontWeight: '800' }}>{t('home.macros.title')}</Text>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/full-stats')} style={{ paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.sidebarActive, flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/full-stats')} style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.bg, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Text style={{ fontSize: 11.5, fontWeight: '800' }}>{t('home.macros.fullStats')}</Text>
             <Icon inner={icons.chevronRight} color={colors.text} size={12} stroke={2.5} />
           </Pressable>
@@ -203,19 +203,19 @@ export default function HomeScreen() {
             {bigValue.toLocaleString(locale)}
             <Text secondary style={{ fontSize: 14, fontWeight: '700', letterSpacing: 0 }}> {consumedMode ? 'kcal' : t('home.food.kcalLeft')}</Text>
           </Text>
-          <Text secondary style={{ fontSize: 12.5 }}>
+          <Text secondary style={{ fontSize: 11.5 }}>
             {t('home.food.ofGoal', { n: goalKcal.toLocaleString(locale) })}
           </Text>
         </View>
 
-        <View style={{ gap: 9 }}>
+        <View style={{ gap: 11 }}>
           {rows.map((r) => {
             const consumedPct = r.goal > 0 ? Math.max(0, Math.min(100, (r.value / r.goal) * 100)) : r.value > 0 ? 100 : 0;
             const fill = consumedMode ? consumedPct : Math.max(0, 100 - consumedPct);
             const valueText = consumedMode ? `${r.value}${r.unit}` : t('home.macros.left', { n: `${Math.max(0, Math.round(r.goal - r.value))}${r.unit}` });
             return (
-              <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text secondary style={{ width: 52, fontSize: 12, fontWeight: '700' }} numberOfLines={1}>
+              <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Text secondary style={{ width: 52, fontSize: 11.5, fontWeight: '700' }} numberOfLines={1}>
                   {r.label}
                 </Text>
                 <View style={{ flex: 1, height: 18, borderRadius: 4, backgroundColor: colors.bg, overflow: 'hidden' }}>
@@ -228,7 +228,7 @@ export default function HomeScreen() {
             );
           })}
           <View style={{ flexDirection: 'row' }}>
-            <View style={{ width: 60 }} />
+            <View style={{ width: 62 }} />
             <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}>
               {['0%', '50%', '100%'].map((tick) => (
                 <Text key={tick} secondary style={{ fontSize: 10, fontWeight: '600' }}>
@@ -236,7 +236,7 @@ export default function HomeScreen() {
                 </Text>
               ))}
             </View>
-            <View style={{ width: 74 }} />
+            <View style={{ width: 76 }} />
           </View>
         </View>
 
@@ -247,7 +247,7 @@ export default function HomeScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected: mode === m }}
               onPress={() => setMode(m)}
-              style={{ flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: mode === m ? colors.card : 'transparent' }}>
+              style={{ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 999, backgroundColor: mode === m ? colors.card : 'transparent' }}>
               <Text style={{ fontSize: 12, fontWeight: '700', color: mode === m ? colors.text : colors.textSecondary }}>{t(`coaching.week.${m}`)}</Text>
             </Pressable>
           ))}
