@@ -61,33 +61,35 @@ export default function WorkoutChatScreen() {
         <OfflineBanner />
         {isToday && thread.data.length > 0 ? <Button tone="plain" title={t('coach.newChat')} onPress={() => void actions.clearWorkoutThread(day)} /> : null}
       </View>
-      <ChatView
-        turns={thread.data}
-        session={session}
-        feature="workout_chat"
-        keyboardOffset={insets.top + NAV_BAR}
-        placeholder={t('workoutChat.inputPlaceholder')}
-        suggestions={[t('workoutChat.suggestion1'), t('workoutChat.suggestion2')]}
-        limitText={(time) => t('workoutChat.limitReached', { time })}
-        limitPlaceholder={t('workoutChat.limitReachedPlaceholder')}
-        closedText={isToday ? undefined : t('workoutChat.readOnlyDayStatus')}
-        closedPlaceholder={t('workoutChat.readOnlyDayPlaceholder')}
-        header={
-          <View style={{ gap: space.xs }}>
-            <Text variant="rowTitle" accessibilityRole="header">
-              {t('workoutChat.title')}
+      <View style={{ flex: 1, paddingHorizontal: space.sm, paddingBottom: space.sm }}>
+        <ChatView
+          turns={thread.data}
+          session={session}
+          feature="workout_chat"
+          keyboardOffset={insets.top + NAV_BAR}
+          placeholder={t('workoutChat.inputPlaceholder')}
+          suggestions={[t('workoutChat.suggestion1'), t('workoutChat.suggestion2')]}
+          limitText={(time) => t('workoutChat.limitReached', { time })}
+          limitPlaceholder={t('workoutChat.limitReachedPlaceholder')}
+          closedText={isToday ? undefined : t('workoutChat.readOnlyDayStatus')}
+          closedPlaceholder={t('workoutChat.readOnlyDayPlaceholder')}
+          header={
+            <View style={{ gap: space.xs }}>
+              <Text variant="rowTitle" accessibilityRole="header">
+                {t('workoutChat.title')}
+              </Text>
+              <Text variant="caption" secondary>
+                {t('workoutChat.subtitle')}
+              </Text>
+            </View>
+          }
+          empty={
+            <Text variant="body" secondary>
+              {t('workoutChat.empty')}
             </Text>
-            <Text variant="caption" secondary>
-              {t('workoutChat.subtitle')}
-            </Text>
-          </View>
-        }
-        empty={
-          <Text variant="body" secondary>
-            {t('workoutChat.empty')}
-          </Text>
-        }
-      />
+          }
+        />
+      </View>
     </View>
   );
 }

@@ -48,37 +48,39 @@ function Loaded({ analysisId }: { analysisId: number }) {
       <View style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
         <OfflineBanner />
       </View>
-      <ChatView
-        turns={thread.data}
-        session={session}
-        feature="analyze_chat"
-        keyboardOffset={insets.top + NAV_BAR}
-        placeholder={t('analyzeChat.inputPlaceholder')}
-        suggestions={[t('analyzeChat.suggestion1'), t('analyzeChat.suggestion2')]}
-        limitText={(time) => t('analyzeChat.limitReached', { time })}
-        limitPlaceholder={t('analyzeChat.limitReachedPlaceholder')}
-        closedText={closed ? t('analyzeChat.closed') : undefined}
-        closedPlaceholder={t('analyzeChat.closedPlaceholder')}
-        header={
-          <View style={{ gap: space.xs }}>
-            <Text variant="rowTitle" accessibilityRole="header">
-              {found.exercise_label}
-              {found.overall_score !== null ? ` · ${found.overall_score}` : ''}
-            </Text>
-            <Text variant="caption" secondary>
-              {t('analyzeChat.headerSub')}
-            </Text>
-          </View>
-        }
-        empty={
-          <View style={{ gap: space.sm, paddingVertical: space.md }}>
-            <Text variant="title">{t('analyzeChat.welcomeTitle')}</Text>
-            <Text variant="body" secondary>
-              {t('analyzeChat.welcomeBody')}
-            </Text>
-          </View>
-        }
-      />
+      <View style={{ flex: 1, paddingHorizontal: space.sm, paddingBottom: space.sm }}>
+        <ChatView
+          turns={thread.data}
+          session={session}
+          feature="analyze_chat"
+          keyboardOffset={insets.top + NAV_BAR}
+          placeholder={t('analyzeChat.inputPlaceholder')}
+          suggestions={[t('analyzeChat.suggestion1'), t('analyzeChat.suggestion2')]}
+          limitText={(time) => t('analyzeChat.limitReached', { time })}
+          limitPlaceholder={t('analyzeChat.limitReachedPlaceholder')}
+          closedText={closed ? t('analyzeChat.closed') : undefined}
+          closedPlaceholder={t('analyzeChat.closedPlaceholder')}
+          header={
+            <View style={{ gap: space.xs }}>
+              <Text variant="rowTitle" accessibilityRole="header">
+                {found.exercise_label}
+                {found.overall_score !== null ? ` · ${found.overall_score}` : ''}
+              </Text>
+              <Text variant="caption" secondary>
+                {t('analyzeChat.headerSub')}
+              </Text>
+            </View>
+          }
+          empty={
+            <View style={{ gap: space.sm, paddingVertical: space.md }}>
+              <Text variant="title">{t('analyzeChat.welcomeTitle')}</Text>
+              <Text variant="body" secondary>
+                {t('analyzeChat.welcomeBody')}
+              </Text>
+            </View>
+          }
+        />
+      </View>
     </View>
   );
 }
