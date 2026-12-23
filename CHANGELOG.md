@@ -2,6 +2,13 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.68.0.1] - 2026-12-23
+
+### Fixed
+
+- **The workout chat and the analysis chat card ran edge to edge.** After the restyle the chat card touched both sides of the screen on those
+  two screens; it now has the same 8px margin as the Coach tab.
+
 ## [0.68.0.0] - 2026-12-23
 
 ### Changed
