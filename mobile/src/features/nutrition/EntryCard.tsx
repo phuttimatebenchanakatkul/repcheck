@@ -3,7 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { useTranslation } from '@/i18n';
 import { entryTotals, macroLine, scaledMacros } from '@/logic/macros';
-import { iconForFood } from '@/logic/foodIcon';
+import { FoodIcon } from '@/ui/pictures';
 import { removeIngredient, setDishTotal, setEntryGrams, setIngredientGrams } from '@/logic/foods';
 import type { Ingredient, NutritionEntry } from '@/logic/types';
 import { formatTime, localeFor, type UnitPrefs } from '@/logic/units';
@@ -111,11 +111,7 @@ export function EntryCard({
           accessibilityState={{ expanded }}
           onPress={toggle}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingLeft: 14, minHeight: 64 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}>
-            <Text style={{ fontSize: 22 }} accessibilityElementsHidden importantForAccessibility="no">
-              {iconForFood(entry.food)}
-            </Text>
-          </View>
+          <FoodIcon name={entry.food} size={44} radius={22} tile={colors.card} />
           <View style={{ flex: 1 }}>
             <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '700' }}>
               {entry.food}

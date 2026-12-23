@@ -1,9 +1,11 @@
 /** Small building blocks shared by the daily-loop screens: a bottom sheet, a progress bar and ring, a segmented control, chips. */
-import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useContext, useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { Text } from './components';
+import { Icon, icons } from './Icon';
 import { useTheme } from './theme';
 import { radius, shadow, space } from './tokens';
 
@@ -128,6 +130,139 @@ export function Row({ children, onPress, label, selected, style }: { children: R
   if (!onPress) return <View style={[base, style]}>{children}</View>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress} style={({ pressed }) => [base, { opacity: pressed ? 0.8 : 1 }, style]}>
+      {children}
+    </Pressable>
+  );
+}
+
+/**
+ * The website's logging sheet (`.log-sheet`): a card that rises from the bottom with a grabber, a pill search field and a round close
+ * button on top, then the list. `footer` stays pinned under the list (the website's sticky "Quick add"). No scrim of its own beyond a dim.
+ */
+export function LogSheet({
+  visible,
+  onClose,
+  closeLabel,
+  search,
+  title,
+  footer,
+  children,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  closeLabel: string;
+  /** The search field in the head; leave out for a sheet that only has a title. */
+  search?: { value: string; onChange: (value: string) => void; placeholder: string };
+  title?: string;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  const { colors } = useTheme();
+  // The context rather than the hook: the hook throws outside a provider, and this sheet is happy with no inset.
+  const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0 };
+  const [focused, setFocused] = useState(false);
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <Pressable accessibilityLabel={closeLabel} onPress={onClose} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)' }} />
+        <View style={{ backgroundColor: colors.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, maxHeight: '92%', overflow: 'hidden' }}>
+          <View style={{ alignSelf: 'center', width: 38, height: 5, borderRadius: 3, backgroundColor: colors.border, marginTop: 9, marginBottom: 3 }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 14 }}>
+            {search ? (
+              <View
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  backgroundColor: colors.bg,
+                  borderWidth: 1,
+                  borderColor: focused ? colors.blue.fill : colors.border,
+                  borderRadius: radius.pill,
+                  paddingHorizontal: 16,
+                  minHeight: 46,
+                }}>
+                <Icon inner={icons.search} color={focused ? colors.link : colors.textSecondary} size={16} />
+                <TextInput
+                  accessibilityLabel={search.placeholder}
+                  placeholder={search.placeholder}
+                  placeholderTextColor={colors.textSecondary}
+                  autoCorrect={false}
+                  returnKeyType="search"
+                  value={search.value}
+                  onChangeText={search.onChange}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
+                  style={[{ flex: 1, minWidth: 0, color: colors.text, fontSize: 16, paddingVertical: 10 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+                />
+              </View>
+            ) : (
+              <Text variant="title" accessibilityRole="header" numberOfLines={1} style={{ flex: 1, fontSize: 20, fontWeight: '800' }}>
+                {title}
+              </Text>
+            )}
+            <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon inner={icons.close} color={colors.textSecondary} size={18} />
+            </Pressable>
+          </View>
+          <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 2, paddingBottom: footer ? 8 : 20 + insets.bottom, gap: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+            {children}
+          </ScrollView>
+          {footer ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 12 + insets.bottom, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border }}>{footer}</View> : null}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+/** The website's `.ex-scope-seg` / `.nl-scope-seg`: a small segmented control on a soft track, the chosen segment raised. */
+export function ScopeTabs<T extends string>({ options, value, onChange, label }: { options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void; label?: string }) {
+  const { colors, scheme } = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', gap: 2, backgroundColor: colors.sidebarActive, borderRadius: 9, padding: 2 }}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option.value)}
+            style={{ flex: 1, minHeight: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 7, backgroundColor: selected ? (scheme === 'dark' ? '#38383a' : colors.card) : 'transparent', ...(selected && scheme === 'light' ? shadow.light : {}) }}>
+            <Text style={{ fontSize: 13, fontWeight: selected ? '700' : '500', color: selected ? colors.text : colors.textSecondary }}>{option.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** The website's favourite heart: outline until chosen, then a filled red one. */
+export function FavHeart({ on, onPress, label, size = 18 }: { on: boolean; onPress: () => void; label: string; size?: number }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} hitSlop={8} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon inner={icons.heartSym} color={on ? colors.red.fill : colors.textSecondary} size={size} filled={on} />
+    </Pressable>
+  );
+}
+
+/** An iOS-style inset list: one rounded card, hairlines between rows. */
+export function InsetList({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  return <View style={{ backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' }}>{children}</View>;
+}
+
+/** One row of an `InsetList`: a hairline under it unless it is the last. */
+export function InsetRow({ children, onPress, label, last }: { children: ReactNode; onPress?: () => void; label?: string; last?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 10, paddingRight: 4, minHeight: 56, borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.border, backgroundColor: pressed ? colors.sidebarActive : 'transparent' })}>
       {children}
     </Pressable>
   );

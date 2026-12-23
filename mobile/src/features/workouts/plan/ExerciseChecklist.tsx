@@ -8,7 +8,7 @@ import { Button, ErrorText, Field, Text } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 
-import { emojiForExercise } from '../ExercisePicker';
+import { ExerciseIcon } from '@/ui/pictures';
 
 /** With a search typed, at most this many matches are listed (the library has hundreds). */
 export const MAX_MATCHES = 60;
@@ -58,9 +58,7 @@ export function ExerciseChecklist({
         onPress={() => toggle(exercise)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48, paddingHorizontal: space.sm }}>
         <Text style={{ width: 24, color: on ? colors.ink.green : colors.textSecondary }}>{on ? '☑' : '☐'}</Text>
-        <Text style={{ fontSize: 22 }} accessibilityElementsHidden importantForAccessibility="no">
-          {emojiForExercise(exercise, customExercises)}
-        </Text>
+        <ExerciseIcon name={exercise} emoji={customExercises.find((c) => c.name === exercise)?.emoji} size={32} />
         <Text variant="body" style={{ flex: 1 }}>
           {exercise}
         </Text>

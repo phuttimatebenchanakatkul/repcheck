@@ -8,7 +8,12 @@ import NutritionScreen from '../NutritionScreen';
 
 const mockPush = jest.fn();
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+let mockParams: Record<string, string> = {};
+const mockSetParams = jest.fn(() => {
+  mockParams = {};
+});
+const mockRouter = { push: mockPush, setParams: mockSetParams };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
 const NOW = new Date();
 const TODAY = toIsoDate(NOW);
 const YESTERDAY = addDays(TODAY, -1);
@@ -286,6 +291,7 @@ describe('logging a food', () => {
     });
     await open(h);
     await press('Log a food');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Custom' }));
     await press('Create a food');
     await fireEvent.changeText(await screen.findByLabelText('Food name'), 'House shake');
     await fireEvent.changeText(screen.getByLabelText('Serving name'), '1 bottle');
@@ -302,6 +308,7 @@ describe('logging a food', () => {
     const h = dataHarness({ createCustomFood: async () => { throw Object.assign(new Error('You already have a custom food saved for this barcode.'), { status: 409 }); } });
     await open(h);
     await press('Log a food');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Custom' }));
     await press('Create a food');
     await fireEvent.changeText(await screen.findByLabelText('Food name'), 'Dup');
     await press('Save food');
@@ -312,6 +319,7 @@ describe('logging a food', () => {
     const h = dataHarness();
     await open(h);
     await press('Log a food');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Custom' }));
     await press('Create a food');
     await press('Save food');
     expect(await screen.findByText('Enter a name for the food.')).toBeOnTheScreen();
@@ -369,6 +377,7 @@ describe('survivors: sheets close, ingredients, errors, wording', () => {
     expect(screen.queryByPlaceholderText('Search for a food...')).toBeNull();
 
     await press('Log a food');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Custom' }));
     await press('Create a food');
     await fireEvent.changeText(await screen.findByLabelText('Food name'), 'Shake');
     await press('Save food');
@@ -396,7 +405,7 @@ describe('survivors: sheets close, ingredients, errors, wording', () => {
     await open(h);
     await press(/^Oats, Show details/);
     await press('+ Add ingredient');
-    expect(await screen.findByText('Add ingredient')).toBeOnTheScreen();
+    expect(await screen.findByPlaceholderText('Search for a food...')).toBeOnTheScreen(); // the website's sheet has no title row, just the search
     expect(screen.queryByText('Quick add')).toBeNull();
     await fireEvent.changeText(await screen.findByPlaceholderText('Search for a food...'), 'banana');
     await press(/^Banana/);

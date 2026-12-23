@@ -20,7 +20,7 @@ import { useTourFollowThrough } from '@/store/tourPref';
 import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
 
-import { CustomExerciseSheet, ExercisePicker, emojiForExercise } from './ExercisePicker';
+import { CustomExerciseSheet, ExercisePicker } from './ExercisePicker';
 import { PlanCard } from './PlanCard';
 import { PlanSheet } from './plan/PlanSheet';
 import { WorkoutCard } from './WorkoutCard';
@@ -162,7 +162,7 @@ export default function WorkoutsScreen() {
             expanded={expanded === entry.id}
             units={settings.data.units}
             custom={custom}
-            emoji={emojiForExercise(entry.exercise, customExercises.data)}
+            emoji={customExercises.data.find((e) => e.name === entry.exercise)?.emoji}
             onToggle={() => setExpanded((open) => (open === entry.id ? null : entry.id))}
             onSave={(next) => void run(() => actions.saveWorkout(day, next))}
             onDelete={(id) => {

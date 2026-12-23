@@ -7,6 +7,7 @@ import { localeFor } from '@/logic/units';
 import { WEEKDAY_KEYS, setsRepsText, todaysSplit } from '@/logic/workouts';
 import { Card, Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
+import { ExerciseIcon } from '@/ui/pictures';
 import { useTheme } from '@/ui/theme';
 
 /**
@@ -83,6 +84,7 @@ export function PlanCard({
                   <View style={{ width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blue.tint }}>
                     <Text style={{ fontSize: 12, fontWeight: '700', color: colors.ink.blue }}>{index + 1}</Text>
                   </View>
+                  <ExerciseIcon name={exercise} size={40} radius={10} tile={colors.card} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text numberOfLines={1} style={{ fontSize: 13, fontWeight: '600' }}>
                       {exercise}

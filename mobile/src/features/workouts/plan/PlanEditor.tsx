@@ -26,7 +26,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 import { Chip } from '@/ui/widgets';
 
-import { emojiForExercise } from '../ExercisePicker';
+import { ExerciseIcon } from '@/ui/pictures';
 
 /** A date in the week of 2026-10-26 (a Monday) that falls on each weekday: only used to ask the locale for the weekday's name. */
 const WEEKDAY_SAMPLE: Record<Weekday, string> = { monday: '2026-10-26', tuesday: '2026-10-27', wednesday: '2026-10-28', thursday: '2026-10-29', friday: '2026-10-30', saturday: '2026-10-31', sunday: '2026-11-01' };
@@ -175,9 +175,7 @@ export function PlanEditor({
                     accessibilityState={{ expanded: open }}
                     onPress={() => setEditing(open ? null : exercise)}
                     style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56, padding: space.md }}>
-                    <Text style={{ fontSize: 24 }} accessibilityElementsHidden importantForAccessibility="no">
-                      {emojiForExercise(exercise, customExercises)}
-                    </Text>
+                    <ExerciseIcon name={exercise} emoji={customExercises.find((c) => c.name === exercise)?.emoji} size={36} radius={10} />
                     <Text variant="rowTitle" numberOfLines={1} style={{ flex: 1 }}>
                       {exercise}
                     </Text>

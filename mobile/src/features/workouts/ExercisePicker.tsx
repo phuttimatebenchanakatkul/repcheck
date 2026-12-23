@@ -1,24 +1,29 @@
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { CustomExercise } from '@/api/endpoints';
 import { useTranslation } from '@/i18n';
 import type { CustomExerciseMode } from '@/logic/types';
 import { defaultSuggestions, exerciseByName, searchExercises } from '@/logic/workouts';
 import { Button, ErrorText, Field, Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
+import { ExerciseIcon } from '@/ui/pictures';
 import { useTheme } from '@/ui/theme';
-import { radius, space } from '@/ui/tokens';
-import { Row, Segmented, Sheet } from '@/ui/widgets';
+import { space } from '@/ui/tokens';
+import { FavHeart, InsetList, InsetRow, LogSheet, ScopeTabs, Segmented, Sheet } from '@/ui/widgets';
 
-const SECTION_LIMIT = 8;
+const RECENT_LIMIT = 6;
+
+type Scope = 'all' | 'favorites' | 'recent';
 
 export function emojiForExercise(name: string, custom: readonly CustomExercise[]): string {
   return custom.find((e) => e.name === name)?.emoji || exerciseByName(name)?.emoji || '💪';
 }
 
 /**
- * The "Log an exercise" sheet. Empty search: today's plan, favourites, what was done lately, a starter set. Typing: the person's own
- * exercises, then the library, favourites first. A tap logs it; the star keeps it among the favourites.
+ * The "Log an exercise" sheet, as on the website: a search pill and close button on top, then All / Favorites / Recent. "All" is the person's
+ * favourites, then their own exercises, then today's plan (or a starter set), then what they did lately, each once. Typing searches their own
+ * exercises and the library, favourites first. A tap logs it; the heart keeps it among the favourites.
  */
 export function ExercisePicker({
   visible,
@@ -45,95 +50,92 @@ export function ExercisePicker({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<Scope>('all');
   const favoriteSet = new Set(favorites);
   const customNames = customExercises.map((e) => e.name);
   const known = (name: string) => exerciseByName(name) !== undefined || customNames.includes(name);
 
-  const results = query.trim() ? searchExercises(query, favoriteSet, customNames) : [];
-  const sections = query.trim()
-    ? []
-    : [
-        ...(plan ? [{ key: 'plan', title: `${t('workouts.plan.title')} · ${plan.label}`, items: plan.exercises.filter(known) }] : []),
-        { key: 'favorites', title: t('nutrition.favorites'), items: favorites.filter(known).slice(0, SECTION_LIMIT) },
-        { key: 'recent', title: t('nutrition.recent'), items: recent.filter(known).slice(0, SECTION_LIMIT) },
-        { key: 'suggested', title: t('workouts.suggestedTitle'), items: defaultSuggestions(6) },
-      ].filter((section) => section.items.length > 0);
+  const searching = query.trim().length > 0;
+  const results = searching ? searchExercises(query, favoriteSet, customNames) : [];
+  const recentNames = recent.filter(known).slice(0, RECENT_LIMIT);
+  const names = (() => {
+    if (scope === 'favorites') return favorites.filter(known);
+    if (scope === 'recent') return recentNames;
+    const suggested = plan && plan.exercises.length ? plan.exercises.filter(known) : defaultSuggestions(6);
+    return [...new Set([...favorites.filter(known), ...customNames, ...suggested, ...recentNames])];
+  })();
 
+  const close = () => {
+    setQuery('');
+    setScope('all');
+    onClose();
+  };
   const pick = (name: string) => {
     setQuery('');
+    setScope('all');
     onPick(name);
   };
 
-  const row = (name: string, key: string) => {
+  const row = (name: string, key: string, last: boolean) => {
     const favorite = favoriteSet.has(name);
-    const category = exerciseByName(name)?.category;
     return (
-      <Row key={key} onPress={() => pick(name)} label={name}>
-        <Text style={{ fontSize: 26 }} accessibilityElementsHidden importantForAccessibility="no">
-          {emojiForExercise(name, customExercises)}
+      <InsetRow key={key} onPress={() => pick(name)} label={name} last={last}>
+        <ExerciseIcon name={name} emoji={customExercises.find((e) => e.name === name)?.emoji} size={32} />
+        <Text numberOfLines={1} style={{ flex: 1, fontSize: 14 }}>
+          {name}
         </Text>
-        <View style={{ flex: 1 }}>
-          <Text variant="rowTitle" numberOfLines={1}>
-            {name}
-          </Text>
-          {category ? (
-            <Text variant="caption" secondary numberOfLines={1}>
-              {category}
-            </Text>
-          ) : null}
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${favorite ? t('app.nutrition.unfavorite') : t('app.nutrition.favorite')}: ${name}`}
-          accessibilityState={{ selected: favorite }}
-          onPress={() => onToggleFavorite(name, !favorite)}
-          hitSlop={space.sm}
-          style={{ width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 22, color: favorite ? colors.amber.fill : colors.textSecondary }}>{favorite ? '★' : '☆'}</Text>
-        </Pressable>
-      </Row>
+        <FavHeart on={favorite} label={`${favorite ? t('app.nutrition.unfavorite') : t('app.nutrition.favorite')}: ${name}`} onPress={() => onToggleFavorite(name, !favorite)} />
+      </InsetRow>
     );
   };
 
+  const create = (name?: string, label?: string) => (
+    <Pressable accessibilityRole="button" onPress={() => onCreate(name)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 10 }}>
+      <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: colors.blue.fill, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon inner={icons.plus} color="#ffffff" size={14} stroke={2.4} />
+      </View>
+      <Text style={{ fontSize: 14, fontWeight: '500', color: colors.link }}>{label ?? t('workouts.create.button')}</Text>
+    </Pressable>
+  );
+
   return (
-    <Sheet visible={visible} title={t('workouts.logExercise')} closeLabel={t('common.close')} onClose={() => { setQuery(''); onClose(); }}>
-      <TextInput
-        accessibilityLabel={t('workouts.search.placeholder')}
-        placeholder={t('workouts.search.placeholder')}
-        placeholderTextColor={colors.textSecondary}
-        autoCorrect={false}
-        returnKeyType="search"
-        value={query}
-        onChangeText={setQuery}
-        style={{ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.md, fontSize: 16 }}
-      />
-      {query.trim() ? (
-        <>
-          {results.map((name) => row(name, `result-${name}`))}
-          {results.length === 0 && (
-            <View style={{ gap: space.xs, paddingVertical: space.md }}>
-              <Text variant="rowTitle">{t('workouts.search.noMatchTitle', { query: query.trim() })}</Text>
-              <Text variant="body" secondary>
-                {t('workouts.search.noMatchSub')}
-              </Text>
-            </View>
-          )}
-          {!customNames.includes(query.trim()) && <Button tone="plain" title={t('workouts.create.buttonNamed', { name: query.trim() })} onPress={() => onCreate(query.trim())} />}
-        </>
+    <LogSheet visible={visible} closeLabel={t('common.close')} onClose={close} search={{ value: query, onChange: setQuery, placeholder: t('workouts.search.placeholder') }}>
+      {searching ? (
+        results.length > 0 ? (
+          <InsetList>{results.map((name, i) => row(name, `result-${name}`, i === results.length - 1))}</InsetList>
+        ) : (
+          <View style={{ gap: space.xs, paddingVertical: space.md }}>
+            <Text variant="rowTitle">{t('workouts.search.noMatchTitle', { query: query.trim() })}</Text>
+            <Text variant="body" secondary>
+              {t('workouts.search.noMatchSub')}
+            </Text>
+          </View>
+        )
       ) : (
         <>
-          {sections.map((section) => (
-            <View key={section.key} style={{ gap: space.sm }}>
-              <Text variant="eyebrow" secondary accessibilityRole="header">
-                {section.title}
+          <ScopeTabs
+            value={scope}
+            onChange={setScope}
+            options={[
+              { value: 'all', label: t('nutrition.scope.all') },
+              { value: 'favorites', label: t('nutrition.favorites') },
+              { value: 'recent', label: t('analyze.recent') },
+            ]}
+          />
+          <InsetList>
+            {names.length > 0 ? (
+              names.map((name) => row(name, `${scope}-${name}`, false))
+            ) : (
+              <Text variant="body" secondary style={{ padding: 12 }}>
+                {t('workouts.emptyScope')}
               </Text>
-              {section.items.map((name) => row(name, `${section.key}-${name}`))}
-            </View>
-          ))}
-          <Button tone="plain" title={t('workouts.create.button')} onPress={() => onCreate()} />
+            )}
+            {create()}
+          </InsetList>
         </>
       )}
-    </Sheet>
+      {searching && !customNames.includes(query.trim()) ? create(query.trim(), t('workouts.create.buttonNamed', { name: query.trim() })) : null}
+    </LogSheet>
   );
 }
 

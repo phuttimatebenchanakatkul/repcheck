@@ -19,6 +19,7 @@ import {
 import { Button, Card, Text } from '@/ui/components';
 import { success, tap } from '@/ui/haptics';
 import { Icon, icons } from '@/ui/Icon';
+import { ExerciseIcon } from '@/ui/pictures';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 import { Segmented } from '@/ui/widgets';
@@ -86,7 +87,8 @@ export function WorkoutCard({
   expanded: boolean;
   units: UnitPrefs;
   custom: CustomExerciseMeta;
-  emoji: string;
+  /** A custom exercise's own emoji; none for a library exercise, which shows the website's picture. */
+  emoji?: string | null;
   onToggle: () => void;
   onSave: (entry: WorkoutEntry) => void;
   onDelete: (id: string) => void;
@@ -197,11 +199,7 @@ export function WorkoutCard({
         onPress={toggle}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, paddingHorizontal: 14, minHeight: 64, borderRadius: 18, backgroundColor: colors.bg }}>
         <View>
-          <View style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card }}>
-            <Text style={{ fontSize: 20 }} accessibilityElementsHidden importantForAccessibility="no">
-              {emoji}
-            </Text>
-          </View>
+          <ExerciseIcon name={entry.exercise} emoji={emoji} size={44} radius={14} tile={colors.card} />
           {complete && (
             <View
               testID="complete-check"

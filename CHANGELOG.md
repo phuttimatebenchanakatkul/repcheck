@@ -2,6 +2,26 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.67.0.0] - 2026-12-23
+
+### Added
+
+- **The exercise and food pickers now look like the website's, with its pictures.** "Log an exercise" and "Log a food" open the website's
+  bottom sheet: a search pill and round close button on top, then All / Favorites / Recent (foods: Recent / Favorites / Custom) on a soft
+  segmented track, an inset list with a heart on each row, "Create a custom exercise" under the list and a pinned "Quick add" for foods.
+  The Analyze exercise chooser uses the same sheet.
+- **The website's illustrations replace the emoji.** All 227 exercise illustrations and 466 food pictures the website shows are now in the
+  app, by the same names, and appear in the pickers, the workout and food logs, today's plan, the plan editor and the Analyze screen. An
+  exercise or food the website has no picture for shows its emoji, exactly as on the website. The exercise and food lists themselves were
+  already identical to the website's (735 exercises, 743 foods) and a test now pins the pictures to them.
+  `mobile/scripts/gen-icon-maps.py` regenerates the picture lists from the website's own.
+
+### Fixed
+
+- **"Scan a meal" and "Scan barcode" in the "+" sheet did nothing** once they landed on the Nutrition tab. The tab now opens the scanner they
+  asked for. The scan buttons left the food picker, which is where the website keeps them out of too (the totals card and the "+" sheet
+  reach them).
+
 ## [0.66.2.3] - 2026-12-23
 
 ### Fixed
