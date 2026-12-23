@@ -106,7 +106,7 @@ describe('the endpoints', () => {
     expect(path).toBe('/api/challenges/12/submit');
     expect(timeout).toBe(CHALLENGE_UPLOAD_TIMEOUT_MS);
     expect(CHALLENGE_UPLOAD_TIMEOUT_MS).toBe(300_000);
-    expect(form.parts).toEqual([{ fieldName: 'video', uri: 'file:///clip.mov', name: 'set.mov', type: 'video/quicktime' }]);
+    expect(form.parts).toEqual([{ fieldName: 'video', uri: 'file:///clip.mov', name: 'set.mov', type: 'video/quicktime', bytes: expect.any(Function) }]);
   });
 
   it('an answer that is not an attempt is a 502, and refusals pass on', async () => {
