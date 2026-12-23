@@ -56,7 +56,7 @@ describe('uploadCheckinPhoto', () => {
     expect(path).toBe('/api/checkin/photo');
     expect(timeout).toBe(CHECKIN_TIMEOUT_MS);
     expect(partsOf(form)).toEqual([
-      { fieldName: 'photo', uri: 'file:///front.jpg', name: 'front.jpg', type: 'image/jpeg' },
+      { fieldName: 'photo', uri: 'file:///front.jpg', name: 'front.jpg', type: 'image/jpeg', bytes: expect.any(Function) },
       { fieldName: 'angle', string: 'front' },
       { fieldName: 'date', string: '2026-10-27' },
     ]);
@@ -66,7 +66,7 @@ describe('uploadCheckinPhoto', () => {
     const upload = jest.fn(async () => ({ ok: true, id: 1 }));
     await checkinEndpoints(api({ upload })).uploadCheckinPhoto({ uri: 'file:///x' }, 'back', '2026-10-27');
     const form = (upload.mock.calls[0] as unknown as [string, FormData])[1];
-    expect(partsOf(form)[0]).toEqual({ fieldName: 'photo', uri: 'file:///x', name: 'photo.jpg', type: 'image/jpeg' });
+    expect(partsOf(form)[0]).toEqual({ fieldName: 'photo', uri: 'file:///x', name: 'photo.jpg', type: 'image/jpeg', bytes: expect.any(Function) });
     expect(partsOf(form)[1]).toEqual({ fieldName: 'angle', string: 'back' });
   });
 

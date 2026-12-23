@@ -1,5 +1,6 @@
 /** The food-scan routes: an AI photo, a barcode's digits, and the online food search. Shapes are supabase/functions/api/routes/foods.ts's.
  *  The phone's own camera reads barcodes, so no photo of one is ever sent: the server's photo decoder (/api/scan-barcode) was not carried over. */
+import { filePart } from './filePart';
 import { parseScanResult, type ScanResult } from '../logic/scan';
 import { ApiError, type Api } from './client';
 
@@ -22,7 +23,7 @@ export const ANALYZE_TIMEOUT_MS = 90_000;
 function imageForm(image: PickedImage, fields: Record<string, string | undefined> = {}): FormData {
   const form = new FormData();
   // React Native's FormData takes a {uri, name, type} object for a file; the server checks the real bytes, not this label.
-  form.append('image', { uri: image.uri, name: image.name ?? 'photo.jpg', type: image.mimeType ?? 'image/jpeg' } as unknown as Blob);
+  form.append('image', filePart(image.uri, image.name ?? 'photo.jpg', image.mimeType ?? 'image/jpeg'));
   for (const [key, value] of Object.entries(fields)) if (value !== undefined && value !== '') form.append(key, value);
   return form;
 }

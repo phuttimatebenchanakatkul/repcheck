@@ -1,4 +1,5 @@
 /** The daily challenge and its leaderboard (supabase/functions/api/routes/social.ts). */
+import { filePart } from './filePart';
 import { isChallengeExercise, parseAttempt, type Attempt, type ChallengeExercise, type Leaderboard, type LeaderboardScope, type Standing } from '../logic/challenges';
 import { uploadNameAndType, type PickedVideo } from './analyze';
 import { ApiError, type Api } from './client';
@@ -65,7 +66,7 @@ export function challengeEndpoints(api: Api) {
       const form = new FormData();
       const { name, type } = uploadNameAndType(video);
       // React Native's FormData takes a {uri, name, type} object for a file; the server checks the real bytes, not this label.
-      form.append('video', { uri: video.uri, name, type } as unknown as Blob);
+      form.append('video', filePart(video.uri, name, type));
       const body = await api.upload(`/api/challenges/${encodeURIComponent(String(challengeId))}/submit`, form, CHALLENGE_UPLOAD_TIMEOUT_MS);
       const attempt = parseAttempt(body);
       if (!attempt) throw unreadable(body);
