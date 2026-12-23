@@ -2,7 +2,7 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, Text as RNText, View } from 'react-native';
+import { Image, Pressable, Text as RNText, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { requestPasswordReset, resendConfirmation, signUpWithEmail, type AuthResult } from '@/auth/actions';
@@ -95,9 +95,15 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <Text accessibilityRole="header" style={{ textAlign: 'center', fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: space.lg, marginBottom: space.md }}>
-        RepCheck
-      </Text>
+      {/* The wordmark from the website, tinted so it stays legible in both themes. */}
+      <Image
+        source={require('../../../assets/images/logo-wordmark.png')}
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel="RepCheck"
+        resizeMode="contain"
+        style={{ alignSelf: 'center', width: 150, height: 28, tintColor: colors.text, marginTop: space.lg, marginBottom: space.md }}
+      />
       <Card style={{ padding: 28, borderRadius: 28, gap: 16 }}>
       <View style={{ gap: 8, alignItems: 'center', marginBottom: 4 }}>
         <Text accessibilityRole="header" style={{ fontSize: 28, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center' }}>
