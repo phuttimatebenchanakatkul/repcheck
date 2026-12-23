@@ -16,6 +16,7 @@ import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { success } from '@/ui/haptics';
 import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
+import { ExerciseIcon } from '@/ui/pictures';
 import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
 import { chooseVideo, recordVideo, type VideoResult } from '@/ui/videos';
@@ -158,6 +159,7 @@ export default function AnalyzeScreen() {
         {t('app.analyze.exerciseLabel')}
       </Text>
       <Row onPress={() => setPicking(true)} label={exercise ? `${exercise}, ${t('analyze.changeExercise')}` : t('analyze.chooseExercise')}>
+        {exercise ? <ExerciseIcon name={exercise} size={36} radius={10} /> : null}
         <Text variant="rowTitle" style={{ flex: 1 }} numberOfLines={1}>
           {exercise ?? t('analyze.chooseExercise')}
         </Text>

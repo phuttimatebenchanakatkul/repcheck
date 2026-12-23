@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import type { CustomFood } from '@/api/endpoints';
 import { useTranslation } from '@/i18n';
 import { candidateEntry, candidateGrams, candidateIsDish, findCandidate, searchCandidates, type Candidate } from '@/logic/candidates';
-import { iconForFood } from '@/logic/foodIcon';
 import { foodByName } from '@/logic/foods';
 import { macroLine, scaledMacros } from '@/logic/macros';
 import { recentFoods, topPicksForHour } from '@/logic/suggestions';
@@ -12,34 +11,40 @@ import type { FoodUnit, NutritionEntry } from '@/logic/types';
 import { formatHourLabel, type UnitPrefs } from '@/logic/units';
 import { newId } from '@/logic/ids';
 import { Button, Text } from '@/ui/components';
+import { Icon, icons } from '@/ui/Icon';
+import { FoodIcon } from '@/ui/pictures';
 import { success } from '@/ui/haptics';
 import { useTheme } from '@/ui/theme';
-import { radius, space } from '@/ui/tokens';
-import { Chip, Row, Segmented, Sheet } from '@/ui/widgets';
+import { space } from '@/ui/tokens';
+import { Chip, FavHeart, InsetList, InsetRow, LogSheet, ScopeTabs, Sheet } from '@/ui/widgets';
 
 import { AmountField } from './AmountField';
 
 const SECTION_LIMIT = 8;
 
-function emojiFor(candidate: Candidate): string {
-  return candidate.kind === 'custom' ? candidate.food.emoji || '🍽️' : iconForFood(candidate.name);
+/** The picture to show for a candidate: its own emoji when it is the person's food, else the website's picture for the name. */
+function pictureFor(candidate: Candidate): { name: string; emoji?: string } {
+  return candidate.kind === 'custom' ? { name: candidate.name, emoji: candidate.food.emoji || '🍽️' } : { name: candidate.name };
 }
 
-function describe(candidate: Candidate): string {
-  if (candidate.kind === 'library') {
-    return `${candidate.food.calories} kcal · ${macroLine(candidate.food)} / 100 g`;
-  }
-  if (candidate.kind === 'custom') return `${Math.round(candidate.food.calories)} kcal · ${macroLine(candidate.food)} / ${candidate.food.servingLabel}`;
+/** The calories and the rest of the macro line, as on the website's rows: "142 kcal" bold, then "27P / 3F / 0C" (per 100 g for the library). */
+function describe(candidate: Candidate): { calories: string; rest: string } {
+  if (candidate.kind === 'library') return { calories: `${candidate.food.calories} kcal`, rest: macroLine(candidate.food) };
+  if (candidate.kind === 'custom') return { calories: `${Math.round(candidate.food.calories)} kcal`, rest: macroLine(candidate.food) };
   const m = scaledMacros(candidate.entry);
-  return `${m.calories} kcal · ${macroLine(m)}`;
+  return { calories: `${m.calories} kcal`, rest: `${Math.round(candidateGrams(candidate))}g / ${macroLine(m)}` };
 }
+
+type Scope = 'recent' | 'favorites' | 'custom';
 
 /**
  * The "Log a food" sheet. Empty search: the person's favourites, what they usually eat around now, and what they logged lately.
  * Typing: matches from the shared library and their own foods. Choosing one asks for the amount, then logs it. In ingredient mode
  * (adding to a dish) a tap adds the library food as another ingredient straight away.
  */
-function AddFoodBody({
+export function AddFoodSheet({
+  visible,
+  onClose,
   mode,
   day,
   hour,
@@ -52,9 +57,11 @@ function AddFoodBody({
   onAddIngredient,
   onCreateFood,
   onQuickAdd,
-  onScan,
+  onToggleFavorite,
   onDeleteCustomFood,
 }: {
+  visible: boolean;
+  onClose: () => void;
   mode: 'entry' | 'ingredient';
   day: string;
   /** Logged from a specific hour row: filed on that hour. */
@@ -69,14 +76,17 @@ function AddFoodBody({
   onAddIngredient: (foodName: string) => void;
   onCreateFood: () => void;
   onQuickAdd: () => void;
-  onScan: (mode: 'meal' | 'barcode') => void;
+  /** Star or unstar a library food from its row. */
+  onToggleFavorite: (name: string, on: boolean) => void;
+  /** Opens the meal / barcode scanner (kept in the props: the quick-actions sheet and the totals card reach it too). */
+  onScan?: (mode: 'meal' | 'barcode') => void;
   /** Remove one of the person's own foods (they confirm first). */
   onDeleteCustomFood: (id: number) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
-  const [scope, setScope] = useState<'all' | 'custom'>('all');
+  const [scope, setScope] = useState<Scope>('recent');
   const [chosen, setChosen] = useState<Candidate | null>(null);
   const [grams, setGrams] = useState(100);
   const [unit, setUnit] = useState<FoodUnit>('g');
@@ -88,19 +98,17 @@ function AddFoodBody({
   const hourNow = hour ?? now().getHours();
 
   const resolve = (names: readonly string[]): Candidate[] =>
-    names
-      .map((name) => findCandidate(name, sources))
-      .filter((c): c is Candidate => c !== null && (entryMode || c.kind === 'library'))
-      .slice(0, SECTION_LIMIT);
+    names.map((name) => findCandidate(name, sources)).filter((c): c is Candidate => c !== null && (entryMode || c.kind === 'library'));
 
-  const results = query.trim() ? searchCandidates(query, favoriteSet, entryMode ? customFoods : [], entryMode ? scope : 'all') : [];
-  const sections = query.trim()
-    ? []
-    : [
-        { key: 'favorites', title: t('nutrition.favorites'), items: resolve(favorites) },
-        { key: 'top', title: t('nutrition.topPicksForHour', { hour: formatHourLabel(hourNow, units) }), items: resolve(topPicksForHour(logged, hourNow, SECTION_LIMIT)) },
-        { key: 'recent', title: t('nutrition.recent'), items: resolve(recentFoods(logged, SECTION_LIMIT)) },
-      ].filter((section) => section.items.length > 0 && !(scope === 'custom' && entryMode));
+  const searching = query.trim().length > 0;
+  const results = searching ? searchCandidates(query, favoriteSet, entryMode ? customFoods : [], 'all') : [];
+  // The website's tabs: Recent (what was logged lately, then what is usually eaten at this hour), Favorites, and Custom (own foods).
+  const listed: readonly string[] = (() => {
+    if (scope === 'favorites') return favorites;
+    const seen = new Set<string>();
+    return [...recentFoods(logged, SECTION_LIMIT), ...topPicksForHour(logged, hourNow, SECTION_LIMIT)].filter((n) => (seen.has(n) ? false : (seen.add(n), true)));
+  })();
+  const shown = scope === 'custom' && entryMode ? [] : resolve(listed);
 
   const choose = (candidate: Candidate) => {
     if (!entryMode) {
@@ -123,28 +131,56 @@ function AddFoodBody({
     onAdd(entry); // the sheet closes when the log accepts it; if it cannot, the amount step stays as it was
   };
 
-  const candidateRow = (candidate: Candidate, key: string) => (
-    <Row key={key} onPress={() => choose(candidate)} label={`${candidate.name}, ${describe(candidate)}`}>
-      <Text style={{ fontSize: 26 }} accessibilityElementsHidden importantForAccessibility="no">
-        {emojiFor(candidate)}
-      </Text>
-      <View style={{ flex: 1 }}>
-        <Text variant="rowTitle" numberOfLines={1}>
-          {candidate.name}
-        </Text>
-        <Text variant="caption" secondary numberOfLines={1}>
-          {describe(candidate)}
-        </Text>
-      </View>
-    </Row>
+  const candidateRow = (candidate: Candidate, key: string, last = false) => {
+    const { calories, rest } = describe(candidate);
+    const favorite = favoriteSet.has(candidate.name);
+    const picture = pictureFor(candidate);
+    return (
+      <InsetRow key={key} onPress={() => choose(candidate)} label={`${candidate.name}, ${calories} · ${rest}`} last={last}>
+        <FoodIcon name={picture.name} emoji={picture.emoji} size={40} />
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '600', lineHeight: 18 }}>
+            {candidate.name}
+          </Text>
+          <Text numberOfLines={1} secondary style={{ fontSize: 11.5, fontWeight: '500' }}>
+            <Text style={{ fontSize: 11.5, fontWeight: '700' }}>{calories}</Text>
+            {'  ·  '}
+            {rest}
+          </Text>
+        </View>
+        {candidate.kind !== 'custom' && foodByName(candidate.name) ? (
+          <FavHeart on={favorite} size={18} label={`${favorite ? t('app.nutrition.unfavorite') : t('app.nutrition.favorite')}: ${candidate.name}`} onPress={() => onToggleFavorite(candidate.name, !favorite)} />
+        ) : (
+          <View style={{ width: 8 }} />
+        )}
+      </InsetRow>
+    );
+  };
+
+  const empty = (text: string) => (
+    <Text variant="body" secondary style={{ textAlign: 'center', paddingVertical: 26, paddingHorizontal: 14, fontSize: 13 }}>
+      {text}
+    </Text>
   );
 
-  return (
-    <>
-      {chosen && preview && previewMacros ? (
+  const sheetTitle = mode === 'ingredient' ? t('nutrition.modal.addIngredient') : hour !== undefined ? t('nutrition.modal.addFoodAt', { hour: formatHourLabel(hour, units) }) : t('nutrition.modal.logFoodNow');
+  const reset = () => {
+    setChosen(null);
+    setQuery('');
+    setScope('recent');
+  };
+  const closeSheet = () => {
+    reset();
+    onClose();
+  };
+
+  if (chosen && preview && previewMacros) {
+    const picture = pictureFor(chosen);
+    return (
+      <Sheet visible={visible} title={sheetTitle} closeLabel={t('common.close')} onClose={closeSheet}>
         <View style={{ gap: space.lg }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <Text style={{ fontSize: 40 }}>{emojiFor(chosen)}</Text>
+            <FoodIcon name={picture.name} emoji={picture.emoji} size={64} radius={18} round />
             <View style={{ flex: 1 }}>
               <Text variant="rowTitle" numberOfLines={2}>
                 {chosen.name}
@@ -193,131 +229,83 @@ function AddFoodBody({
           <Button title={t('app.nutrition.add')} onPress={add} disabled={!(grams > 0)} />
           <Button tone="plain" title={t('common.back')} onPress={() => setChosen(null)} />
         </View>
+      </Sheet>
+    );
+  }
+
+  const tabs: { value: Scope; label: string }[] = [
+    { value: 'recent', label: t('nutrition.recent') },
+    { value: 'favorites', label: t('nutrition.favorites') },
+    ...(entryMode ? [{ value: 'custom' as const, label: t('nutrition.scope.custom') }] : []),
+  ];
+
+  return (
+    <LogSheet
+      visible={visible}
+      closeLabel={t('common.close')}
+      onClose={closeSheet}
+      search={{ value: query, onChange: setQuery, placeholder: t('nutrition.search.placeholder') }}
+      footer={entryMode ? <Button title={t('nutrition.manualMacro.button')} onPress={onQuickAdd} /> : undefined}>
+      {searching ? (
+        results.length ? (
+          <InsetList>{results.map((candidate, i) => candidateRow(candidate, `${candidate.kind}-${candidate.name}`, i === results.length - 1))}</InsetList>
+        ) : (
+          <View style={{ gap: space.xs, paddingVertical: space.lg }}>
+            <Text variant="rowTitle">{t('nutrition.noMatchTitle', { query: query.trim() })}</Text>
+            <Text variant="body" secondary>
+              {t('nutrition.noMatchSub')}
+            </Text>
+          </View>
+        )
       ) : (
-        <View style={{ gap: space.md }}>
-          <TextInput
-            accessibilityLabel={t('nutrition.search.placeholder')}
-            placeholder={t('nutrition.search.placeholder')}
-            placeholderTextColor={colors.textSecondary}
-            autoCorrect={false}
-            returnKeyType="search"
-            value={query}
-            onChangeText={setQuery}
-            style={{ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.md, fontSize: 16 }}
-          />
-          {entryMode && (
-            <Segmented
-              label={t('app.nutrition.scope')}
-              value={scope}
-              onChange={setScope}
-              options={[
-                { value: 'all', label: t('nutrition.scope.all') },
-                { value: 'custom', label: t('nutrition.scope.custom') },
-              ]}
-            />
-          )}
-
-          {query.trim() ? (
-            results.length ? (
-              results.map((candidate) => candidateRow(candidate, `${candidate.kind}-${candidate.name}`))
-            ) : (
-              <View style={{ gap: space.xs, paddingVertical: space.lg }}>
-                <Text variant="rowTitle">{t('nutrition.noMatchTitle', { query: query.trim() })}</Text>
-                <Text variant="body" secondary>
-                  {t('nutrition.noMatchSub')}
-                </Text>
-              </View>
-            )
-          ) : (
+        <>
+          <ScopeTabs label={t('app.nutrition.scope')} value={scope} onChange={setScope} options={tabs} />
+          {scope === 'custom' && entryMode ? (
             <>
-              {sections.map((section) => (
-                <View key={section.key} style={{ gap: space.sm }}>
-                  <Text variant="eyebrow" secondary accessibilityRole="header">
-                    {section.title}
-                  </Text>
-                  {section.items.map((candidate) => candidateRow(candidate, `${section.key}-${candidate.kind}-${candidate.name}`))}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('nutrition.custom.create')}
+                onPress={onCreateFood}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 10, backgroundColor: colors.card, borderRadius: 14 }}>
+                <View style={{ width: 40, height: 40, borderRadius: 11, backgroundColor: colors.blue.tint, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon inner={icons.plus} color={colors.link} size={18} stroke={2.2} />
                 </View>
-              ))}
-              {scope === 'custom' && entryMode && customFoods.length === 0 && (
-                <Text variant="body" secondary>
-                  {t('nutrition.custom.empty')}
-                </Text>
-              )}
-              {scope === 'custom' &&
-                entryMode &&
-                customFoods.map((food) => (
-                  <View key={`own-${food.id}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                    <View style={{ flex: 1 }}>{candidateRow({ kind: 'custom', name: food.name, food }, `own-row-${food.id}`)}</View>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`${t('common.remove')} ${food.name}`}
-                      hitSlop={space.sm}
-                      onPress={() => Alert.alert(t('nutrition.deleteConfirm.title'), food.name, [{ text: t('common.cancel'), style: 'cancel' }, { text: t('common.remove'), style: 'destructive', onPress: () => onDeleteCustomFood(food.id) }])}
-                      style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-                      <Text variant="title" secondary>
-                        ×
-                      </Text>
-                    </Pressable>
-                  </View>
-                ))}
-              {sections.length === 0 && scope === 'all' && (
-                <Text variant="body" secondary>
-                  {t('nutrition.searchToAdd')}
-                </Text>
-              )}
-            </>
-          )}
-
-          {entryMode && (
-            <View style={{ gap: space.sm, marginTop: space.md }}>
-              <Row onPress={() => onScan('meal')} label={t('mobile.scanMeal')}>
-                <View style={{ flex: 1 }}>
-                  <Text variant="rowTitle">{t('mobile.scanMeal')}</Text>
-                  <Text variant="caption" secondary>
-                    {t('mobile.scanMealSub')}
-                  </Text>
-                </View>
-              </Row>
-              <Row onPress={() => onScan('barcode')} label={t('mobile.scanBarcode')}>
-                <View style={{ flex: 1 }}>
-                  <Text variant="rowTitle">{t('mobile.scanBarcode')}</Text>
-                  <Text variant="caption" secondary>
-                    {t('mobile.scanBarcodeSub')}
-                  </Text>
-                </View>
-              </Row>
-              <Row onPress={onCreateFood} label={t('nutrition.custom.create')}>
-                <View style={{ flex: 1 }}>
-                  <Text variant="rowTitle">{t('nutrition.custom.create')}</Text>
-                  <Text variant="caption" secondary>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: colors.link }}>{t('nutrition.custom.create')}</Text>
+                  <Text secondary style={{ fontSize: 12 }}>
                     {t('nutrition.custom.createSub')}
                   </Text>
                 </View>
-              </Row>
-              <Row onPress={onQuickAdd} label={t('nutrition.manualMacro.button')}>
-                <View style={{ flex: 1 }}>
-                  <Text variant="rowTitle">{t('nutrition.manualMacro.button')}</Text>
-                  <Text variant="caption" secondary>
-                    {t('nutrition.manualMacro.sub')}
-                  </Text>
-                </View>
-              </Row>
-            </View>
+              </Pressable>
+              {customFoods.length === 0 ? (
+                empty(t('nutrition.custom.empty'))
+              ) : (
+                <InsetList>
+                  {customFoods.map((food, i) => (
+                    <View key={`own-${food.id}`} style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <View style={{ flex: 1 }}>{candidateRow({ kind: 'custom', name: food.name, food }, `own-row-${food.id}`, i === customFoods.length - 1)}</View>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${t('common.remove')} ${food.name}`}
+                        hitSlop={space.sm}
+                        onPress={() => Alert.alert(t('nutrition.deleteConfirm.title'), food.name, [{ text: t('common.cancel'), style: 'cancel' }, { text: t('common.remove'), style: 'destructive', onPress: () => onDeleteCustomFood(food.id) }])}
+                        style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+                        <Text variant="title" secondary>
+                          ×
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ))}
+                </InsetList>
+              )}
+            </>
+          ) : shown.length ? (
+            <InsetList>{shown.map((candidate, i) => candidateRow(candidate, `${scope}-${candidate.kind}-${candidate.name}`, i === shown.length - 1))}</InsetList>
+          ) : (
+            empty(t('nutrition.searchToAdd'))
           )}
-        </View>
+        </>
       )}
-    </>
-  );
-}
-
-type SheetProps = Parameters<typeof AddFoodBody>[0] & { visible: boolean; onClose: () => void };
-
-export function AddFoodSheet({ visible, onClose, ...body }: SheetProps) {
-  const { t } = useTranslation();
-  const title = body.mode === 'ingredient' ? t('nutrition.modal.addIngredient') : body.hour !== undefined ? t('nutrition.modal.addFoodAt', { hour: formatHourLabel(body.hour, body.units) }) : t('nutrition.modal.logFoodNow');
-  return (
-    <Sheet visible={visible} title={title} closeLabel={t('common.close')} onClose={onClose}>
-      <AddFoodBody {...body} />
-    </Sheet>
+    </LogSheet>
   );
 }

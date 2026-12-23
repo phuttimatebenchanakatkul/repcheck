@@ -9,7 +9,12 @@ const mockPush = jest.fn();
 const mockApi = { analyzeFood: jest.fn(), lookupBarcode: jest.fn(), setAiConsent: jest.fn() };
 const mockCamera = { lastProps: null as Record<string, any> | null };
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+let mockParams: Record<string, string> = {};
+const mockSetParams = jest.fn(() => {
+  mockParams = {};
+});
+const mockRouter = { push: mockPush, setParams: mockSetParams };
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ state: { status: 'ready', profile: { ai_consent: true } }, refreshProfile: async () => undefined }) }));
 jest.mock('@/ui/photos', () => ({
@@ -53,24 +58,36 @@ const press = async (name: string | RegExp) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockParams = {};
   mockApi.analyzeFood.mockResolvedValue(PLATE);
 });
 
-describe('scanning from the log sheet', () => {
-  it('offers both scans, and opening one replaces the log sheet', async () => {
+describe('scanning', () => {
+  it('the totals card scans a meal, and the log sheet is not where scanning lives (as on the website)', async () => {
     await open();
     await press('Log a food');
-    expect(await screen.findByRole('button', { name: 'Scan a meal' })).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Scan barcode' })).toBeOnTheScreen();
-    await press('Scan a meal');
+    expect(screen.queryByRole('button', { name: 'Scan a meal' })).toBeNull();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Close' }));
+    await press('Analyze a food photo');
     expect(await screen.findByRole('button', { name: 'Take a photo' })).toBeOnTheScreen();
-    expect(screen.queryByPlaceholderText('Search for a food...')).toBeNull();
+  });
+
+  it('the "+" sheet opens either scanner once, and clears what it asked for', async () => {
+    mockParams = { quick: 'scan' };
+    await open();
+    expect(await screen.findByRole('button', { name: 'Take a photo' })).toBeOnTheScreen();
+    expect(mockSetParams).toHaveBeenCalledWith({ quick: undefined });
+  });
+
+  it('?quick=barcode opens the barcode camera', async () => {
+    mockParams = { quick: 'barcode' };
+    await open();
+    await screen.findByTestId('camera');
   });
 
   it('a scanned meal is logged on the chosen day, shown open for adjusting, and sent when there is signal', async () => {
     const h = await open();
-    await press('Log a food');
-    await press('Scan a meal');
+    await press('Analyze a food photo');
     await press('Take a photo');
     await press('Add to log');
     expect(await screen.findByRole('button', { name: /^Pad kra pao.*Hide details/ })).toBeOnTheScreen();
@@ -87,8 +104,7 @@ describe('scanning from the log sheet', () => {
     const h = dataHarness();
     h.goOffline();
     await open(h);
-    await press('Log a food');
-    await press('Scan a meal');
+    await press('Analyze a food photo');
     await press('Take a photo');
     await press('Add to log');
     expect(await screen.findByRole('button', { name: /^Pad kra pao/ })).toBeOnTheScreen();
@@ -107,9 +123,8 @@ describe('scanning from the log sheet', () => {
         return { id: 1, name: food.name, emoji: '🥣', calories: 100, protein: food.protein, fat: food.fat, carbs: food.carbs, barcode: food.barcode ?? null, servingLabel: '1 serving', servingGrams: 100, servings: [] };
       },
     });
+    mockParams = { quick: 'barcode' };
     await open(h);
-    await press('Log a food');
-    await press('Scan barcode');
     await screen.findByTestId('camera');
     await act(async () => mockCamera.lastProps?.onBarcodeScanned({ data: '8850123456789', type: 'ean13' }));
     await press('Create this food yourself');
@@ -130,15 +145,15 @@ describe('scanning from the log sheet', () => {
         return { id: 1, name: food.name, emoji: '🥣', calories: 0, protein: 0, fat: 0, carbs: 0, barcode: null, servingLabel: 'x', servingGrams: 100, servings: [] };
       },
     });
+    mockParams = { quick: 'barcode' };
     await open(h);
-    await press('Log a food');
-    await press('Scan barcode');
     await screen.findByTestId('camera');
     await act(async () => mockCamera.lastProps?.onBarcodeScanned({ data: '111', type: 'ean13' }));
     await press('Create this food yourself');
     await fireEvent.press(await screen.findByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByText('Barcode 111')).toBeNull());
     await press('Log a food');
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Custom' }));
     await press('Create a food');
     expect(screen.queryByText('Barcode 111')).toBeNull();
     await fireEvent.changeText(await screen.findByLabelText('Food name'), 'By hand');

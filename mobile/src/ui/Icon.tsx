@@ -4,8 +4,8 @@ import { SvgXml } from 'react-native-svg';
  * An icon drawn from the website's own SVG markup, so it is the same shape. `inner` is what sits between <svg> tags (paths, circles) on a
  * 24-unit grid; `solid` icons are filled (the flame, the trophy), the rest are outlines (the website's `stroke="currentColor"` set).
  */
-export function Icon({ inner, color, size = 20, stroke = 2, solid }: { inner: string; color: string; size?: number; stroke?: number; solid?: boolean }) {
-  const attrs = solid ? `fill="${color}"` : `fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"`;
+export function Icon({ inner, color, size = 20, stroke = 2, solid, filled }: { inner: string; color: string; size?: number; stroke?: number; solid?: boolean; /** An outline icon that is also filled (the website's filled heart). */ filled?: boolean }) {
+  const attrs = solid ? `fill="${color}"` : filled ? `fill="${color}" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"` : `fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round"`;
   const xml = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" ${attrs}>${inner.replace(/currentColor/g, color)}</svg>`;
   return <SvgXml xml={xml} width={size} height={size} />;
 }
@@ -28,6 +28,7 @@ export const icons = {
   wheat:
     '<path d="m2 22 1-1h3l9-9"/><path d="M3.5 19.5 12 11"/><path d="M18 3a2.83 2.83 0 0 0-2.83 2.83c0 1.14.65 2.05 1.65 2.9C17.65 9.36 18 10.5 18 11a3 3 0 0 0 3-3c0-1.5-1-2.5-1.83-3.17C18.35 4.05 18 3.14 18 3Z"/><path d="M13 8a2.83 2.83 0 0 0-2.83 2.83c0 1.14.65 2.05 1.65 2.9.83.7 1.18 1.85 1.18 2.35a3 3 0 0 0 3-3c0-1.5-1-2.5-1.83-3.17C13.35 9.05 13 8.14 13 8Z"/><path d="M8 13a2.83 2.83 0 0 0-2.83 2.83c0 1.14.65 2.05 1.65 2.9.83.7 1.18 1.85 1.18 2.35a3 3 0 0 0 3-3c0-1.5-1-2.5-1.83-3.17C8.35 14.05 8 13.14 8 13Z"/>',
   checkSquare: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  heartSym: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2c-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
   heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
   video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/>',
   close: '<path d="M18 6L6 18M6 6l12 12"/>',

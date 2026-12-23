@@ -254,7 +254,9 @@ describe('logging an exercise', () => {
   it('with no history it suggests a starter set', async () => {
     await open();
     await press('Log an exercise');
-    expect(await screen.findByText('Suggested')).toBeOnTheScreen();
+    // "All" opens on the website's starter set: the first movement of each muscle group
+    expect(await screen.findByRole('button', { name: 'Flat Bench Press' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'All', selected: true })).toBeOnTheScreen();
   });
 
   it('offers what was done lately and favourites, and a star keeps an exercise among the favourites', async () => {
@@ -359,9 +361,9 @@ describe('today’s plan', () => {
     h.db.seed('split_plans', [planRow({ [todayKey]: 'Push' }, [{ label: 'Push', exercises: ['Overhead Press'] }])]);
     await open(h);
     await press('Log an exercise');
-    const heading = await screen.findByText("Today's plan · Push");
-    expect(heading).toBeOnTheScreen();
-    expect(within(screen.getByRole('button', { name: 'Overhead Press' })).getByText('Overhead Press')).toBeOnTheScreen();
+    // today's plan replaces the starter set in "All"
+    expect(within(await screen.findByRole('button', { name: 'Overhead Press' })).getByText('Overhead Press')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Flat Bench Press' })).toBeNull();
   });
 });
 

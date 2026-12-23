@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { NewCustomFood } from '@/api/endpoints';
@@ -63,6 +63,17 @@ export default function NutritionScreen() {
   const custom = useCustomFoods();
   const actions = useActions();
   const router = useRouter();
+  const { quick } = useLocalSearchParams<{ quick?: string }>();
+  // The "+" sheet's "Scan a meal" / "Scan barcode" land here with ?quick=: open that scanner once (state adjusted while rendering, as React
+  // advises for state that follows a prop), then clear the param so coming back to this tab does not reopen it.
+  const [seenQuick, setSeenQuick] = useState<string | undefined>(undefined);
+  if (quick !== seenQuick) {
+    setSeenQuick(quick);
+    if (quick === 'scan' || quick === 'barcode') setScanning(quick === 'scan' ? 'meal' : 'barcode');
+  }
+  useEffect(() => {
+    if (quick === 'scan' || quick === 'barcode') router.setParams({ quick: undefined });
+  }, [quick, router]);
   const checkin = useCheckinStatus(today);
 
   const loggedDays = new Set(recent.data.map((entry) => entry.day));
@@ -224,6 +235,7 @@ export default function NutritionScreen() {
           setAdding(null);
           setQuickOpen(true);
         }}
+        onToggleFavorite={(food, on) => void run(() => actions.setFoodFavorite(food, on))}
         onDeleteCustomFood={(id) => void run(() => actions.deleteCustomFood(id))}
         onScan={(mode) => {
           setAdding(null);

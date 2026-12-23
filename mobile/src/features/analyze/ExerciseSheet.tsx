@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useExerciseFavorites, useCustomExercises } from '@/data/hooks';
 import { useTranslation } from '@/i18n';
 import { defaultSuggestions, exerciseByName, searchExercises } from '@/logic/workouts';
-import { emojiForExercise } from '@/features/workouts/ExercisePicker';
 import { Text } from '@/ui/components';
-import { useTheme } from '@/ui/theme';
-import { radius, space } from '@/ui/tokens';
-import { Row, Sheet } from '@/ui/widgets';
+import { ExerciseIcon } from '@/ui/pictures';
+import { space } from '@/ui/tokens';
+import { InsetList, InsetRow, LogSheet } from '@/ui/widgets';
 
 const SECTION_LIMIT = 8;
 
@@ -18,7 +17,6 @@ const SECTION_LIMIT = 8;
  */
 export function ExerciseSheet({ visible, recent, onPick, onClose }: { visible: boolean; recent: readonly string[]; onPick: (name: string) => void; onClose: () => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const favorites = useExerciseFavorites().data;
   const custom = useCustomExercises().data;
@@ -45,39 +43,19 @@ export function ExerciseSheet({ visible, recent, onPick, onClose }: { visible: b
   };
 
   const row = (name: string, key: string) => (
-    <Row key={key} onPress={() => pick(name)} label={name}>
-      <Text style={{ fontSize: 26 }} accessibilityElementsHidden importantForAccessibility="no">
-        {emojiForExercise(name, custom)}
+    <InsetRow key={key} onPress={() => pick(name)} label={name}>
+      <ExerciseIcon name={name} emoji={custom.find((e) => e.name === name)?.emoji} size={32} />
+      <Text numberOfLines={1} style={{ flex: 1, fontSize: 14 }}>
+        {name}
       </Text>
-      <View style={{ flex: 1 }}>
-        <Text variant="rowTitle" numberOfLines={1}>
-          {name}
-        </Text>
-        {exerciseByName(name)?.category ? (
-          <Text variant="caption" secondary numberOfLines={1}>
-            {exerciseByName(name)?.category}
-          </Text>
-        ) : null}
-      </View>
-    </Row>
+    </InsetRow>
   );
 
   return (
-    <Sheet visible={visible} title={t('analyze.chooseExercise')} closeLabel={t('common.close')} onClose={close}>
-      <TextInput
-        accessibilityLabel={t('analyze.searchPlaceholder')}
-        placeholder={t('analyze.searchPlaceholder')}
-        placeholderTextColor={colors.textSecondary}
-        value={query}
-        onChangeText={setQuery}
-        autoCapitalize="none"
-        autoCorrect={false}
-        returnKeyType="search"
-        style={{ minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.md, fontSize: 16 }}
-      />
+    <LogSheet visible={visible} closeLabel={t('common.close')} onClose={close} search={{ value: query, onChange: setQuery, placeholder: t('analyze.searchPlaceholder') }}>
       {typed ? (
         results.length > 0 ? (
-          results.map((name) => row(name, name))
+          <InsetList>{results.map((name) => row(name, name))}</InsetList>
         ) : (
           <Text variant="body" secondary>
             {t('analyze.noMatch', { query: typed })}
@@ -89,10 +67,10 @@ export function ExerciseSheet({ visible, recent, onPick, onClose }: { visible: b
             <Text variant="eyebrow" secondary accessibilityRole="header">
               {section.title}
             </Text>
-            {section.items.map((name) => row(name, `${section.key}-${name}`))}
+            <InsetList>{section.items.map((name) => row(name, `${section.key}-${name}`))}</InsetList>
           </View>
         ))
       )}
-    </Sheet>
+    </LogSheet>
   );
 }
