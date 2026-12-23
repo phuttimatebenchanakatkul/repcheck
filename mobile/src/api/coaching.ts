@@ -1,4 +1,5 @@
 /** The coaching calculation (supabase/functions/api/routes/coaching.ts): the website's own coaching_engine, run on the server. */
+import { filePart } from './filePart';
 import { parseAdjustment, type Adjustment } from '../logic/checkin';
 import type { Json } from '../supabase/database.types';
 import { ApiError, type Api } from './client';
@@ -75,7 +76,7 @@ export function checkinEndpoints(api: Api) {
     async uploadCheckinPhoto(image: PickedImage, angle: PhotoAngle, date: string): Promise<number | null> {
       try {
         const form = new FormData();
-        form.append('photo', { uri: image.uri, name: image.name ?? 'photo.jpg', type: image.mimeType ?? 'image/jpeg' } as unknown as Blob);
+        form.append('photo', filePart(image.uri, image.name ?? 'photo.jpg', image.mimeType ?? 'image/jpeg'));
         form.append('angle', angle);
         form.append('date', date);
         const body = await api.upload('/api/checkin/photo', form, CHECKIN_TIMEOUT_MS);

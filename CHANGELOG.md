@@ -2,6 +2,16 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.66.2.2] - 2026-12-23
+
+### Fixed
+
+- **Photo and video uploads work on the phone.** Analyze workout, the food scan, the challenge clip and the check-in photo all failed on
+  iPhone with "Could not reach the server" and never sent anything: the app's network layer (Expo's `fetch`) does not understand React
+  Native's `{ uri, name, type }` file object and threw while building the request. Files are now attached as their bytes
+  (`mobile/src/api/filePart.ts`), and a test runs Expo's own multipart builder to prove both the old failure and the fix.
+  Needs a new TestFlight build to reach the phone.
+
 ## [0.66.2.1] - 2026-12-20
 
 ### Fixed

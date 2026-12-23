@@ -1,5 +1,6 @@
 /** The form-analysis routes (supabase/functions/api/routes/analyze.ts): grade a clip, list past analyses, open one, and get a link that plays its clip. */
 import { parseAnalysis, parseHistory, type Analysis, type HistoryEntry } from '../logic/analyzeResult';
+import { filePart } from './filePart';
 import { ApiError, type Api } from './client';
 
 /** A video on the phone: what the camera or the library gives back. */
@@ -44,7 +45,7 @@ function videoForm(video: PickedVideo, exercise: string): FormData {
   const form = new FormData();
   const { name, type } = uploadNameAndType(video);
   // React Native's FormData takes a {uri, name, type} object for a file; the server checks the real bytes, not this label.
-  form.append('video', { uri: video.uri, name, type } as unknown as Blob);
+  form.append('video', filePart(video.uri, name, type));
   form.append('exercise', exercise.trim());
   return form;
 }
