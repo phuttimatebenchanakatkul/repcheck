@@ -47,6 +47,8 @@ describe('sign-in screen', () => {
   it('starts on log in, with the consent notice and both policy links visible', async () => {
     await render(<SignIn />);
     expect(screen.getByText(t('app.auth.welcomeBack'))).toBeTruthy();
+    expect(screen.getByLabelText('RepCheck')).toBeTruthy(); // the wordmark image, still announced by name
+    expect(screen.queryByText('RepCheck')).toBeNull(); // not typed out as plain text
     expect(screen.getByText(t('app.auth.consent.terms'))).toBeTruthy();
     expect(screen.getByText(t('app.auth.consent.privacy'))).toBeTruthy();
     expect(screen.getByText(/Google Gemini/)).toBeTruthy(); // the specific third-party AI disclosure Guideline 5.1.2(i) wants named

@@ -2,6 +2,13 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.66.2.2] - 2026-12-23
+
+### Fixed
+
+- **The app's sign-in screen shows the RepCheck logo.** The header was the name typed in the system font. It is now the website's
+  wordmark, black in light mode and white in dark mode.
+
 ## [0.66.2.1] - 2026-12-20
 
 ### Fixed
