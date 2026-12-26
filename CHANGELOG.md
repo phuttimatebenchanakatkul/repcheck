@@ -2,6 +2,14 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.69.0.0] - 2026-12-26
+
+### Added
+
+- **Suggestions when logging food.** The Log a food sheet now has a Suggestions section: common foods for the time of day (breakfast, lunch,
+  dinner or snacks) under Recent when the search box is empty, and under a search that finds nothing. When you type, foods you have logged or
+  favourited come first under "Recent and favorites" and the rest of the matches follow under Suggestions.
+
 ## [0.68.0.1] - 2026-12-23
 
 ### Fixed

@@ -492,10 +492,30 @@ describe('survivors: sheets close, ingredients, errors, wording', () => {
     expect(screen.getByRole('button', { name: '1 bottle · 400 g' }).props.accessibilityState.selected).toBe(false);
   });
 
-  it('with no history and nothing typed the sheet says to search', async () => {
+  it('with no history and nothing typed the sheet offers suggestions instead of an empty list', async () => {
     await open();
     await press('Log a food');
-    expect(await screen.findByText('Search for a food to add it.')).toBeOnTheScreen();
+    expect(await screen.findByText('Suggestions')).toBeOnTheScreen();
+    expect(screen.queryByText('Search for a food to add it.')).toBeNull();
+  });
+
+  it('suggestions also appear under a search that matches nothing, and a suggestion opens its amount step', async () => {
+    await open();
+    await press('Log a food');
+    await fireEvent.changeText(await screen.findByPlaceholderText('Search for a food...'), 'zzzzqqqq');
+    expect(await screen.findByText('Suggestions')).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: /kcal/ }).length).toBeGreaterThan(0);
+  });
+
+  it('a search that matches foods you favour lists those first, then the rest as suggestions', async () => {
+    await open();
+    await press('Log a food');
+    const search = await screen.findByPlaceholderText('Search for a food...');
+    await fireEvent.changeText(search, 'banana');
+    await fireEvent.press((await screen.findAllByRole('button', { name: /^Add to favorites: Banana/ }))[0]);
+    await fireEvent.changeText(search, 'an');
+    expect(await screen.findByText('Recent and favorites')).toBeOnTheScreen();
+    expect(screen.getByText('Suggestions')).toBeOnTheScreen();
   });
 
   it('the amount step has a Back button that returns to the search', async () => {

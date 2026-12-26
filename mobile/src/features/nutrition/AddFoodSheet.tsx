@@ -7,7 +7,7 @@ import { useTranslation } from '@/i18n';
 import { candidateEntry, candidateGrams, candidateIsDish, findCandidate, searchCandidates, type Candidate } from '@/logic/candidates';
 import { foodByName } from '@/logic/foods';
 import { macroLine, scaledMacros } from '@/logic/macros';
-import { recentFoods, topPicksForHour } from '@/logic/suggestions';
+import { recentFoods, suggestedFoods, topPicksForHour } from '@/logic/suggestions';
 import type { FoodUnit, NutritionEntry } from '@/logic/types';
 import type { UnitPrefs } from '@/logic/units';
 import { newId } from '@/logic/ids';
@@ -166,6 +166,13 @@ export function AddFoodSheet({
     return [...recentFoods(logged, SECTION_LIMIT), ...topPicksForHour(logged, hourNow, SECTION_LIMIT)].filter((n) => (seen.has(n) ? false : (seen.add(n), true)));
   })();
   const shown = scope === 'custom' && entryMode ? [] : resolve(listed);
+  // Suggestions: common foods for this time of day, minus whatever is already listed (or already matched by the search).
+  const onScreen = new Set<string>(searching ? results.map((c) => c.name) : shown.map((c) => c.name));
+  const suggestions = resolve(suggestedFoods(hourNow, onScreen, SECTION_LIMIT));
+  // While typing, the person's own foods (custom, favourites, recently logged) lead and the rest of the library follows as suggestions.
+  const mineNames = new Set<string>([...favorites, ...recentFoods(logged, 200)]);
+  const mine = results.filter((c) => c.kind !== 'library' || mineNames.has(c.name));
+  const others = results.filter((c) => !(c.kind !== 'library' || mineNames.has(c.name)));
 
   const choose = (candidate: Candidate) => {
     if (!entryMode) {
@@ -213,6 +220,12 @@ export function AddFoodSheet({
       </InsetRow>
     );
   };
+
+  const heading = (text: string) => (
+    <Text variant="eyebrow" secondary accessibilityRole="header" style={{ marginTop: space.sm }}>
+      {text}
+    </Text>
+  );
 
   const empty = (text: string) => (
     <Text variant="body" secondary style={{ textAlign: 'center', paddingVertical: 26, paddingHorizontal: 14, fontSize: 13 }}>
@@ -292,14 +305,35 @@ export function AddFoodSheet({
       footer={entryMode ? <Button title={t('nutrition.manualMacro.button')} onPress={onQuickAdd} /> : undefined}>
       {searching ? (
         results.length ? (
-          <InsetList>{results.map((candidate, i) => candidateRow(candidate, `${candidate.kind}-${candidate.name}`, i === results.length - 1))}</InsetList>
+          <>
+            {mine.length ? (
+              <>
+                {heading(t('app.nutrition.yourFoods'))}
+                <InsetList>{mine.map((candidate, i) => candidateRow(candidate, `${candidate.kind}-${candidate.name}`, i === mine.length - 1))}</InsetList>
+              </>
+            ) : null}
+            {others.length ? (
+              <>
+                {heading(t('app.nutrition.suggestions'))}
+                <InsetList>{others.map((candidate, i) => candidateRow(candidate, `${candidate.kind}-${candidate.name}`, i === others.length - 1))}</InsetList>
+              </>
+            ) : null}
+          </>
         ) : (
-          <View style={{ gap: space.xs, paddingVertical: space.lg }}>
-            <Text variant="rowTitle">{t('nutrition.noMatchTitle', { query: query.trim() })}</Text>
-            <Text variant="body" secondary>
-              {t('nutrition.noMatchSub')}
-            </Text>
-          </View>
+          <>
+            <View style={{ gap: space.xs, paddingVertical: space.lg }}>
+              <Text variant="rowTitle">{t('nutrition.noMatchTitle', { query: query.trim() })}</Text>
+              <Text variant="body" secondary>
+                {t('nutrition.noMatchSub')}
+              </Text>
+            </View>
+            {suggestions.length ? (
+              <>
+                {heading(t('app.nutrition.suggestions'))}
+                <InsetList>{suggestions.map((candidate, i) => candidateRow(candidate, `sug-${candidate.name}`, i === suggestions.length - 1))}</InsetList>
+              </>
+            ) : null}
+          </>
         )
       ) : (
         <>
@@ -343,10 +377,20 @@ export function AddFoodSheet({
                 </InsetList>
               )}
             </>
-          ) : shown.length ? (
-            <InsetList>{shown.map((candidate, i) => candidateRow(candidate, `${scope}-${candidate.kind}-${candidate.name}`, i === shown.length - 1))}</InsetList>
           ) : (
-            empty(t('nutrition.searchToAdd'))
+            <>
+              {shown.length ? (
+                <InsetList>{shown.map((candidate, i) => candidateRow(candidate, `${scope}-${candidate.kind}-${candidate.name}`, i === shown.length - 1))}</InsetList>
+              ) : scope === 'favorites' ? (
+                empty(t('nutrition.searchToAdd'))
+              ) : null}
+              {scope === 'recent' && suggestions.length ? (
+                <>
+                  {heading(t('app.nutrition.suggestions'))}
+                  <InsetList>{suggestions.map((candidate, i) => candidateRow(candidate, `sug-${candidate.name}`, i === suggestions.length - 1))}</InsetList>
+                </>
+              ) : null}
+            </>
           )}
         </>
       )}

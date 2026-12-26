@@ -59,3 +59,27 @@ export function topPicksForHour(entries: readonly (Timed & { food: string })[], 
     .slice(0, limit)
     .map((row) => row.food);
 }
+
+/** Common library foods by part of the day. Real library names only (a test checks each one exists), so a suggestion always opens to a food. */
+const MEAL_SUGGESTIONS = {
+  breakfast: ['Egg, whole', 'Oats, dry', 'Banana', 'Greek Yogurt, plain nonfat', 'Whole Wheat Bread', 'Avocado Toast', 'Whole Milk', 'Coffee, black'],
+  lunch: ['Chicken Breast, cooked', 'White Rice, cooked', 'Pad Kra Pao, Basil Chicken', 'Caesar Salad', 'Tuna, canned in water', 'Sweet Potato, baked', 'Broccoli', 'Apple'],
+  dinner: ['Chicken Breast, cooked', 'Salmon, cooked', 'Jasmine Rice, cooked', 'Ribeye Steak, cooked', 'Pasta, cooked', 'Broccoli', 'Pad Thai', 'Sweet Potato, baked'],
+  snack: ['Banana', 'Apple', 'Almonds', 'Protein Bar', 'Greek Yogurt, plain nonfat', 'Peanut Butter', 'Whey Protein Powder', 'Egg, whole'],
+} as const;
+
+/** Which of the four lists fits `hour` (0-23). */
+export function mealForHour(hour: number): keyof typeof MEAL_SUGGESTIONS {
+  if (hour >= 5 && hour < 11) return 'breakfast';
+  if (hour >= 11 && hour < 15) return 'lunch';
+  if (hour >= 17 && hour < 22) return 'dinner';
+  return 'snack';
+}
+
+/** Foods worth offering around `hour`, skipping anything in `exclude` (what is already on screen), at most `limit`. */
+export function suggestedFoods(hour: number, exclude: ReadonlySet<string>, limit: number): string[] {
+  return MEAL_SUGGESTIONS[mealForHour(hour)].filter((name) => !exclude.has(name)).slice(0, limit);
+}
+
+/** Every name the suggestions can offer, for the test that checks they are all in the library. */
+export const ALL_SUGGESTED_NAMES: readonly string[] = Array.from(new Set(Object.values(MEAL_SUGGESTIONS).flat()));
