@@ -18,7 +18,7 @@ import {
   setIngredientGrams,
 } from '../foods';
 import { scaledMacros, sumMacrosForDay } from '../macros';
-import { TOP_PICK_MIN_DAYS, recentExercises, recentFoods, topPicksForHour } from '../suggestions';
+import { ALL_SUGGESTED_NAMES, TOP_PICK_MIN_DAYS, mealForHour, recentExercises, recentFoods, suggestedFoods, topPicksForHour } from '../suggestions';
 import type { FoodItem } from '../types';
 
 const template = readRepoFile('templates', 'nutrition.html');
@@ -390,5 +390,20 @@ describe('survivors 2: untimed and nameless entries in the suggestions', () => {
     const at = (day: number) => new Date(2026, 9, day, 8).getTime();
     const log = [{ addedAt: at(1) }, { addedAt: at(2) }, { addedAt: at(3) }, { food: '', addedAt: at(4) }, { food: 'Rice', addedAt: at(1) }, { food: 'Rice', addedAt: at(2) }] as never[];
     expect(topPicksForHour(log, 8, 5)).toEqual(['Rice']);
+  });
+});
+
+describe('suggested foods', () => {
+  it('every suggested name is a real library food', () => {
+    for (const name of ALL_SUGGESTED_NAMES) expect(foodByName(name)).toBeDefined();
+  });
+
+  it('picks a list for the time of day', () => {
+    expect([mealForHour(8), mealForHour(12), mealForHour(19), mealForHour(23), mealForHour(3)]).toEqual(['breakfast', 'lunch', 'dinner', 'snack', 'snack']);
+  });
+
+  it('skips foods already on screen and respects the limit', () => {
+    expect(suggestedFoods(8, new Set(), 3)).toHaveLength(3);
+    expect(suggestedFoods(8, new Set(['Egg, whole']), 8)).not.toContain('Egg, whole');
   });
 });
