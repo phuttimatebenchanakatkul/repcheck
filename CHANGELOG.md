@@ -2,6 +2,13 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.69.0.3] - 2027-01-01
+
+### Fixed
+
+- **The calorie and macro bars on Home slide between Consumed and Remaining.** They jumped straight to the new length; they now fill up or
+  drain smoothly, as the website's did. This needs a new TestFlight build to show.
+
 ## [0.69.0.2] - 2027-01-01
 
 ### Fixed
