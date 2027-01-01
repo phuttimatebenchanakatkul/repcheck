@@ -306,7 +306,7 @@ export function ScanSheet({
 }) {
   const { t } = useTranslation();
   return (
-    <Sheet visible={visible} title={mode === 'meal' ? t('app.scan.mealTitle') : t('app.scan.barcodeTitle')} closeLabel={t('common.close')} onClose={onClose}>
+    <Sheet visible={visible} title={mode === 'meal' ? t('app.scan.mealTitle') : t('app.scan.barcodeTitle')} closeLabel={t('common.close')} onClose={onClose} fit>
       <ScanBody mode={mode} day={day} onAdd={onAdd} onCreateFood={onCreateFood} />
     </Sheet>
   );

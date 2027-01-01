@@ -105,6 +105,17 @@ describe('Sheet', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('with fit it rises as a bottom sheet sized to its content instead of a full page sheet', async () => {
+    await render(
+      <Sheet visible fit title="Title" closeLabel="Close" onClose={jest.fn()}>
+        <Text>inside</Text>
+      </Sheet>,
+    );
+    const json = JSON.stringify(screen.toJSON());
+    expect(json).toContain('"maxHeight":"92%"');
+    expect(json).not.toContain('pageSheet');
+  });
 });
 
 describe('DateStrip', () => {
