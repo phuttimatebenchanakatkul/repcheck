@@ -20,8 +20,9 @@ const mockVideo = { listener: null as null | ((e: { status: string }) => void) }
 
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => mockAuth }));
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: '7' }) }));
-jest.mock('@/ui/videos', () => ({ recordVideo: jest.fn(), chooseVideo: jest.fn() }));
+jest.mock('expo-router', () => ({ useFocusEffect: () => undefined, useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: '7' }) }));
+jest.mock('@/ui/videos', () => ({ chooseVideo: jest.fn() }));
+jest.mock('expo-camera', () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock('expo-video', () => {
   const { View } = require('react-native');
   const player = { loop: false, muted: false, play: jest.fn(), addListener: (_e: string, cb: (e: { status: string }) => void) => ((mockVideo.listener = cb), { remove: jest.fn() }) };

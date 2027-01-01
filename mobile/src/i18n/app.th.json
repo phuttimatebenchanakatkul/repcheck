@@ -119,6 +119,8 @@
   "app.analyze.exerciseLabel": "ท่าออกกำลังกาย",
   "app.analyze.record": "ถ่ายเซ็ตของคุณ",
   "app.analyze.choose": "เลือกวิดีโอ",
+  "app.analyze.flip": "สลับกล้อง",
+  "app.analyze.recordFailed": "บันทึกวิดีโอไม่สำเร็จ กรุณาลองอีกครั้ง",
   "app.analyze.videoReady": "วิดีโอพร้อมแล้ว",
   "app.analyze.removeVideo": "ลบวิดีโอ",
   "app.analyze.cameraDenied": "การเข้าถึงกล้องปิดอยู่ เปิดให้ RepCheck ในการตั้งค่าเพื่อถ่ายเซ็ต",
