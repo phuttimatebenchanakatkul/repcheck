@@ -1,8 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView as TabSafeAreaView } from 'react-native-screens/experimental';
 
 import { getApi } from '@/api';
 import { useActions, useCoachThread } from '@/data/hooks';
@@ -41,52 +42,55 @@ export default function CoachScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
-      <View style={{ flex: 1, padding: space.sm, gap: space.sm }}>
-        <OfflineBanner />
-        <ChatView
-          turns={turns}
-          session={session}
-          feature="coach"
-          keyboardOffset={insets.top}
-          placeholder={t('coach.inputPlaceholder')}
-          suggestions={[t('coach.suggestion1'), t('coach.suggestion2')]}
-          limitText={(time) => t('coach.limitReached', { time })}
-          limitPlaceholder={t('coach.limitReachedPlaceholder')}
-          corner={
-            <>
-              <Pressable accessibilityRole="link" accessibilityLabel={t('coach.sourcesButton')} onPress={() => router.push({ pathname: '/legal/[page]', params: { page: 'sources' } })} style={round}>
-                <Icon inner={icons.book} color={colors.textSecondary} size={17} />
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('coach.newChat')} onPress={() => void actions.clearCoach()} style={round}>
-                <Icon inner={icons.pencil} color={colors.textSecondary} size={17} />
-              </Pressable>
-            </>
-          }
-          empty={
-            <View style={{ alignItems: 'center', paddingVertical: 20, paddingHorizontal: 16 }}>
-              <View style={{ width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', marginBottom: 16, overflow: 'hidden', shadowColor: '#2f66e8', shadowOpacity: 0.35, shadowRadius: 30, shadowOffset: { width: 0, height: 14 } }}>
-                <LinearGradient {...gradients.cta} style={{ flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
-                    💪
-                  </Text>
-                </LinearGradient>
-              </View>
-              <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800', letterSpacing: -0.18, textAlign: 'center' }}>
-                {t('coach.welcomeTitle')}
-              </Text>
-              <Text secondary style={{ fontSize: 13.5, lineHeight: 21, textAlign: 'center', marginTop: 6, maxWidth: 400 }}>
-                {t('coach.welcomeBody')}
-              </Text>
-              <Text secondary style={{ fontSize: 12.5, lineHeight: 19, textAlign: 'center', marginTop: 12, maxWidth: 360 }}>
-                {t('coach.sourcesNote')}{' '}
-                <Text accessibilityRole="link" onPress={() => router.push({ pathname: '/legal/[page]', params: { page: 'sources' } })} style={{ fontSize: 12.5, fontWeight: '600', color: colors.link, textDecorationLine: 'underline' }}>
-                  {t('coach.sourcesLink')}
+      {/* iOS draws the tab bar over the screen, and the root safe-area insets do not include it: this one does, so the message box stays above the bar. Android's tabs already leave room. */}
+      <TabSafeAreaView testID="above-tab-bar" edges={{ bottom: Platform.OS === 'ios' }}>
+        <View style={{ flex: 1, padding: space.sm, gap: space.sm }}>
+          <OfflineBanner />
+          <ChatView
+            turns={turns}
+            session={session}
+            feature="coach"
+            keyboardOffset={insets.top}
+            placeholder={t('coach.inputPlaceholder')}
+            suggestions={[t('coach.suggestion1'), t('coach.suggestion2')]}
+            limitText={(time) => t('coach.limitReached', { time })}
+            limitPlaceholder={t('coach.limitReachedPlaceholder')}
+            corner={
+              <>
+                <Pressable accessibilityRole="link" accessibilityLabel={t('coach.sourcesButton')} onPress={() => router.push({ pathname: '/legal/[page]', params: { page: 'sources' } })} style={round}>
+                  <Icon inner={icons.book} color={colors.textSecondary} size={17} />
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={t('coach.newChat')} onPress={() => void actions.clearCoach()} style={round}>
+                  <Icon inner={icons.pencil} color={colors.textSecondary} size={17} />
+                </Pressable>
+              </>
+            }
+            empty={
+              <View style={{ alignItems: 'center', paddingVertical: 20, paddingHorizontal: 16 }}>
+                <View style={{ width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', marginBottom: 16, overflow: 'hidden', shadowColor: '#2f66e8', shadowOpacity: 0.35, shadowRadius: 30, shadowOffset: { width: 0, height: 14 } }}>
+                  <LinearGradient {...gradients.cta} style={{ flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
+                      💪
+                    </Text>
+                  </LinearGradient>
+                </View>
+                <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '800', letterSpacing: -0.18, textAlign: 'center' }}>
+                  {t('coach.welcomeTitle')}
                 </Text>
-              </Text>
-            </View>
-          }
-        />
-      </View>
+                <Text secondary style={{ fontSize: 13.5, lineHeight: 21, textAlign: 'center', marginTop: 6, maxWidth: 400 }}>
+                  {t('coach.welcomeBody')}
+                </Text>
+                <Text secondary style={{ fontSize: 12.5, lineHeight: 19, textAlign: 'center', marginTop: 12, maxWidth: 360 }}>
+                  {t('coach.sourcesNote')}{' '}
+                  <Text accessibilityRole="link" onPress={() => router.push({ pathname: '/legal/[page]', params: { page: 'sources' } })} style={{ fontSize: 12.5, fontWeight: '600', color: colors.link, textDecorationLine: 'underline' }}>
+                    {t('coach.sourcesLink')}
+                  </Text>
+                </Text>
+              </View>
+            }
+          />
+        </View>
+      </TabSafeAreaView>
     </SafeAreaView>
   );
 }
