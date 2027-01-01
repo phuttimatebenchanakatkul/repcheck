@@ -60,7 +60,7 @@ function NumberInput({ label, text, suffix, onText, onCommit }: { label: string;
           onText(next);
         }}
         onEndEditing={onCommit}
-        style={{ flex: 1, minHeight: 44, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.sm, fontSize: 16, textAlign: 'center', fontVariant: ['tabular-nums'] }}
+        style={{ flex: 1, height: 36, paddingVertical: 0, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, color: colors.text, paddingHorizontal: space.sm, fontSize: 16, textAlign: 'center', fontVariant: ['tabular-nums'] }}
       />
       <Text variant="caption" secondary>
         {suffix}
@@ -236,16 +236,16 @@ export function WorkoutCard({
             />
           )}
           {shown.sets.map((set, index) => (
-            <View key={`set-${index}-${rev}`} style={{ gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: colors.bg }}>
+            <View key={`set-${index}-${rev}`} style={{ gap: space.xs, paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, backgroundColor: colors.bg }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text variant="label">{t('workouts.exercise.setN', { n: index + 1 })}</Text>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${t('common.remove')} ${t('workouts.exercise.setN', { n: index + 1 })}`}
                   onPress={() => structural({ ...draftRef.current, sets: draftRef.current.sets.filter((_, i) => i !== index) })}
-                  hitSlop={space.sm}
-                  style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text variant="title" secondary>
+                  hitSlop={12}
+                  style={{ width: 24, height: 20, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text variant="title" secondary style={{ lineHeight: 20 }}>
                     ×
                   </Text>
                 </Pressable>
