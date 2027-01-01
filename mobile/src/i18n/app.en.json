@@ -119,6 +119,8 @@
   "app.analyze.exerciseLabel": "Exercise",
   "app.analyze.record": "Film your set",
   "app.analyze.choose": "Choose a video",
+  "app.analyze.flip": "Switch camera",
+  "app.analyze.recordFailed": "Couldn't record that. Please try again.",
   "app.analyze.videoReady": "Video ready",
   "app.analyze.removeVideo": "Remove video",
   "app.analyze.cameraDenied": "Camera access is off. Turn it on for RepCheck in Settings to film a set.",

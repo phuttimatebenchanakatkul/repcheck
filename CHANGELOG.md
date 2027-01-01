@@ -2,12 +2,27 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
-## [0.69.0.3] - 2027-01-01
+## [0.70.0.1] - 2027-01-01
 
 ### Changed
 
 - **Set cards in the Workout Log are shorter.** Each set takes about a third less height: a slimmer header and lower weight and rep boxes.
   This needs a new TestFlight build to show.
+
+## [0.70.0.0] - 2027-01-01
+
+### Changed
+
+- **Film your set inside the app.** The record button on Analyze now turns the card into a live camera instead of opening the phone's camera app: one press
+  to frame yourself, one to record, one to stop (65 seconds at most, with a timer and a front/back switch). The screen stays awake while the camera is open.
+- **A taller recording area**, about two thirds of the screen. This needs a new TestFlight build to show.
+
+## [0.69.0.3] - 2027-01-01
+
+### Fixed
+
+- **The calorie and macro bars on Home slide between Consumed and Remaining.** They jumped straight to the new length; they now fill up or
+  drain smoothly, as the website's did. This needs a new TestFlight build to show.
 
 ## [0.69.0.2] - 2027-01-01
 

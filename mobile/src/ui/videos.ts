@@ -23,13 +23,6 @@ function result(picked: ImagePicker.ImagePickerResult): VideoResult {
   return { kind: 'video', video: { uri: asset.uri, name: asset.fileName ?? undefined, mimeType: asset.mimeType ?? undefined } };
 }
 
-/** Opens the camera to film a set. `denied` when camera access is off (the person must turn it on in Settings). */
-export async function recordVideo(): Promise<VideoResult> {
-  const permission = await ImagePicker.requestCameraPermissionsAsync();
-  if (!permission.granted) return { kind: 'denied' };
-  return result(await ImagePicker.launchCameraAsync(OPTIONS));
-}
-
 /** Opens the library to choose a clip (the system picker needs no permission to read the one file chosen). */
 export async function chooseVideo(): Promise<VideoResult> {
   return result(await ImagePicker.launchImageLibraryAsync(OPTIONS));

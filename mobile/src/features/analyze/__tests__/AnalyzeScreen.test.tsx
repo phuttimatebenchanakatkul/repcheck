@@ -12,13 +12,38 @@ const mockApi = {
   setAiConsent: jest.fn(),
 };
 const mockAuth = { state: { status: 'ready', profile: { id: 'user-1', ai_consent: true } } as { status: string; profile: { id: string; ai_consent: boolean } }, refreshProfile: jest.fn(async () => undefined) };
-const mockVideos = { recordVideo: jest.fn(), chooseVideo: jest.fn() };
+const mockVideos = { chooseVideo: jest.fn() };
+const mockCamera = {
+  permission: { granted: true },
+  request: jest.fn(),
+  record: jest.fn(),
+  stop: jest.fn(),
+  props: {} as Record<string, any>,
+  blur: [] as (() => void)[],
+};
 const mockRouter = { push: jest.fn() };
 
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => mockAuth }));
-jest.mock('@/ui/videos', () => ({ recordVideo: (...a: unknown[]) => mockVideos.recordVideo(...a), chooseVideo: (...a: unknown[]) => mockVideos.chooseVideo(...a) }));
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('@/ui/videos', () => ({ MAX_RECORD_SECONDS: 65, chooseVideo: (...a: unknown[]) => mockVideos.chooseVideo(...a) }));
+jest.mock('expo-router', () => {
+  const React = require('react');
+  return {
+    useRouter: () => mockRouter,
+    useFocusEffect: (effect: () => () => void) => React.useEffect(() => void mockCamera.blur.push(effect()), [effect]),
+  };
+});
+jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
+jest.mock('expo-camera', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const CameraView = React.forwardRef(function CameraView(props: Record<string, any>, ref: unknown) {
+    Object.assign(mockCamera, { props });
+    React.useImperativeHandle(ref, () => ({ recordAsync: mockCamera.record, stopRecording: mockCamera.stop }));
+    return <View testID="camera" />;
+  });
+  return { CameraView, useCameraPermissions: () => [mockCamera.permission, mockCamera.request] };
+});
 jest.mock('expo-video', () => {
   const { View } = require('react-native');
   return {
@@ -69,7 +94,10 @@ beforeEach(() => {
   mockApi.analyzeVideo.mockResolvedValue(RESULT);
   mockApi.setAiConsent.mockResolvedValue(true);
   mockApi.analysisVideoUrl.mockResolvedValue('https://files.example/fresh.mp4');
-  mockVideos.recordVideo.mockResolvedValue(CLIP);
+  mockCamera.permission = { granted: true };
+  mockCamera.request.mockResolvedValue({ granted: true });
+  mockCamera.record.mockResolvedValue({ uri: 'file:///set.mov' });
+  mockCamera.blur = [];
   mockVideos.chooseVideo.mockResolvedValue(CLIP);
 });
 
@@ -91,30 +119,94 @@ describe('choosing what to analyze', () => {
     expect(screen.queryByText('Choose an exercise and a video to continue.')).toBeNull();
   });
 
-  it('filming a set works like choosing one, and a video can be removed again', async () => {
+  it('films a set inside the card: the camera opens, records, and the clip is ready to send', async () => {
     await open();
     await pickExercise('Front Squat');
+    expect(screen.queryByTestId('camera')).toBeNull();
     await press('Film your set');
-    expect(mockVideos.recordVideo).toHaveBeenCalledTimes(1);
-    expect(mockVideos.chooseVideo).not.toHaveBeenCalled();
+    expect(mockCamera.record).not.toHaveBeenCalled(); // the first press only opens the camera
+    expect(mockCamera.props).toMatchObject({ mode: 'video', mute: true, facing: 'back' });
+    expect(screen.getByRole('button', { name: 'Start recording' })).toBeDisabled();
+    await act(async () => mockCamera.props.onCameraReady());
+    await press('Start recording');
+    expect(mockCamera.record).toHaveBeenCalledWith({ maxDuration: 65, codec: 'avc1' });
     expect(screen.getByText('set.mov')).toBeOnTheScreen();
-    await press('Remove video');
-    expect(screen.queryByTestId('video-ready')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Film your set' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('camera')).toBeNull();
+    await press('Analyze workout');
+    expect(mockApi.analyzeVideo).toHaveBeenCalledWith({ uri: 'file:///set.mov' }, 'Front Squat');
   });
 
-  it('cancelling the camera changes nothing; denied camera access says how to fix it and does not block choosing a video', async () => {
-    mockVideos.recordVideo.mockResolvedValueOnce({ kind: 'cancelled' });
+  it('counts while recording and stops on the second press', async () => {
+    jest.useFakeTimers();
+    try {
+      let finish: (v: unknown) => void = () => undefined;
+      mockCamera.record.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      await open();
+      await press('Film your set');
+      await act(async () => mockCamera.props.onCameraReady());
+      await press('Start recording');
+      await act(async () => {
+        jest.advanceTimersByTime(3000);
+      });
+      expect(screen.getByTestId('record-clock')).toHaveTextContent('0:03 / 1:05');
+      expect(screen.queryByRole('button', { name: 'Choose a video' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+      await press('Stop & use clip');
+      expect(mockCamera.stop).toHaveBeenCalledTimes(1);
+      await act(async () => finish({ uri: 'file:///set.mov' }));
+      expect(screen.getByTestId('video-ready')).toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('a recording that fails says so and puts the card back', async () => {
+    mockCamera.record.mockRejectedValueOnce(new Error('no'));
     await open();
     await press('Film your set');
-    expect(screen.queryByTestId('video-ready')).toBeNull();
-    expect(screen.queryByText(/Camera access is off/)).toBeNull();
-    mockVideos.recordVideo.mockResolvedValueOnce({ kind: 'denied' });
+    await act(async () => mockCamera.props.onCameraReady());
+    await press('Start recording');
+    expect(await screen.findByText("Couldn't record that. Please try again.")).toBeOnTheScreen();
+    expect(screen.queryByTestId('camera')).toBeNull();
+  });
+
+  it('the camera can be flipped, closed, and is closed when the tab is left', async () => {
+    await open();
+    await press('Film your set');
+    await press('Switch camera');
+    expect(mockCamera.props.facing).toBe('front');
+    await press('Close');
+    expect(screen.queryByTestId('camera')).toBeNull();
+    await press('Film your set');
+    await act(async () => mockCamera.blur.forEach((blur) => blur()));
+    expect(screen.queryByTestId('camera')).toBeNull();
+  });
+
+  it('leaving the tab mid-set stops the recording and keeps it', async () => {
+    let finish: (v: unknown) => void = () => undefined;
+    mockCamera.record.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await open();
+    await press('Film your set');
+    await act(async () => mockCamera.props.onCameraReady());
+    await press('Start recording');
+    await act(async () => mockCamera.blur.forEach((blur) => blur()));
+    expect(mockCamera.stop).toHaveBeenCalled();
+    await act(async () => finish({ uri: 'file:///set.mov' }));
+    expect(screen.getByTestId('video-ready')).toBeOnTheScreen();
+  });
+
+  it('denied camera access says how to fix it and does not block choosing a video', async () => {
+    mockCamera.permission = { granted: false };
+    mockCamera.request.mockResolvedValue({ granted: false });
+    await open();
     await press('Film your set');
     expect(await screen.findByText('Camera access is off. Turn it on for RepCheck in Settings to film a set.')).toBeOnTheScreen();
+    expect(screen.queryByTestId('camera')).toBeNull();
     await press('Choose a video');
     await screen.findByTestId('video-ready');
     expect(screen.queryByText(/Camera access is off/)).toBeNull();
+    await press('Remove video');
+    expect(screen.getByRole('button', { name: 'Film your set' })).toBeOnTheScreen();
   });
 
   it('the last exercise analyzed is already chosen, and can be changed', async () => {
