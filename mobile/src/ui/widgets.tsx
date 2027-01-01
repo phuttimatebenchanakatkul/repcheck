@@ -9,25 +9,48 @@ import { Icon, icons } from './Icon';
 import { useTheme } from './theme';
 import { radius, shadow, space } from './tokens';
 
-/** A page sheet (the iOS card that slides up over the screen). Its own Done button closes it; content scrolls. */
-export function Sheet({ visible, title, closeLabel, onClose, children }: { visible: boolean; title: string; closeLabel: string; onClose: () => void; children: ReactNode }) {
+/**
+ * A page sheet (the iOS card that slides up over the screen). Its own Done button closes it; content scrolls.
+ * With `fit` it is only as tall as its content (up to 92% of the screen) and rises from the bottom over a dim, for a sheet with little in it.
+ */
+export function Sheet({ visible, title, closeLabel, onClose, fit, children }: { visible: boolean; title: string; closeLabel: string; onClose: () => void; fit?: boolean; children: ReactNode }) {
   const { colors } = useTheme();
+  // The context rather than the hook: the hook throws outside a provider, and this sheet is happy with no inset.
+  const insets = useContext(SafeAreaInsetsContext) ?? { bottom: 0 };
+  const header = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.lg, gap: space.md }}>
+      <Text variant="title" accessibilityRole="header" style={{ flex: 1 }} numberOfLines={1}>
+        {title}
+      </Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} hitSlop={space.md} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Text variant="rowTitle" style={{ color: colors.link }}>
+          {closeLabel}
+        </Text>
+      </Pressable>
+    </View>
+  );
+  const body = (
+    <ScrollView style={fit ? { flexGrow: 0 } : undefined} contentContainerStyle={{ padding: space.lg, paddingTop: 0, paddingBottom: space.lg + (fit ? insets.bottom : 0), gap: space.md }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+      {children}
+    </ScrollView>
+  );
+  if (fit) {
+    return (
+      <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' }}>
+          <View style={{ backgroundColor: colors.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, maxHeight: '92%', overflow: 'hidden' }}>
+            {header}
+            {body}
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    );
+  }
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space.lg, gap: space.md }}>
-          <Text variant="title" accessibilityRole="header" style={{ flex: 1 }} numberOfLines={1}>
-            {title}
-          </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} hitSlop={space.md} style={{ minHeight: 44, justifyContent: 'center' }}>
-            <Text variant="rowTitle" style={{ color: colors.link }}>
-              {closeLabel}
-            </Text>
-          </Pressable>
-        </View>
-        <ScrollView contentContainerStyle={{ padding: space.lg, paddingTop: 0, gap: space.md }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          {children}
-        </ScrollView>
+        {header}
+        {body}
       </View>
     </Modal>
   );

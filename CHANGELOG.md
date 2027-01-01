@@ -2,11 +2,19 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
-## [0.69.0.2] - 2027-01-01
+## [0.69.0.3] - 2027-01-01
 
 ### Changed
 
 - **Set cards in the Workout Log are shorter.** Each set takes about a third less height: a slimmer header and lower weight and rep boxes.
+  This needs a new TestFlight build to show.
+
+## [0.69.0.2] - 2027-01-01
+
+### Fixed
+
+- **The Scan a meal sheet was mostly blank space.** It and the barcode scanner now rise from the bottom only as tall as what is in them,
+  instead of covering the whole screen. This needs a new TestFlight build to show.
 
 ## [0.69.0.1] - 2026-12-31
 
