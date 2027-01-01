@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { useCoachingProfile, useGoals, useNutritionDay, useStreak } from '@/data/hooks';
@@ -27,6 +27,20 @@ type Mode = 'consumed' | 'remaining';
 function weekFromMonday(now: Date): string[] {
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
   return Array.from({ length: 7 }, (_, i) => toIsoDate(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)));
+}
+
+/** One bar's fill. It grows or shrinks to its new width (the website's `transition: width 0.4s ease`) instead of jumping there. */
+function MacroBarFill({ testID, fill, color }: { testID: string; fill: number; color: string }) {
+  const [width] = useState(() => new Animated.Value(fill));
+
+  useEffect(() => {
+    // Width is a layout property, so the native driver cannot run this one.
+    const animation = Animated.timing(width, { toValue: fill, duration: 400, easing: Easing.bezier(0.25, 0.1, 0.25, 1), useNativeDriver: false });
+    animation.start();
+    return () => animation.stop();
+  }, [width, fill]);
+
+  return <Animated.View testID={testID} style={{ width: width.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }), height: '100%', backgroundColor: color }} />;
 }
 
 /**
@@ -219,7 +233,7 @@ export default function HomeScreen() {
                   {r.label}
                 </Text>
                 <View style={{ flex: 1, height: 18, borderRadius: 4, backgroundColor: colors.bg, overflow: 'hidden' }}>
-                  <View style={{ width: `${fill}%`, height: '100%', backgroundColor: r.color }} />
+                  <MacroBarFill testID={`home-bar-${r.key}`} fill={fill} color={r.color} />
                 </View>
                 <Text style={{ width: 66, textAlign: 'right', fontSize: 12, fontWeight: '800' }} numberOfLines={1}>
                   {valueText}
