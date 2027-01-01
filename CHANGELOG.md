@@ -2,6 +2,13 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.69.0.2] - 2027-01-01
+
+### Fixed
+
+- **The Scan a meal sheet was mostly blank space.** It and the barcode scanner now rise from the bottom only as tall as what is in them,
+  instead of covering the whole screen. This needs a new TestFlight build to show.
+
 ## [0.69.0.1] - 2026-12-31
 
 ### Changed
