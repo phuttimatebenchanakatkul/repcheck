@@ -2,6 +2,13 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.70.0.2] - 2027-01-01
+
+### Fixed
+
+- **You can type to the coach again on iPhone.** The tab bar covered the Coach tab's message box; the chat now ends above the bar.
+  This needs a new TestFlight build to show.
+
 ## [0.70.0.1] - 2027-01-01
 
 ### Changed
