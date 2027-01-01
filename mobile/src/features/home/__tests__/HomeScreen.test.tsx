@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { addDays, toIsoDate } from '@/logic/dates';
 import { USER, dataHarness, nutritionRow } from '@/testing/dataHarness';
@@ -119,6 +120,27 @@ describe('calories and macros today', () => {
     expect(screen.getByText("Today's intake")).toBeOnTheScreen();
     expect(screen.getByText('20g')).toBeOnTheScreen();
     expect(screen.getByTestId('home-consumed')).toBeOnTheScreen();
+  });
+
+  it('the bars glide to their new length when the switch flips', async () => {
+    const h = dataHarness();
+    h.db.seed('nutrition_entries', [nutritionRow('a', TODAY, at(TODAY, 8), { grams: 200, base_calories: 150, base_protein: 10, base_fat: 5, base_carbs: 20 })]);
+    await open(h);
+    await waitFor(() => expect(screen.getByText('130g left')).toBeOnTheScreen());
+    const protein = () => parseFloat(String(StyleSheet.flatten(screen.getByTestId('home-bar-protein').props.style).width));
+    jest.useFakeTimers();
+    try {
+      await act(async () => jest.advanceTimersByTime(1000));
+      const left = protein(); // 130 of 150 g
+      await press('Consumed');
+      await act(async () => jest.advanceTimersByTime(200));
+      expect(protein()).toBeLessThan(left);
+      expect(protein()).toBeGreaterThan(100 - left);
+      await act(async () => jest.advanceTimersByTime(1000));
+      expect(protein()).toBeCloseTo(100 - left);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('never shows less than nothing left when over', async () => {
