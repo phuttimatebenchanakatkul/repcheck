@@ -167,7 +167,7 @@ Deno.test("generate-split: the daily allowance answers 429 with how long to wait
   const body = await r.json();
   assert(body.retry_after_seconds >= 24 * 3600 - 610 && body.retry_after_seconds <= 24 * 3600 - 600, "a day, less the ten minutes already gone (give or take a clock tick)");
   assertEquals(r.headers.get("Retry-After"), String(body.retry_after_seconds));
-  assertEquals(body, { ok: false, error: "You've built 1 plans today. Please check back in about 24 hours.", limited: true, retry_after_seconds: body.retry_after_seconds });
+  assertEquals(body, { ok: false, error: "You've built 1 plans today. Please check back in about 24 hours.", limited: true, upgrade: true, retry_after_seconds: body.retry_after_seconds });
   assertEquals(model.requests.length, 0);
   const exemptDb = splitDb({ allowed: false });
   assertEquals((await post(exemptDb, { split_type: "ppl", days_per_week: 3 }, new FakeGemini(() => null), { REVIEW_ACCOUNT_EMAILS: "lifter@example.com" })).status, 200);

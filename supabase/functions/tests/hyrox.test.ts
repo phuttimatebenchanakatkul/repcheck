@@ -22,8 +22,9 @@ const GOOD = JSON.stringify({
 });
 
 const profileRow = { id: "u", name: "Sam", friend_code: "RC-ABC123", onboarding_completed: false, deleted_at: null, created_at: new Date() };
-function hyroxDb(options: { profile?: boolean; consent?: boolean; allowed?: boolean } = {}) {
+function hyroxDb(options: { profile?: boolean; consent?: boolean; allowed?: boolean; pro?: boolean } = {}) {
   return new FakeDb((sql) => {
+    if (sql.includes("from public.memberships")) return options.pro === false ? [] : [{ pro: 1 }];
     if (sql.includes("select id, name, friend_code")) return options.profile === false ? [] : [{ ...profileRow, ai_consent_at: options.consent === false ? null : new Date() }];
     if (sql.includes("insert into public.rate_limits")) return options.allowed === false ? [] : [{ window_start: 1000 }];
     if (sql.includes("select window_start from public.rate_limits")) return [{ window_start: Math.floor(Date.now() / 1000) - 600 }];
@@ -49,6 +50,14 @@ Deno.test("hyrox analyze: no profile is a 404 and no consent the usual 403, befo
   assertEquals([refused.status, (await refused.json()).needs_ai_consent], [403, true]);
   assert(!spent(db) && model.requests.length === 0);
   assertEquals((await post(hyroxDb({ consent: false }), { race: "not a race" })).status, 403);
+});
+
+Deno.test("hyrox analyze is Pro: a free account is refused, and nothing is spent or sent to the model", async () => {
+  const model = new FakeGemini(() => GOOD);
+  const db = hyroxDb({ pro: false });
+  const r = await post(db, { race: RACE }, model);
+  assertEquals([r.status, await r.json()], [402, { ok: false, pro_required: true, error: "HYROX race analysis is part of RepCheck Pro." }]);
+  assert(!spent(db) && model.requests.length === 0);
 });
 
 Deno.test("hyrox analyze: the race is checked before anything is spent", async () => {

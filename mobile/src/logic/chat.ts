@@ -32,6 +32,8 @@ export interface ChatReply {
   /** The daily budget is used up: `reply` is a notice, not an answer, and nothing was spent. */
   limited: boolean;
   retryAfterSeconds: number;
+  /** The budget used up was a free account's: Pro has a higher one. */
+  upgrade?: boolean;
 }
 
 export const MAX_MESSAGE_CHARS = 1000;
@@ -66,7 +68,7 @@ export function parseChatReply(body: unknown): ChatReply | null {
   const b = body as Record<string, unknown>;
   if (typeof b.reply !== 'string') return null;
   const wait = typeof b.retry_after_seconds === 'number' && Number.isFinite(b.retry_after_seconds) ? Math.max(0, b.retry_after_seconds) : 0;
-  return { reply: b.reply, sources: cleanSources(b.sources), limited: b.limited === true, retryAfterSeconds: wait };
+  return { reply: b.reply, sources: cleanSources(b.sources), limited: b.limited === true, retryAfterSeconds: wait, ...(b.upgrade === true ? { upgrade: true } : {}) };
 }
 
 /**

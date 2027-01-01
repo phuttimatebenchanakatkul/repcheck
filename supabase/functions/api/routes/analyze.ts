@@ -67,7 +67,8 @@ export function register(router: Router): void {
     // Spend the use now, before the slow and expensive part; give it back if the work does not produce a result.
     const reservation = await reserveUse(services.db, services.settings, identity, analyze.FEATURE);
     if (!reservation.allowed) {
-      return json({ ok: false, error: limitMessage(analyze.FEATURE, reservation.retryAfter) }, 429, { "Retry-After": String(reservation.retryAfter) });
+      const error = limitMessage(analyze.FEATURE, reservation.retryAfter, reservation.uses);
+      return json({ ok: false, error, upgrade: !reservation.pro }, 429, { "Retry-After": String(reservation.retryAfter) });
     }
     const refund = () => release(services.db, userId, analyze.FEATURE, reservation);
 

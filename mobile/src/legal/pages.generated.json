@@ -444,7 +444,7 @@
     {
      "runs": [
       {
-       "t": "Last updated 9 October 2026"
+       "t": "Last updated 1 January 2027"
       }
      ],
      "type": "updated"
@@ -608,6 +608,17 @@
         },
         {
          "t": " — which pages you open and which features you use (for example \"food photo scan\" or \"coach message\"), and how often, used to understand what parts of the app are worth building on and to enforce daily limits. These are running counts stored against your account on our own servers; they are not a record of what you wrote or uploaded. There is no third-party analytics in RepCheck: no Google Analytics, no advertising pixel, and nothing that reports your behaviour to another company."
+        }
+       ]
+      },
+      {
+       "runs": [
+        {
+         "b": true,
+         "t": "Subscription status"
+        },
+        {
+         "t": " — if you buy RepCheck Pro: which plan, the store it came from, when the current period ends and whether it will renew, kept against your account so the app knows what to unlock. Apple handles the payment; we never receive your card details."
         }
        ]
       },
@@ -933,7 +944,18 @@
          "t": "Apple"
         },
         {
-         "t": " — Apple Sign-In if you use it, and App Store distribution."
+         "t": " — Apple Sign-In if you use it, App Store distribution, and payment for RepCheck Pro."
+        }
+       ]
+      },
+      {
+       "runs": [
+        {
+         "b": true,
+         "t": "RevenueCat"
+        },
+        {
+         "t": " — manages RepCheck Pro subscriptions in the iOS app. It receives your RepCheck account ID and the purchase records Apple issues, along with basic technical details such as your device's operating system and your IP address. We do not send it your name, your email address or anything you log."
         }
        ]
       },
@@ -1139,7 +1161,23 @@
        "t": "30 days"
       },
       {
-       "t": ". During that window you can log back in and cancel it from the same screen. After the 30 days, your account and everything attached to it — training logs, nutrition logs, progress photos, saved analyses, custom foods and exercises, friends, challenges and race times — are permanently erased and cannot be recovered."
+       "t": ". During that window you can log back in and cancel it from the same screen. After the 30 days, your account and everything attached to it — training logs, nutrition logs, progress photos, saved analyses, custom foods and exercises, friends, challenges and race times — are permanently erased and cannot be recovered. We also ask RevenueCat to erase its record of your account. Deleting your account does "
+      },
+      {
+       "b": true,
+       "t": "not"
+      },
+      {
+       "t": " cancel a RepCheck Pro subscription: cancel it with Apple first (see the "
+      },
+      {
+       "link": {
+        "page": "refunds"
+       },
+       "t": "Refund Policy"
+      },
+      {
+       "t": ")."
       }
      ],
      "type": "p"
@@ -1383,7 +1421,7 @@
     {
      "runs": [
       {
-       "t": "Last updated 12 September 2026"
+       "t": "Last updated 1 January 2027"
       }
      ],
      "type": "updated"
@@ -1391,7 +1429,7 @@
     {
      "runs": [
       {
-       "t": "RepCheck is free"
+       "t": "What costs money"
       }
      ],
      "type": "h"
@@ -1399,7 +1437,14 @@
     {
      "runs": [
       {
-       "t": "There is nothing to buy in RepCheck today. There are no subscriptions, no in-app purchases, no one-off unlocks and no paid tiers. We do not ask for a card, and the app contains no payment system of any kind."
+       "t": "You can use RepCheck without paying. There is one optional paid plan, "
+      },
+      {
+       "b": true,
+       "t": "RepCheck Pro"
+      },
+      {
+       "t": ", sold only inside the RepCheck iPhone and iPad app. There is nothing to buy on this website. If anything claiming to be us asks you to pay for RepCheck some other way, it is not us — please tell us, using the contact at the bottom of this page."
       }
      ],
      "type": "p"
@@ -1407,114 +1452,157 @@
     {
      "runs": [
       {
-       "t": "So there is nothing to refund, and this page has no charges to describe. If you are ever asked to pay for RepCheck by anything claiming to be us, it is not us — please "
-      },
-      {
-       "link": {
-        "href": "mailto:phuttimatebenchanakatkul@gmail.com"
-       },
-       "t": "tell us"
-      },
-      {
-       "t": "."
-      }
-     ],
-     "type": "p"
-    },
-    {
-     "runs": [
-      {
-       "t": "What the free app costs you"
+       "t": "RepCheck Pro"
       }
      ],
      "type": "h"
-    },
-    {
-     "runs": [
-      {
-       "t": "Some features cost us money to run, so they have daily limits per account rather than a price: form analysis, food photo analysis and coach chat each have a fixed number of uses per day. Hitting a limit is not a prompt to pay — there is no way to pay. It resets."
-      }
-     ],
-     "type": "p"
-    },
-    {
-     "runs": [
-      {
-       "t": "If we introduce a paid plan"
-      }
-     ],
-     "type": "h"
-    },
-    {
-     "runs": [
-      {
-       "t": "We intend to add an optional paid plan after RepCheck is released on the App Store. The free features you use today are not being taken away to make room for it. When that happens, and "
-      },
-      {
-       "i": true,
-       "t": "before"
-      },
-      {
-       "t": " anyone can be charged:"
-      }
-     ],
-     "type": "p"
     },
     {
      "items": [
       {
        "runs": [
         {
-         "t": "This page will be replaced with full refund and cancellation terms, and the date at the top will change."
+         "t": "A monthly or yearly subscription. The price in your currency and the billing period are shown on the purchase screen before you confirm."
         }
        ]
       },
       {
        "runs": [
         {
-         "t": "The price, the billing period and what renewal costs will be shown to you on the purchase screen, before you confirm — never after."
-        }
-       ]
-      },
-      {
-       "runs": [
-        {
-         "t": "Purchases made through the iOS app would be handled by "
+         "t": "There is no free trial. "
         },
         {
          "b": true,
          "t": "Apple"
         },
         {
-         "t": ", not by us. That means Apple takes the payment and Apple issues the refunds, through "
+         "t": " charges your Apple ID when you confirm."
+        }
+       ]
+      },
+      {
+       "runs": [
+        {
+         "t": "It "
+        },
+        {
+         "b": true,
+         "t": "renews automatically"
+        },
+        {
+         "t": " at the end of each period unless you cancel at least 24 hours before that."
+        }
+       ]
+      },
+      {
+       "runs": [
+        {
+         "t": "In the app it adds more use of the AI features (subject to the fair-use limit in our "
         },
         {
          "link": {
-          "href": "https://reportaproblem.apple.com"
+          "page": "terms"
          },
-         "t": "reportaproblem.apple.com"
+         "t": "Terms of Service"
         },
         {
-         "t": ". We are not able to refund an Apple purchase directly, and we will say so plainly rather than leaving you to find out."
-        }
-       ]
-      },
-      {
-       "runs": [
-        {
-         "t": "You would be able to cancel at any time, keep access until the end of the period you already paid for, and not be charged again."
-        }
-       ]
-      },
-      {
-       "runs": [
-        {
-         "t": "Any statutory right you have to cancel or be refunded — under Thailand's consumer protection law, or the EU/UK right of withdrawal for consumers — applies on top of all of the above. Nothing we publish here can take those away, and nothing on this page is intended to."
+         "t": "), weekly check-ins, and the HYROX race simulator and race analysis."
         }
        ]
       }
      ],
      "type": "ul"
+    },
+    {
+     "runs": [
+      {
+       "t": "Cancelling"
+      }
+     ],
+     "type": "h"
+    },
+    {
+     "runs": [
+      {
+       "t": "Cancel at any time in your device's "
+      },
+      {
+       "b": true,
+       "t": "Settings → your name → Subscriptions"
+      },
+      {
+       "t": ", or with "
+      },
+      {
+       "b": true,
+       "t": "Manage subscription"
+      },
+      {
+       "t": " in the app. You keep Pro until the end of the period you already paid for, and you are not charged again."
+      }
+     ],
+     "type": "p"
+    },
+    {
+     "runs": [
+      {
+       "b": true,
+       "t": "Deleting your RepCheck account does not cancel the subscription."
+      },
+      {
+       "t": " Apple does the billing, so cancel with Apple first."
+      }
+     ],
+     "type": "p"
+    },
+    {
+     "runs": [
+      {
+       "t": "Refunds"
+      }
+     ],
+     "type": "h"
+    },
+    {
+     "runs": [
+      {
+       "t": "Apple takes the payment, so Apple decides and issues refunds. Ask at "
+      },
+      {
+       "link": {
+        "href": "https://reportaproblem.apple.com"
+       },
+       "t": "reportaproblem.apple.com"
+      },
+      {
+       "t": ". We cannot refund an Apple purchase ourselves. If something went wrong on our side, email us and we will help you make the request."
+      }
+     ],
+     "type": "p"
+    },
+    {
+     "runs": [
+      {
+       "t": "Any statutory right you have to cancel or be refunded — under Thailand's consumer protection law, or the EU/UK right of withdrawal for consumers — applies on top of all of the above. Nothing on this page takes those away, and nothing on it is intended to."
+      }
+     ],
+     "type": "p"
+    },
+    {
+     "runs": [
+      {
+       "t": "The free plan"
+      }
+     ],
+     "type": "h"
+    },
+    {
+     "runs": [
+      {
+       "t": "AI features cost us money to run, so the free plan allows a limited number of uses of each per day. The count resets, and you never have to pay to keep using your training, food and weight logs. In the app, weekly check-ins and HYROX races are part of RepCheck Pro."
+      }
+     ],
+     "type": "p"
     },
     {
      "runs": [
@@ -1527,7 +1615,7 @@
     {
      "runs": [
       {
-       "t": "Anything about billing, now or later: "
+       "t": "Anything about billing: "
       },
       {
        "link": {
@@ -2245,6 +2333,33 @@
        "runs": [
         {
          "b": true,
+         "t": "I paid for RepCheck Pro but it isn't showing."
+        },
+        {
+         "t": " In the app, open Settings → See RepCheck Pro and tap "
+        },
+        {
+         "b": true,
+         "t": "Restore purchases"
+        },
+        {
+         "t": ", signed in to the same RepCheck account. Cancelling and refunds are in our "
+        },
+        {
+         "link": {
+          "page": "refunds"
+         },
+         "t": "Refund Policy"
+        },
+        {
+         "t": "."
+        }
+       ]
+      },
+      {
+       "runs": [
+        {
+         "b": true,
          "t": "I want to delete my account."
         },
         {
@@ -2348,7 +2463,7 @@
     {
      "runs": [
       {
-       "t": "Last updated 12 September 2026"
+       "t": "Last updated 1 January 2027"
       }
      ],
      "type": "updated"
@@ -2428,7 +2543,19 @@
     {
      "runs": [
       {
-       "t": "RepCheck is free. There is nothing to buy in the app and no payment system in it. Some AI features have daily per-account limits instead of a price. See the "
+       "t": "You can use RepCheck without paying. The free plan limits how many times a day you can use each AI feature."
+      }
+     ],
+     "type": "p"
+    },
+    {
+     "runs": [
+      {
+       "b": true,
+       "t": "RepCheck Pro"
+      },
+      {
+       "t": " is an optional subscription sold only in the iPhone and iPad app. It is monthly or yearly, Apple takes the payment from your Apple ID, and it renews automatically unless you cancel at least 24 hours before the current period ends. The price and period are shown before you confirm. See the "
       },
       {
        "link": {
@@ -2437,7 +2564,22 @@
        "t": "Refund Policy"
       },
       {
-       "t": " for what happens if we ever add a paid plan."
+       "t": " for cancelling and refunds."
+      }
+     ],
+     "type": "p"
+    },
+    {
+     "runs": [
+      {
+       "t": "Where Pro describes AI features as unlimited, a "
+      },
+      {
+       "b": true,
+       "t": "daily fair-use limit"
+      },
+      {
+       "t": " still applies to each one. It is set far above what one person training would use, and exists to stop automated or shared-account use. A subscription is for one person's account."
       }
      ],
      "type": "p"

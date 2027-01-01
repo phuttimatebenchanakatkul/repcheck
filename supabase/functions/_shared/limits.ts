@@ -8,10 +8,11 @@
 import type { Db, Tx } from "./db.ts";
 import type { Identity } from "./auth.ts";
 import type { Settings } from "./settings.ts";
+import { isPro } from "./membership.ts";
 
 export const DAY = 24 * 60 * 60;
 
-/** [uses, window in seconds]: the website's values (a test pins them against app.py). */
+/** [uses, window in seconds] for a FREE account: the website's values, and what the pricing page says Free gets. */
 export const RATE_LIMITS = {
   workout_analysis: [1, DAY],
   food_analysis: [1, DAY],
@@ -25,12 +26,27 @@ export const RATE_LIMITS = {
 
 export type Feature = keyof typeof RATE_LIMITS;
 
+/** Uses per the same window for a Pro account. "Unlimited" to a person, but each use is a paid model call, so there is a
+ *  ceiling far above real use that a script or a shared login would hit. HYROX and the check-in keep their own numbers:
+ *  they were never the thing Pro sells more of. */
+export const PRO_LIMITS: Record<Feature, number> = {
+  workout_analysis: 20,
+  food_analysis: 50,
+  ai_chat: 100,
+  split_generation: 10,
+  hyrox_analysis: 8,
+  checkin_analysis: 5,
+};
+
 export interface Reservation {
   allowed: boolean;
   /** Seconds until the window resets, when refused. */
   retryAfter: number;
   /** The window the use was charged to (null: exempt, nothing was charged). */
   windowStart: number | null;
+  /** The ceiling that applied, and whether it was Pro's: what a refusal says, and whether it offers the upgrade. */
+  uses?: number;
+  pro?: boolean;
 }
 
 export const EXEMPT: Reservation = { allowed: true, retryAfter: 0, windowStart: null };
@@ -117,8 +133,7 @@ export function releaseDailyAttempt(tx: Tx, userId: string, exercise: string, re
   return refund(tx, userId, attemptKey(exercise, now), reservation);
 }
 
-export function limitMessage(feature: Feature, retryAfter: number): string {
-  const uses = RATE_LIMITS[feature][0];
+export function limitMessage(feature: Feature, retryAfter: number, uses: number = RATE_LIMITS[feature][0]): string {
   if (feature === "workout_analysis") {
     const plural = uses === 1 ? "analysis" : "analyses";
     return `You've used your ${uses} workout ${plural} for now — try again in ${friendlyWait(retryAfter)}.`;
@@ -135,10 +150,15 @@ export async function trackUsage(tx: Tx, userId: string, event: string): Promise
   );
 }
 
-/** Spend one use of `feature` for this person (nothing for an exempt account). */
+/** Spend one use of `feature` for this person (nothing for an exempt account), against Free's ceiling or Pro's. */
 export async function reserveUse(db: Db, settings: Settings, identity: Identity, feature: Feature): Promise<Reservation> {
   if (isExempt(settings, identity)) return EXEMPT;
-  return await db.transaction((tx) => reserve(tx, identity.id, feature));
+  return await db.transaction(async (tx) => {
+    const pro = await isPro(tx, identity.id);
+    const [free, window] = RATE_LIMITS[feature];
+    const uses = pro ? PRO_LIMITS[feature] : free;
+    return { ...await reserveWindow(tx, identity.id, feature, uses, window), uses, pro };
+  });
 }
 
 /** Give a reserved use back. Never throws: a failed refund must not mask the failure that caused it. */

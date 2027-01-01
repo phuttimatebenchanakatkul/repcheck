@@ -29,6 +29,8 @@ export interface ChatSession {
   sending: boolean;
   /** Something the app (not the AI) is saying: a failure, or the limit notice. Never saved, never sent back as history. */
   notice: string | null;
+  /** The notice is a free account's daily limit, so Pro is worth offering under it. */
+  upgrade: boolean;
   /** Seconds left of the daily limit, or null when not limited. */
   lockSeconds: number | null;
   /** The question waiting for the person to allow AI features. */
@@ -54,6 +56,7 @@ export function useChatSession(options: ChatSessionOptions): ChatSession {
   const [pending, setPending] = useState<ChatTurn | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [upgrade, setUpgrade] = useState(false);
   const [, setClock] = useState(0);
   const [waitingForConsent, setWaitingForConsent] = useState<string | null>(null);
   const { turns, save, ask, onAnswered, errorText } = options;
@@ -76,6 +79,7 @@ export function useChatSession(options: ChatSessionOptions): ChatSession {
       const today = toIsoDate(new Date());
       const question: ChatTurn = { id: newId(), role: 'user', text: message, sources: null, date: today };
       setNotice(null);
+      setUpgrade(false);
       setPending(question);
       setDraft('');
       try {
@@ -83,6 +87,7 @@ export function useChatSession(options: ChatSessionOptions): ChatSession {
         if (reply.limited) {
           setDraft(message);
           setNotice(reply.reply);
+          setUpgrade(reply.upgrade === true);
           setLockedUntil(new Date().getTime() + reply.retryAfterSeconds * 1000);
           return;
         }
@@ -139,5 +144,5 @@ export function useChatSession(options: ChatSessionOptions): ChatSession {
     setWaitingForConsent(null);
   }, [waitingForConsent]);
 
-  return { draft, setDraft, pending, sending: pending !== null, notice, lockSeconds, askingConsent: waitingForConsent !== null, send, allow, declineConsent };
+  return { draft, setDraft, pending, sending: pending !== null, notice, upgrade, lockSeconds, askingConsent: waitingForConsent !== null, send, allow, declineConsent };
 }

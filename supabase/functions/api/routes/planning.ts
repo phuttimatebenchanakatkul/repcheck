@@ -6,6 +6,7 @@ import { hasConsent, refusal } from "../../_shared/consent.ts";
 import { analyzeRace } from "../../_shared/hyrox.ts";
 import { fail, json, jsonBody } from "../../_shared/http.ts";
 import { friendlyWait, RATE_LIMITS, release, reserveUse, track } from "../../_shared/limits.ts";
+import { needPro } from "../../_shared/membership.ts";
 import { pyStrip } from "../../_shared/nameFilter.ts";
 import { pyFloat, pyInt, pyTruthy } from "../../_shared/pyNumbers.ts";
 import { pyStr } from "../../_shared/pyText.ts";
@@ -58,6 +59,8 @@ export function register(router: Router): void {
     const profile = await services.db.transaction((tx) => getProfile(tx, userId));
     if (!profile) return fail("No profile yet. Create it first.", 404);
     if (!hasConsent(profile)) return refusal();
+    const locked = await needPro(services.db, userId, "HYROX race analysis");
+    if (locked) return locked;
     const payload = await jsonBody(request);
     const race = pyTruthy(payload.race) ? payload.race : {};
     if (race === null || typeof race !== "object" || Array.isArray(race)) return fail("Invalid race.", 400);
@@ -116,8 +119,9 @@ export function register(router: Router): void {
     if (!reservation.allowed) {
       return json({
         ok: false,
-        error: `You've built ${RATE_LIMITS[FEATURE][0]} plans today. Please check back in ${friendlyWait(reservation.retryAfter)}.`,
+        error: `You've built ${reservation.uses} plans today. Please check back in ${friendlyWait(reservation.retryAfter)}.`,
         limited: true,
+        upgrade: !reservation.pro,
         retry_after_seconds: reservation.retryAfter,
       }, 429, { "Retry-After": String(reservation.retryAfter) });
     }

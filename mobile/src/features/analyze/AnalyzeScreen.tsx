@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { ApiError, getApi } from '@/api';
+import { UpgradeLink } from '@/features/membership/ProLock';
 import type { PickedVideo } from '@/api/analyze';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTranslation } from '@/i18n';
@@ -26,7 +27,7 @@ import { ExerciseSheet } from './ExerciseSheet';
 import { RecordStage } from './RecordStage';
 import { analyzeKeys, useAnalysisHistory, useUserId } from './queries';
 
-type Stage = { kind: 'form' } | { kind: 'consent' } | { kind: 'working' } | { kind: 'error'; message: string } | { kind: 'result'; analysis: Analysis };
+type Stage = { kind: 'form' } | { kind: 'consent' } | { kind: 'working' } | { kind: 'error'; message: string; upgrade?: boolean } | { kind: 'result'; analysis: Analysis };
 
 const RECENT_SHOWN = 5;
 
@@ -87,7 +88,7 @@ export default function AnalyzeScreen() {
       setStage({ kind: 'result', analysis });
     } catch (error) {
       if (error instanceof ApiError && error.needsAiConsent) setStage({ kind: 'consent' });
-      else setStage({ kind: 'error', message: error instanceof ApiError ? error.message : t('app.analyze.failed') });
+      else setStage({ kind: 'error', message: error instanceof ApiError ? error.message : t('app.analyze.failed'), upgrade: error instanceof ApiError && error.body.upgrade === true });
     }
   };
 
@@ -183,6 +184,7 @@ export default function AnalyzeScreen() {
       </Row>
 
       {stage.kind === 'error' ? <ErrorText>{stage.message}</ErrorText> : null}
+      {stage.kind === 'error' && stage.upgrade ? <UpgradeLink /> : null}
       <Button title={t('analyze.submit')} disabled={!ready} onPress={submit} />
       {!ready ? (
         <Text variant="caption" secondary style={{ textAlign: 'center' }}>

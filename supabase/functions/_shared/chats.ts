@@ -93,14 +93,14 @@ export function cleanRequest(payload: Record<string, unknown>, takesContext: boo
 }
 
 /** What an over-limit chat answers: a normal-looking bot message plus the flags the chat widgets use to lock input. */
-export function limitedReply(retryAfter: number) {
-  const uses = RATE_LIMITS.ai_chat[0];
+export function limitedReply(retryAfter: number, uses: number = RATE_LIMITS.ai_chat[0], upgrade = false) {
   return {
     ok: true,
     reply: `You've reached your ${uses} chat messages for now. Please check back in ${friendlyWait(retryAfter)}.`,
     sources: [],
     limited: true,
     retry_after_seconds: retryAfter,
+    ...(upgrade ? { upgrade } : {}), // a free account: the app offers Pro
   };
 }
 

@@ -16,11 +16,10 @@ Three properties, each of which has a plausible way of silently breaking:
    auth.APPLE_STATE_MAX_AGE. Changing SESSION_COOKIE_SAMESITE without touching
    the page must not be possible.
 
-3. REFUNDS. /refunds says RepCheck is free and there is nothing to refund,
-   which is true because there is no payment code in the repo. A "RepCheck
-   Pro" screen exists on an unmerged branch. If purchase code lands while that
-   page still says the app is free, the page becomes a lie in the direction
-   that actually matters -- charging people with no refund terms published.
+3. REFUNDS. The iOS app sells RepCheck Pro, so /refunds and /terms have to
+   describe that subscription. If they said the app is free while it bills
+   people, that is a lie in the direction that actually matters -- charging
+   with no refund terms published.
 
 Plus the flat requirement, under both the PDPA and the GDPR, that a reader can
 tell who the controller is and how to reach them.
@@ -236,6 +235,8 @@ def _payment_integration_markers():
         r"capacitor-purchases",
         r"purchaseproduct",
         r"restorepurchases",
+        # The native app (mobile/) buys through this.
+        r"react-native-purchases",
     )
     # Scan every shipped surface, not just three modules. The "RepCheck Pro"
     # work this guards is a SETTINGS SCREEN plus, almost certainly, a new
@@ -246,7 +247,7 @@ def _payment_integration_markers():
         list(ROOT.glob("*.py"))
         + list((ROOT / "templates").glob("*.html"))
         + list((ROOT / "static").glob("*.js"))
-        + [ROOT / "requirements.txt"]
+        + [ROOT / "requirements.txt", ROOT / "mobile" / "package.json"]
     )
     hits = []
     for path in candidates:
@@ -266,38 +267,31 @@ def _payment_integration_markers():
     return hits
 
 
-def test_refund_page_stops_claiming_the_app_is_free_once_payments_land(db):
-    html = _render("/refunds")
-
-    claims_free = "RepCheck is free" in html
+def test_refund_page_and_terms_describe_the_subscription_the_app_sells(db):
     payments = _payment_integration_markers()
 
-    if payments:
-        assert not claims_free, (
-            "payment integration found (" + repr(payments) + ") while "
-            "/refunds still says \"RepCheck is free\".\n"
-            "Rewrite templates/refunds.html with real refund and cancellation "
-            "terms BEFORE anyone can be charged. Charging with no published "
-            "refund terms, and telling users the app is free while billing "
-            "them, are both problems this test exists to stop."
-        )
-    else:
-        assert claims_free, (
-            "there is no payment code in the app, so /refunds should say so "
-            "plainly. Publishing refund terms for something nobody can buy is "
-            "itself a misleading statement."
-        )
+    # The app has purchase code, and this scan has to keep seeing it.
+    assert any("react-native-purchases" in hit for hit in payments), repr(payments)
+
+    for path in ("/refunds", "/terms"):
+        text = " ".join(re.sub(r"<[^>]+>", "", _render(path)).split())
+        assert "RepCheck is free" not in text, path + " still says the app is free"
+        assert "RepCheck Pro" in text, path + " must name what is sold"
+        assert "renews automatically" in text, path + " must say the subscription renews by itself"
 
 
-def test_terms_and_refunds_agree_about_the_app_being_free(db):
-    """Two pages state the same fact. They must not disagree."""
-    terms = _render("/terms")
-    refunds = _render("/refunds")
+def test_refund_page_says_who_refunds_and_how_to_cancel(db):
+    html = " ".join(_render("/refunds").split())
+    text = re.sub(r"<[^>]+>", "", html)
 
-    assert "RepCheck is free" in refunds
-    assert "RepCheck is free" in terms, (
-        "/terms has a 'What it costs' section that must match /refunds"
-    )
+    assert "reportaproblem.apple.com" in html
+    assert "Subscriptions" in text and "Cancel at any time" in text
+    assert "Deleting your RepCheck account does not cancel" in text
+
+
+def test_fair_use_limit_is_disclosed_where_pro_is_called_unlimited(db):
+    """Pro's AI limits are high, not absent (PRO_LIMITS in the Edge Function)."""
+    assert "fair-use" in _render("/terms")
 
 
 # ---------- The controller has to be identifiable ----------

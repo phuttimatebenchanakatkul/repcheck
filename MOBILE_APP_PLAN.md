@@ -856,6 +856,11 @@ how many reps were performed"); the OpenCV and MediaPipe files (`pose_landmarker
 grade, so the "trade" is smaller than it first looked. The side-by-side on real lifts (8g1 above) agreed on the rep count both times. If a later comparison turns out
 bad, the alternative is on-device pose detection in the app (MediaPipe), which is a larger piece of native work.
 
+**Membership (RepCheck Pro).** Who is Pro lives in `public.memberships`, written only by the function from RevenueCat's answer (entitlement
+`repcheck_coach_pro`). Deploying it needs the migration `20270101000000_memberships.sql` applied, the secrets `REVENUECAT_SECRET_KEY` (a V1 secret key)
+and `REVENUECAT_WEBHOOK_AUTH` set, and a RevenueCat webhook to `<SUPABASE_URL>/functions/v1/api/revenuecat/webhook` sending that same value as its
+Authorization header. The app needs `EXPO_PUBLIC_REVENUECAT_IOS_KEY` (the public `appl_` key) in the EAS environment it is built with.
+
 **What only James can do**, once the slices are in: `supabase login`; `supabase secrets set GEMINI_API_KEY=... ADMIN_EMAILS=... REVIEW_ACCOUNT_EMAILS=...`
 (and the FatSecret keys); `supabase functions deploy api --no-verify-jwt --project-ref edktymiqqgqmzaxckfzc`. Supabase supplies `SUPABASE_URL`,
 the service key and `SUPABASE_DB_URL` to every function itself.

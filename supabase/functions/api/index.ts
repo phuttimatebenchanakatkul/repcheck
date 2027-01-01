@@ -9,6 +9,7 @@ import { connect } from "../_shared/db.ts";
 import { FoodLookup } from "../_shared/foodLookup.ts";
 import { fromEnv } from "../_shared/settings.ts";
 import { GeminiClient } from "../_shared/gemini.ts";
+import { RevenueCat } from "../_shared/membership.ts";
 import { AuthAdmin, Storage } from "../_shared/supabaseAdmin.ts";
 import { buildRouter } from "./router.ts";
 
@@ -30,6 +31,7 @@ Deno.serve(createHandler({
   authAdmin: new AuthAdmin(settings.supabaseUrl, serviceKey),
   gemini: new GeminiClient(Deno.env.get("GEMINI_API_KEY"), undefined, undefined, Deno.env.get("GEMINI_MODEL") || undefined),
   food: new FoodLookup((...a) => fetch(...a), settings.fatsecret),
+  revenuecat: settings.revenuecatSecretKey ? new RevenueCat(settings.revenuecatSecretKey) : null,
   background: (work) => runtime?.waitUntil(work),
   sweep: true,
 }, buildRouter()));

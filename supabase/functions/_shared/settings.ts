@@ -11,6 +11,10 @@ export interface Settings {
   adminEmails: ReadonlySet<string>;
   /** FatSecret's keys, the second barcode source (Thai and other products Open Food Facts lacks); null unless both are set. */
   fatsecret: { clientId: string; clientSecret: string; region: string } | null;
+  /** RevenueCat's SECRET API key, to read a purchase; null (nobody can buy Pro) unless set. */
+  revenuecatSecretKey: string | null;
+  /** The exact Authorization header RevenueCat sends with a webhook; null (webhooks refused) unless set. */
+  revenuecatWebhookAuth: string | null;
 }
 
 export class SettingsError extends Error {}
@@ -42,6 +46,8 @@ export function fromEnv(get: (name: string) => string | undefined = (n) => Deno.
     rateLimitExempt: new Set([...list(get("ADMIN_EMAILS")), ...list(get("REVIEW_ACCOUNT_EMAILS"))]),
     adminEmails: new Set(list(get("ADMIN_EMAILS"))),
     fatsecret: fatsecret(get),
+    revenuecatSecretKey: (get("REVENUECAT_SECRET_KEY") ?? "").trim() || null,
+    revenuecatWebhookAuth: (get("REVENUECAT_WEBHOOK_AUTH") ?? "").trim() || null,
   };
 }
 

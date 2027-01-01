@@ -15,7 +15,12 @@ jest.mock('@/ui/reminders', () => ({
   cancelReminders: (...a: unknown[]) => mockReminders.cancel(...a),
 }));
 
+const mockApi = { membership: jest.fn() };
+jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
+jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ state: { status: 'ready', profile: { id: 'user-1', ai_consent: true } }, refreshProfile: jest.fn() }) }));
+
 const TODAY = toIsoDate(new Date());
+const FREE = { pro: false, proUntil: null, productId: null, store: null, willRenew: false };
 const day = (back: number) => addDays(TODAY, -back);
 const local = (iso: string, hour: number) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -43,6 +48,7 @@ const lastPlan = () => mockReminders.schedule.mock.calls[mockReminders.schedule.
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  mockApi.membership.mockResolvedValue({ ...FREE, pro: true });
   mockReminders.schedule.mockResolvedValue(undefined);
   mockReminders.cancel.mockResolvedValue(undefined);
   resetReminderPref();
@@ -76,6 +82,16 @@ describe('with reminders on', () => {
     expect(plan.find((p) => p.id === 'checkin')?.at).toEqual(local(addDays(day(2), 7), 9));
     expect(content.inactivity).toEqual({ title: 'RepCheck', body: "You haven't logged your weight or food in a few days — come back to keep your calorie target accurate." });
     expect(content.checkin).toEqual({ title: 'Weekly check-in', body: 'Time to check in — this keeps your calorie target accurate to how your week actually went.' });
+  });
+
+  it('a free account is not called to a check-in it does not have', async () => {
+    await on();
+    mockApi.membership.mockResolvedValue(FREE);
+    const h = dataHarness();
+    h.db.seed('coaching_profiles', [profile()]);
+    h.db.seed('weight_entries', [weight(1)]);
+    await open(h);
+    await waitFor(() => expect(lastPlan()[0].map((p) => p.id)).toEqual(['inactivity']));
   });
 
   it('without a coaching profile, nothing is waiting', async () => {

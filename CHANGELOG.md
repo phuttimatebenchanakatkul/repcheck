@@ -2,6 +2,20 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.72.0.0] - 2027-01-01
+
+### Added
+
+- **RepCheck Pro in the iPhone app.** A monthly or yearly subscription, bought and restored through Apple (via RevenueCat), with its own screen under
+  Settings. Pro raises the daily AI limits to a fair-use ceiling and includes weekly check-ins, the HYROX simulator and race analysis.
+  This needs a new TestFlight build, the products in App Store Connect and the server changes deployed before anyone can buy it.
+
+### Changed
+
+- **Weekly check-ins and HYROX are now Pro only, enforced by the server.** Saved races stay readable. The free daily limits are unchanged.
+- The Terms, Privacy, Refund and Support pages describe the subscription and RevenueCat; the pricing page drops "Priority AI processing" and
+  notes the fair-use limit.
+
 ## [0.70.0.2] - 2027-01-01
 
 ### Fixed

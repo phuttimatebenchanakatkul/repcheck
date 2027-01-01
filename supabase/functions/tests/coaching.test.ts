@@ -324,8 +324,9 @@ const checkinBody = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function checkinDb(options: { consent?: boolean; allowed?: boolean; photo?: boolean } = {}) {
+function checkinDb(options: { consent?: boolean; allowed?: boolean; photo?: boolean; pro?: boolean } = {}) {
   return new FakeDb((sql) => {
+    if (sql.includes("from public.memberships")) return options.pro === false ? [] : [{ pro: 1 }];
     if (sql.includes("select id, name, friend_code")) return [{ ...row, ai_consent_at: options.consent === false ? null : new Date() }];
     if (sql.includes("from public.progress_photos")) return options.photo === false ? [] : [{ id: 3, filename: "a.png" }];
     if (sql.includes("insert into public.rate_limits")) return options.allowed === false ? [] : [{ window_start: 1000 }];
@@ -357,6 +358,17 @@ Deno.test("POST /api/coaching/calculate: targets, a weekly spread when asked, a 
   assertEquals([weekly.distribution.monday.calories, weekly.distribution.tuesday.calories], [3061, 2505]);
   const bad = await post(new FakeDb(), "/api/coaching/calculate", payload({ gender: "x" }));
   assertEquals([bad.status, (await bad.json()).error], [400, "Please choose a gender."]);
+});
+
+Deno.test("the weekly check-in is Pro: a free account is refused before anything is read, spent or sent to the model", async () => {
+  const model = new FakeGemini();
+  for (const env of [{} as Record<string, string>, { REVIEW_ACCOUNT_EMAILS: "lifter@example.com" }]) { // exempt from the AI limits is not the same as Pro
+    const db = checkinDb({ pro: false });
+    const r = await bearer().then((headers) => app(db, env, undefined, undefined, model)("/api/coaching/weekly-adjustment", { method: "POST", headers, json: checkinBody() }));
+    assertEquals([r.status, await r.json()], [402, { ok: false, pro_required: true, error: "The weekly check-in is part of RepCheck Pro." }]);
+    assertEquals(db.calls.length, 1);
+  }
+  assertEquals(model.requests.length, 0);
 });
 
 Deno.test("POST /api/coaching/weekly-adjustment: the checks on what was sent", async () => {

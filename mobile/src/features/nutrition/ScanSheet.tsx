@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, TextInput, View } from 'react-native';
 
 import { ApiError, getApi } from '@/api';
+import { UpgradeLink } from '@/features/membership/ProLock';
 import type { PickedImage } from '@/api/scan';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTranslation } from '@/i18n';
@@ -25,7 +26,7 @@ type Stage =
   | { kind: 'working'; text: string; uri?: string }
   | { kind: 'result'; result: ScanResult; uri?: string }
   | { kind: 'notfound'; barcode: string }
-  | { kind: 'error'; message: string };
+  | { kind: 'error'; message: string; upgrade?: boolean };
 
 const BARCODE_TYPES = ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128'] as const;
 
@@ -174,7 +175,7 @@ function BarcodeCamera({ onScanned }: { onScanned: (code: string) => void }) {
 
 // -- the flow ------------------------------------------------------------------------------------------------------------------------------
 
-function ScanBody({ mode, day, onAdd, onCreateFood }: { mode: 'meal' | 'barcode'; day: string; onAdd: (entry: NutritionEntry) => void; onCreateFood: (barcode: string) => void }) {
+function ScanBody({ mode, day, onAdd, onCreateFood, onClose }: { mode: 'meal' | 'barcode'; day: string; onAdd: (entry: NutritionEntry) => void; onCreateFood: (barcode: string) => void; onClose: () => void }) {
   const { t } = useTranslation();
   const { state, refreshProfile } = useAuth();
   const consented = state.status === 'ready' && state.profile.ai_consent;
@@ -183,7 +184,7 @@ function ScanBody({ mode, day, onAdd, onCreateFood }: { mode: 'meal' | 'barcode'
   /** A live camera reports the same barcode many times a second: only the first is looked up. */
   const handled = useRef(false);
 
-  const fail = (error: unknown) => setStage({ kind: 'error', message: error instanceof ApiError ? error.message : t('app.scan.failed') });
+  const fail = (error: unknown) => setStage({ kind: 'error', message: error instanceof ApiError ? error.message : t('app.scan.failed'), upgrade: error instanceof ApiError && error.body.upgrade === true });
 
   const analyze = async (image: PickedImage) => {
     setStage({ kind: 'working', text: t('app.scan.analyzing'), uri: image.uri });
@@ -282,6 +283,7 @@ function ScanBody({ mode, day, onAdd, onCreateFood }: { mode: 'meal' | 'barcode'
       return (
         <View style={{ gap: space.md }}>
           <ErrorText>{stage.message}</ErrorText>
+          {stage.upgrade ? <UpgradeLink onOpen={onClose} /> : null}
           <Button title={t('app.scan.tryAgain')} onPress={again} />
         </View>
       );
@@ -307,7 +309,7 @@ export function ScanSheet({
   const { t } = useTranslation();
   return (
     <Sheet visible={visible} title={mode === 'meal' ? t('app.scan.mealTitle') : t('app.scan.barcodeTitle')} closeLabel={t('common.close')} onClose={onClose} fit>
-      <ScanBody mode={mode} day={day} onAdd={onAdd} onCreateFood={onCreateFood} />
+      <ScanBody mode={mode} day={day} onAdd={onAdd} onCreateFood={onCreateFood} onClose={onClose} />
     </Sheet>
   );
 }

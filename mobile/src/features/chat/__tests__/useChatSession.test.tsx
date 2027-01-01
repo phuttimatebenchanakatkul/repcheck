@@ -152,3 +152,17 @@ describe('consent', () => {
     expect(result.current.draft).toBe('typed');
   });
 });
+
+describe('the free plan’s limit', () => {
+  it('offers Pro only when the server says there is more to have', async () => {
+    const free = setup({ ask: jest.fn(async () => ({ ...LIMITED, upgrade: true })) });
+    const first = (await free.hook).result;
+    await act(async () => first.current.send('Hello'));
+    expect(first.current.upgrade).toBe(true);
+
+    const pro = setup({ ask: jest.fn(async () => LIMITED) });
+    const second = (await pro.hook).result;
+    await act(async () => second.current.send('Hello'));
+    expect(second.current.upgrade).toBe(false);
+  });
+});
