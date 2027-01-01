@@ -2,6 +2,13 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.69.0.1] - 2026-12-31
+
+### Changed
+
+- **The launch screen is white all over.** The RepCheck logo is a white square, so on the old dark launch screen it sat in a dark box. The whole
+  launch screen now matches the logo's white in both light and dark mode. This needs a new TestFlight build to show.
+
 ## [0.69.0.0] - 2026-12-26
 
 ### Added
