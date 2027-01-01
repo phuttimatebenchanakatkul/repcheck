@@ -2,6 +2,12 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.69.0.2] - 2027-01-01
+
+### Changed
+
+- **Set cards in the Workout Log are shorter.** Each set takes about a third less height: a slimmer header and lower weight and rep boxes.
+
 ## [0.69.0.1] - 2026-12-31
 
 ### Changed
