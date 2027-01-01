@@ -1,11 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { ApiError, getApi } from '@/api';
-import { TourSpot } from '@/features/tour/TourSpot';
-import { tourActionSettled, tourActionStarted } from '@/store/tourPref';
 import type { PickedVideo } from '@/api/analyze';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTranslation } from '@/i18n';
@@ -14,18 +12,18 @@ import type { Analysis } from '@/logic/analyzeResult';
 import { AiConsent } from '@/ui/AiConsent';
 import { Button, ErrorText, Screen, Text } from '@/ui/components';
 import { success } from '@/ui/haptics';
-import { Icon, icons } from '@/ui/Icon';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { ExerciseIcon } from '@/ui/pictures';
 import { TopBar } from '@/ui/TopBar';
 import { useTheme } from '@/ui/theme';
-import { chooseVideo, recordVideo, type VideoResult } from '@/ui/videos';
+import { chooseVideo, type VideoResult } from '@/ui/videos';
 import { space } from '@/ui/tokens';
 import { Row } from '@/ui/widgets';
 
 import { AnalysisRow } from './AnalysisRow';
 import { AnalysisView } from './AnalysisView';
 import { ExerciseSheet } from './ExerciseSheet';
+import { RecordStage } from './RecordStage';
 import { analyzeKeys, useAnalysisHistory, useUserId } from './queries';
 
 type Stage = { kind: 'form' } | { kind: 'consent' } | { kind: 'working' } | { kind: 'error'; message: string } | { kind: 'result'; analysis: Analysis };
@@ -152,57 +150,24 @@ export default function AnalyzeScreen() {
       <TopBar title={t('page.analyze.heading')} />
       <OfflineBanner />
 
-      {/* The website's capture card: a dark viewfinder with the hint over it and the upload and record controls underneath. The phone's own camera opens when the shutter is pressed. */}
-      <View style={{ minHeight: video ? 0 : 440, borderRadius: 20, overflow: 'hidden', backgroundColor: '#0b0b0c', borderWidth: 1, borderColor: colors.border, justifyContent: 'flex-end' }}>
-        {video ? (
-          <View style={{ padding: 14, gap: 8 }}>
-            <Text testID="video-ready" style={{ fontSize: 15, fontWeight: '700', color: '#ffffff' }}>
-              {t('app.analyze.videoReady')}
-            </Text>
-            <Text numberOfLines={1} style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
-              {video.name ?? video.uri.split('/').pop()}
-            </Text>
-            <Button tone="plain" height={44} labelSize={13} title={t('app.analyze.removeVideo')} onPress={() => setVideo(null)} />
-          </View>
-        ) : (
-          <>
-            <View accessibilityElementsHidden importantForAccessibility="no" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 150, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon inner={icons.video} color="rgba(255,255,255,0.14)" size={72} />
-            </View>
-            <View style={{ padding: 14, paddingBottom: 18, gap: 18 }}>
-              <View style={{ backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 16, paddingVertical: 12, paddingHorizontal: 16 }}>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: '#ffffff', textAlign: 'center', lineHeight: 20 }}>
-                  {t('analyze.recordHint')}
-                </Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('app.analyze.choose')}
-                  onPress={() => void chooseVideo().then(picked)}
-                  style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.55)', opacity: pressed ? 0.7 : 1 })}>
-                  <Icon inner={icons.upload} color="#ffffff" size={20} />
-                </Pressable>
-                <TourSpot id="analyze">
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('app.analyze.record')}
-                    onPress={() => {
-                      tourActionStarted('analyze'); // the first-run tour waits here until the camera closes
-                      void recordVideo()
-                        .then(picked)
-                        .finally(() => tourActionSettled('analyze'));
-                    }}
-                    style={({ pressed }) => ({ width: 68, height: 68, borderRadius: 34, borderWidth: 3, borderColor: '#ffffff', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
-                    <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.red.fill }} />
-                  </Pressable>
-                </TourSpot>
-                <View style={{ width: 44, height: 44 }} />
-              </View>
-            </View>
-          </>
-        )}
-      </View>
+      {video ? (
+        <View style={{ borderRadius: 20, backgroundColor: '#0b0b0c', borderWidth: 1, borderColor: colors.border, padding: 14, gap: 8 }}>
+          <Text testID="video-ready" style={{ fontSize: 15, fontWeight: '700', color: '#ffffff' }}>
+            {t('app.analyze.videoReady')}
+          </Text>
+          <Text numberOfLines={1} style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
+            {video.name ?? video.uri.split('/').pop()}
+          </Text>
+          <Button tone="plain" height={44} labelSize={13} title={t('app.analyze.removeVideo')} onPress={() => setVideo(null)} />
+        </View>
+      ) : (
+        <RecordStage
+          onVideo={(clip) => picked({ kind: 'video', video: clip })}
+          onChoose={() => void chooseVideo().then(picked)}
+          onDenied={() => setNotice(t('app.analyze.cameraDenied'))}
+          onFailed={() => setNotice(t('app.analyze.recordFailed'))}
+        />
+      )}
       <ErrorText>{notice}</ErrorText>
 
       <Row onPress={() => setPicking(true)} label={exercise ? `${exercise}, ${t('analyze.changeExercise')}` : t('analyze.chooseExercise')}>

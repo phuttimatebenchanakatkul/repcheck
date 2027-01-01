@@ -2,6 +2,14 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.70.0.0] - 2027-01-01
+
+### Changed
+
+- **Film your set inside the app.** The record button on Analyze now turns the card into a live camera instead of opening the phone's camera app: one press
+  to frame yourself, one to record, one to stop (65 seconds at most, with a timer and a front/back switch). The screen stays awake while the camera is open.
+- **A taller recording area**, about two thirds of the screen. This needs a new TestFlight build to show.
+
 ## [0.69.0.3] - 2027-01-01
 
 ### Fixed
