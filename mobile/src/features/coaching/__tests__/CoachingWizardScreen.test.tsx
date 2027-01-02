@@ -234,6 +234,14 @@ describe('the pace of losing weight', () => {
     expect(screen.getByTestId('rate-header')).toHaveTextContent('Rate of weight loss — 0.10% / week');
   });
 
+  it('says under the date how far off it is, following the slider', async () => {
+    await toRate('76.2');
+    for (const [pct, words] of [[0.1, 'in 3 weeks'], [0.27, 'in 7 days'], [1.5, 'in 1 day']] as const) {
+      await fireEvent(screen.getByTestId('rate-slider'), 'valueChange', pct);
+      expect(screen.getByTestId('goal-eta-away')).toHaveTextContent(words);
+    }
+  });
+
   it('projects when the goal would be reached, and the pace chosen is the one sent', async () => {
     await toRate();
     await typeInto('Goal weight (kg)', '90');
@@ -241,7 +249,7 @@ describe('the pace of losing weight', () => {
     expect(screen.getByTestId('goal-eta')).toBeOnTheScreen();
     const eta = new Date();
     eta.setDate(eta.getDate() + 70);
-    expect(screen.getByTestId('goal-eta')).toHaveTextContent(`${eta.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}Estimated goal date`);
+    expect(screen.getByTestId('goal-eta')).toHaveTextContent(`${eta.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}Estimated goal datein 10 weeks`);
     await next();
     await next();
     await press('15-20%');

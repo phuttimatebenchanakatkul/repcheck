@@ -285,7 +285,16 @@ export function estimateGoalDate(weightKg: string | number, goalWeightKg: string
   return eta;
 }
 
-// -- reading what the server stored -----------------------------------------------------------------------------------------------
+/** How far off the goal date is, in the unit that reads best: days up to two weeks, then weeks up to three months, then months. */
+export function timeAway(eta: Date, from: Date): { unit: 'today' | 'days' | 'weeks' | 'months'; n: number } {
+  const days = Math.round((eta.getTime() - from.getTime()) / 86_400_000);
+  if (days <= 0) return { unit: 'today', n: 0 };
+  if (days < 14) return { unit: 'days', n: days };
+  if (days < 91) return { unit: 'weeks', n: Math.round(days / 7) };
+  return { unit: 'months', n: Math.round(days / 30.44) };
+}
+
+// -- reading what the server stored-----------------------------------------------------------------------------------------------
 
 /** A stored profile as the wizard's data; null unless it has every field the calculation needs (an old or half-made one starts afresh). */
 export function coachingDataFromRow(row: {

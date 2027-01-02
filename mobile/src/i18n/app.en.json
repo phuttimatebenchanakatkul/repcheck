@@ -157,5 +157,10 @@
   "app.hyrox.group.cardio": "Cardio",
   "app.hyrox.group.sled": "Sled Work",
   "app.hyrox.group.carry": "Carry & Lunge",
-  "app.hyrox.group.explosive": "Explosive"
+  "app.hyrox.group.explosive": "Explosive",
+  "app.coaching.eta.today": "today",
+  "app.coaching.eta.day": "in {n} day",
+  "app.coaching.eta.days": "in {n} days",
+  "app.coaching.eta.weeks": "in {n} weeks",
+  "app.coaching.eta.months": "in {n} months"
 }
