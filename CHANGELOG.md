@@ -6,6 +6,7 @@ All notable changes to RepCheck are recorded here, newest first.
 
 ### Added
 
+- The tab bar follows the app's light or dark theme, and the selected tab is black on light and white on dark instead of green.
 - **RepCheck Pro in the iPhone app.** A monthly or yearly subscription, bought and restored through Apple (via RevenueCat), with its own screen under
   Settings. Pro raises the daily AI limits to a fair-use ceiling and includes weekly check-ins, the HYROX simulator and race analysis.
   This needs a new TestFlight build, the products in App Store Connect and the server changes deployed before anyone can buy it.

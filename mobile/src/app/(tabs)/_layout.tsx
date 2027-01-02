@@ -12,7 +12,7 @@ import { useTheme } from '@/ui/theme';
 /** The five tabs, as the system's own tab bar (a real UITabBar on iOS). Labels follow the language. */
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { scheme, colors } = useTheme();
   // The coach's message box sits right above the tab bar, where the floating "+" would cover its send button.
   const onCoach = (useSegments() as string[]).includes('coach');
   // While the tour is pointing at one button, the floating "+" would be a second thing to tap.
@@ -20,7 +20,13 @@ export default function TabsLayout() {
 
   return (
     <View style={{ flex: 1 }}>
-    <NativeTabs backgroundColor={colors.card} tintColor={colors.ink.green} labelStyle={{ color: colors.textSecondary, selected: { color: colors.ink.green } }}>
+    {/* The bar is told which theme the app is in, so it is never a dark bar under a light screen. The selected tab is black on light and white on dark. */}
+    <NativeTabs
+      backgroundColor={colors.card}
+      tintColor={colors.text}
+      labelStyle={{ color: colors.textSecondary, selected: { color: colors.text } }}
+      unstable_nativeProps={{ colorScheme: scheme }}
+    >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t('nav.home')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
