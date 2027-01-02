@@ -287,7 +287,10 @@ export function BodyTypeStep({ wizard, set, ranges }: { wizard: Wizard; set: Set
               accessibilityState={{ selected }}
               onPress={() => set('bodyFatRangeId', range.id)}
               style={{ width: '31%', alignItems: 'center', gap: space.xs, padding: space.sm, borderRadius: radius.md, borderWidth: 2, borderColor: selected ? colors.green.fill : 'transparent', backgroundColor: colors.card }}>
-              <Image source={BODY_TYPE_IMAGES[range.id]} accessibilityIgnoresInvertColors style={{ width: '100%', aspectRatio: 1, borderRadius: radius.sm }} />
+              {/* The square is the View's job: a bundled picture carries its own 480pt height, which beats an aspectRatio set on the Image. */}
+              <View style={{ width: '100%', aspectRatio: 1, overflow: 'hidden', borderRadius: radius.sm }}>
+                <Image source={BODY_TYPE_IMAGES[range.id]} accessibilityIgnoresInvertColors style={{ width: '100%', height: '100%' }} />
+              </View>
               <Text variant="label">{range.label}</Text>
             </Pressable>
           );

@@ -16,6 +16,14 @@ All notable changes to RepCheck are recorded here, newest first.
 - The Terms, Privacy, Refund and Support pages describe the subscription and RevenueCat; the pricing page drops "Priority AI processing" and
   notes the fair-use limit.
 
+## [0.70.0.3] - 2027-01-02
+
+### Fixed
+
+- **The body type photos fit their cards.** In personalized coaching each picture showed at full size and spilled across the screen; all six now sit in a three-column grid.
+- **The back button no longer reads "(tabs)".** It is now just the arrow.
+  Both need a new TestFlight build to show.
+
 ## [0.70.0.2] - 2027-01-01
 
 ### Fixed
