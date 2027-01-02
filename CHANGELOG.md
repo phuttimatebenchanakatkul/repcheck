@@ -9,6 +9,8 @@ All notable changes to RepCheck are recorded here, newest first.
 - **RepCheck Pro in the iPhone app.** A monthly or yearly subscription, bought and restored through Apple (via RevenueCat), with its own screen under
   Settings. Pro raises the daily AI limits to a fair-use ceiling and includes weekly check-ins, the HYROX simulator and race analysis.
   This needs a new TestFlight build, the products in App Store Connect and the server changes deployed before anyone can buy it.
+- The subscription library is pinned to react-native-purchases 11.1.1: newer releases need iOS pods that never reached CocoaPods, which
+  stopped taking releases in December 2026, so the iOS build failed.
 
 ### Changed
 
