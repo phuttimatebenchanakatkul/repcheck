@@ -192,6 +192,8 @@
   "app.pro.manage": "Manage subscription",
   "app.pro.see": "See RepCheck Pro",
   "app.pro.upgrade": "Get more with Pro",
+  "app.pro.limit.body": "You have reached today's free limit. Upgrade to RepCheck Pro for the full immersive experience.",
+  "app.pro.limit.later": "Not now",
   "app.pro.locked.checkin": "The weekly check-in is part of RepCheck Pro. It reviews your week and adjusts your calorie target.",
   "app.pro.locked.hyrox": "Running a HYROX race is part of RepCheck Pro. Your saved races stay here.",
   "app.pro.locked.analysis": "Race analysis is part of RepCheck Pro.",

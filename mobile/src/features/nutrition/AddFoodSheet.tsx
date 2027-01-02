@@ -11,6 +11,7 @@ import { recentFoods, suggestedFoods, topPicksForHour } from '@/logic/suggestion
 import type { FoodUnit, NutritionEntry } from '@/logic/types';
 import type { UnitPrefs } from '@/logic/units';
 import { newId } from '@/logic/ids';
+import { MascotEmpty } from '@/ui/Mascot';
 import { Button, Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
 import { FoodIcon } from '@/ui/pictures';
@@ -321,12 +322,7 @@ export function AddFoodSheet({
           </>
         ) : (
           <>
-            <View style={{ gap: space.xs, paddingVertical: space.lg }}>
-              <Text variant="rowTitle">{t('nutrition.noMatchTitle', { query: query.trim() })}</Text>
-              <Text variant="body" secondary>
-                {t('nutrition.noMatchSub')}
-              </Text>
-            </View>
+            <MascotEmpty pose="eat" inSheet surface={colors.card} title={t('nutrition.noMatchTitle', { query: '{query}' })} query={query.trim()} sub={t('nutrition.noMatchSub')} />
             {suggestions.length ? (
               <>
                 {heading(t('app.nutrition.suggestions'))}

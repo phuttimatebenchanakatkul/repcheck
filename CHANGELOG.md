@@ -11,6 +11,8 @@ All notable changes to RepCheck are recorded here, newest first.
   This needs a new TestFlight build, the products in App Store Connect and the server changes deployed before anyone can buy it.
 - The subscription library is pinned to react-native-purchases 11.1.1: newer releases need iOS pods that never reached CocoaPods, which
   stopped taking releases in December 2026, so the iOS build failed.
+- A free account that hits a daily limit now gets a bottom sheet offering RepCheck Pro.
+- The app shows the website's ghost on searches with no match (foods and exercises) and on empty HYROX and challenge boards.
 
 ### Changed
 

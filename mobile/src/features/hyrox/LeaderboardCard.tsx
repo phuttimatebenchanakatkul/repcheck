@@ -6,6 +6,7 @@ import { SafetySheet, type SafetyTarget } from '@/features/social/SafetySheet';
 import { useSocialChanged } from '@/features/social/queries';
 import { useTranslation } from '@/i18n';
 import { BOARD_TABS, GENDERS, formatClock, type Category, type Format, type Gender } from '@/logic/hyrox';
+import { MascotEmpty } from '@/ui/Mascot';
 import { Button, Card, ErrorText, Text } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
 import { Icon, icons } from '@/ui/Icon';
@@ -47,6 +48,7 @@ function BoardRow({ rank, name, seconds, me, onMore, moreLabel }: { rank: number
  */
 export function LeaderboardCard({ gender, onGender, onBack }: { gender: Gender | null; onGender: (gender: Gender) => void; onBack?: () => void }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [tab, setTab] = useState(0);
   const [safety, setSafety] = useState<SafetyTarget | null>(null);
   const boardChanged = useBoardChanged();
@@ -99,12 +101,7 @@ export function LeaderboardCard({ gender, onGender, onBack }: { gender: Gender |
       ) : (
         <>
           {board.data.rows.length === 0 ? (
-            <View style={{ alignItems: 'center', gap: 4, paddingVertical: space.lg }}>
-              <Text style={{ fontSize: 15, fontWeight: '700' }}>{t('hyrox.leaderboard.emptyTitle')}</Text>
-              <Text secondary style={{ fontSize: 13 }}>
-                {t('hyrox.leaderboard.emptySub')}
-              </Text>
-            </View>
+            <MascotEmpty pose="sprint" surface={colors.card} title={t('hyrox.leaderboard.emptyTitle')} sub={t('hyrox.leaderboard.emptySub')} />
           ) : (
             <>
               {board.data.rows.map((row, i) => {
