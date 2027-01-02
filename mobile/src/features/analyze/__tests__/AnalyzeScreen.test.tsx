@@ -4,6 +4,7 @@ import { ApiError } from '@/api/client';
 import { dataHarness } from '@/testing/dataHarness';
 
 import AnalyzeScreen from '../AnalyzeScreen';
+import { localClip } from '../localClips';
 
 const mockApi = {
   analyzeVideo: jest.fn(),
@@ -30,9 +31,14 @@ jest.mock('expo-router', () => {
   const React = require('react');
   return {
     useRouter: () => mockRouter,
-    useFocusEffect: (effect: () => () => void) => React.useEffect(() => void mockCamera.blur.push(effect()), [effect]),
+    useFocusEffect: (effect: () => (() => void) | void) =>
+      React.useEffect(() => {
+        const off = effect();
+        if (off) mockCamera.blur.push(off);
+      }, [effect]),
   };
 });
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 jest.mock('expo-camera', () => {
   const React = require('react');
@@ -81,6 +87,9 @@ async function open() {
 const press = async (name: string | RegExp) => {
   await fireEvent.press(await screen.findByRole('button', { name }));
 };
+const RESULT_PAGE = { pathname: '/analysis', params: { id: '31', fresh: '1' } };
+/** The graded result opens full screen over the tabs. */
+const opened = () => waitFor(() => expect(mockRouter.push).toHaveBeenCalledWith(RESULT_PAGE));
 const pickExercise = async (name: string) => {
   await press(/Choose an exercise|Change/);
   await fireEvent.changeText(await screen.findByLabelText(/Search for an exercise/), name);
@@ -102,38 +111,46 @@ beforeEach(() => {
 });
 
 describe('choosing what to analyze', () => {
-  it('starts with nothing chosen and cannot be sent', async () => {
+  it('starts on the camera alone: the exercise and the go button come with the video', async () => {
     await open();
-    expect(await screen.findByText('Choose an exercise and a video to continue.')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Analyze workout' }).props.accessibilityState.disabled).toBe(true);
+    await act(async () => mockCamera.props.onCameraReady());
     expect(screen.getByText('Prop your phone up so your whole body stays in frame for the full set.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Analyze workout' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Choose an exercise' })).toBeNull();
   });
 
-  it('an exercise alone is not enough, and neither is a video alone', async () => {
+  it('a video alone is not enough: it needs an exercise too', async () => {
     await open();
-    await pickExercise('Front Squat');
-    expect(screen.getByRole('button', { name: 'Analyze workout' }).props.accessibilityState.disabled).toBe(true);
     await press('Choose a video');
     expect(await screen.findByTestId('video-ready')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Analyze workout' }).props.accessibilityState.disabled).toBe(false);
-    expect(screen.queryByText('Choose an exercise and a video to continue.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Analyze workout' })).toBeDisabled();
+    await pickExercise('Front Squat');
+    expect(screen.getByRole('button', { name: 'Analyze workout' })).not.toBeDisabled();
   });
 
-  it('films a set inside the card: the camera opens, records, and the clip is ready to send', async () => {
+  const ready = () => act(async () => mockCamera.props.onCameraReady());
+
+  it('the camera is on as soon as the tab is, and one press records', async () => {
     await open();
-    await pickExercise('Front Squat');
-    expect(screen.queryByTestId('camera')).toBeNull();
-    await press('Film your set');
-    expect(mockCamera.record).not.toHaveBeenCalled(); // the first press only opens the camera
+    expect(screen.getByTestId('camera')).toBeOnTheScreen();
     expect(mockCamera.props).toMatchObject({ mode: 'video', mute: true, facing: 'back' });
-    expect(screen.getByRole('button', { name: 'Start recording' })).toBeDisabled();
-    await act(async () => mockCamera.props.onCameraReady());
+    await ready();
+    expect(mockCamera.record).not.toHaveBeenCalled();
     await press('Start recording');
     expect(mockCamera.record).toHaveBeenCalledWith({ maxDuration: 65, codec: 'avc1' });
-    expect(screen.getByText('set.mov')).toBeOnTheScreen();
     expect(screen.queryByTestId('camera')).toBeNull();
+    expect(screen.getByTestId('video')).toBeOnTheScreen(); // the set plays while the rest is chosen
+    await pickExercise('Front Squat');
     await press('Analyze workout');
     expect(mockApi.analyzeVideo).toHaveBeenCalledWith({ uri: 'file:///set.mov' }, 'Front Squat');
+  });
+
+  it('a press before the camera has started records as soon as it has', async () => {
+    await open();
+    await press('Start recording');
+    expect(mockCamera.record).not.toHaveBeenCalled();
+    await ready();
+    expect(mockCamera.record).toHaveBeenCalledTimes(1);
   });
 
   it('counts while recording and stops on the second press', async () => {
@@ -142,15 +159,13 @@ describe('choosing what to analyze', () => {
       let finish: (v: unknown) => void = () => undefined;
       mockCamera.record.mockReturnValue(new Promise((resolve) => (finish = resolve)));
       await open();
-      await press('Film your set');
-      await act(async () => mockCamera.props.onCameraReady());
+      await ready();
       await press('Start recording');
       await act(async () => {
         jest.advanceTimersByTime(3000);
       });
       expect(screen.getByTestId('record-clock')).toHaveTextContent('0:03 / 1:05');
       expect(screen.queryByRole('button', { name: 'Choose a video' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
       await press('Stop & use clip');
       expect(mockCamera.stop).toHaveBeenCalledTimes(1);
       await act(async () => finish({ uri: 'file:///set.mov' }));
@@ -160,24 +175,24 @@ describe('choosing what to analyze', () => {
     }
   });
 
-  it('a recording that fails says so and puts the card back', async () => {
+  it('a recording that fails says so and leaves the camera on', async () => {
     mockCamera.record.mockRejectedValueOnce(new Error('no'));
     await open();
-    await press('Film your set');
-    await act(async () => mockCamera.props.onCameraReady());
+    await ready();
     await press('Start recording');
     expect(await screen.findByText("Couldn't record that. Please try again.")).toBeOnTheScreen();
-    expect(screen.queryByTestId('camera')).toBeNull();
+    expect(screen.getByTestId('camera')).toBeOnTheScreen();
   });
 
-  it('the camera can be flipped, closed, and is closed when the tab is left', async () => {
+  it('the camera can be flipped, and is off when the tab is left', async () => {
     await open();
-    await press('Film your set');
+    await ready();
     await press('Switch camera');
     expect(mockCamera.props.facing).toBe('front');
-    await press('Close');
-    expect(screen.queryByTestId('camera')).toBeNull();
-    await press('Film your set');
+    // The camera reports ready only once, so a flipped camera must still record on the first press.
+    await press('Start recording');
+    expect(mockCamera.record).toHaveBeenCalledTimes(1);
+    await press('Retake');
     await act(async () => mockCamera.blur.forEach((blur) => blur()));
     expect(screen.queryByTestId('camera')).toBeNull();
   });
@@ -186,8 +201,7 @@ describe('choosing what to analyze', () => {
     let finish: (v: unknown) => void = () => undefined;
     mockCamera.record.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     await open();
-    await press('Film your set');
-    await act(async () => mockCamera.props.onCameraReady());
+    await ready();
     await press('Start recording');
     await act(async () => mockCamera.blur.forEach((blur) => blur()));
     expect(mockCamera.stop).toHaveBeenCalled();
@@ -199,31 +213,33 @@ describe('choosing what to analyze', () => {
     mockCamera.permission = { granted: false };
     mockCamera.request.mockResolvedValue({ granted: false });
     await open();
-    await press('Film your set');
     expect(await screen.findByText('Camera access is off. Turn it on for RepCheck in Settings to film a set.')).toBeOnTheScreen();
     expect(screen.queryByTestId('camera')).toBeNull();
     await press('Choose a video');
     await screen.findByTestId('video-ready');
     expect(screen.queryByText(/Camera access is off/)).toBeNull();
-    await press('Remove video');
-    expect(screen.getByRole('button', { name: 'Film your set' })).toBeOnTheScreen();
+    await press('Retake');
+    expect(screen.getByRole('button', { name: 'Start recording' })).toBeOnTheScreen();
   });
 
-  it('the last exercise analyzed is already chosen, and can be changed', async () => {
+  it('the last exercise analyzed is already chosen, and can be changed or cleared', async () => {
     mockApi.analysisHistory.mockResolvedValue([ENTRY(2, 'Lat Pulldown', 70, hoursAgo(5)), ENTRY(1, 'Front Squat', 80, hoursAgo(80))]);
     await open();
-    expect(await screen.findByRole('button', { name: 'Lat Pulldown, Change' })).toBeOnTheScreen();
     await press('Choose a video');
-    await screen.findByTestId('video-ready');
-    expect(screen.getByRole('button', { name: 'Analyze workout' }).props.accessibilityState.disabled).toBe(false);
+    expect(await screen.findByRole('button', { name: 'Lat Pulldown, Change' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Analyze workout' })).not.toBeDisabled();
     await press('Lat Pulldown, Change');
     expect(await screen.findByText('Recent')).toBeOnTheScreen();
     await press('Front Squat');
     expect(await screen.findByRole('button', { name: 'Front Squat, Change' })).toBeOnTheScreen();
+    await press('Clear selected exercise');
+    expect(screen.getByRole('button', { name: 'Choose an exercise' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Analyze workout' })).toBeDisabled();
   });
 
   it('the picker offers a starter set, searches the library, and says when nothing matches', async () => {
     await open();
+    await press('Choose a video');
     await press('Choose an exercise');
     expect(await screen.findByText('Suggested')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText(/Search for an exercise/), 'zzzz');
@@ -234,39 +250,45 @@ describe('choosing what to analyze', () => {
 });
 
 describe('sending it', () => {
-  it('uploads the chosen clip with the exercise, then shows the result and says it is an estimate', async () => {
+  it('uploads the chosen clip with the exercise, then opens the result and readies the form', async () => {
     await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
     expect(mockApi.analyzeVideo).toHaveBeenCalledWith(CLIP.video, 'Front Squat');
-    expect(await screen.findByTestId('overall-score')).toHaveTextContent('84');
-    expect(screen.getByTestId('estimate-note')).toBeOnTheScreen();
-    expect(screen.getByText('Solid brace.')).toBeOnTheScreen();
+    await opened();
+    expect(mockRouter.push).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('video-ready')).toBeNull();
+    await press('Choose a video'); // the next set keeps the exercise
+    expect(await screen.findByRole('button', { name: 'Front Squat, Change' })).toBeOnTheScreen();
   });
 
-  it('shows the rotating status lines while it waits, and stays on the last one', async () => {
+  it('while it waits the set plays with the skeleton and the status lines go round', async () => {
     jest.useFakeTimers();
     const cleared = jest.spyOn(global, 'clearInterval');
     try {
       let finish: (v: unknown) => void = () => undefined;
       mockApi.analyzeVideo.mockReturnValue(new Promise((resolve) => (finish = resolve)));
       await open();
-      await pickExercise('Front Squat');
       await press('Choose a video');
+      await pickExercise('Front Squat');
       await press('Analyze workout');
       expect(screen.getByTestId('status-line')).toHaveTextContent('Loading video...');
-      expect(screen.getByText('This can take a minute. Keep this screen open.')).toBeOnTheScreen();
+      expect(screen.getByTestId('pose-video')).toBeOnTheScreen();
       await act(async () => {
         jest.advanceTimersByTime(2200);
       });
       expect(screen.getByTestId('status-line')).toHaveTextContent('Tracking joint positions...');
       await act(async () => {
-        jest.advanceTimersByTime(2200 * 20);
+        jest.advanceTimersByTime(2200 * 5);
       });
       expect(screen.getByTestId('status-line')).toHaveTextContent('Drafting your form report...');
+      await act(async () => {
+        jest.advanceTimersByTime(2200);
+      });
+      expect(screen.getByTestId('status-line')).toHaveTextContent('Loading video...');
       await act(async () => finish(RESULT));
-      expect(await screen.findByTestId('overall-score')).toBeOnTheScreen();
+      expect(mockRouter.push).toHaveBeenCalledWith(RESULT_PAGE);
       expect(screen.queryByTestId('status-line')).toBeNull();
       expect(cleared).toHaveBeenCalled();
     } finally {
@@ -277,22 +299,11 @@ describe('sending it', () => {
   it('the list of recent analyses is refreshed once a new one is saved', async () => {
     mockApi.analysisHistory.mockResolvedValueOnce([]).mockResolvedValue([ENTRY(31, 'Front Squat', 84, hoursAgo(0))]);
     await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
-    await screen.findByTestId('overall-score');
+    await opened();
     await waitFor(() => expect(mockApi.analysisHistory.mock.calls.length).toBeGreaterThanOrEqual(2));
-  });
-
-  it('analyze another goes back to the form with the exercise kept and the video cleared', async () => {
-    await open();
-    await pickExercise('Front Squat');
-    await press('Choose a video');
-    await press('Analyze workout');
-    await press('Analyze another video');
-    expect(await screen.findByRole('button', { name: 'Front Squat, Change' })).toBeOnTheScreen();
-    expect(screen.queryByTestId('video-ready')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Film your set' })).toBeOnTheScreen();
   });
 
   it.each([
@@ -303,14 +314,14 @@ describe('sending it', () => {
   ])('a failure (%s) is shown in words, keeps the choices, and can be tried again', async (error, message) => {
     mockApi.analyzeVideo.mockRejectedValueOnce(error);
     await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
     expect(await screen.findByText(message)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Front Squat, Change' })).toBeOnTheScreen();
     expect(screen.getByTestId('video-ready')).toBeOnTheScreen();
     await press('Analyze workout');
-    expect(await screen.findByTestId('overall-score')).toBeOnTheScreen();
+    await opened();
     expect(mockApi.analyzeVideo).toHaveBeenCalledTimes(2);
   });
 });
@@ -322,8 +333,8 @@ describe('the AI consent gate', () => {
 
   it('without consent nothing is sent: the question comes first, and it names videos', async () => {
     await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
     expect(await screen.findByText('Allow AI features?')).toBeOnTheScreen();
     expect(screen.getByText(/Lift and challenge videos, for form scores and rep counts/)).toBeOnTheScreen();
@@ -332,11 +343,11 @@ describe('the AI consent gate', () => {
 
   it('allowing records it, then sends the clip that was waiting', async () => {
     await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
     await press('Allow');
-    await screen.findByTestId('overall-score');
+    await opened();
     expect(mockApi.setAiConsent).toHaveBeenCalledWith(true);
     expect(mockAuth.refreshProfile).toHaveBeenCalled();
     expect(mockApi.analyzeVideo).toHaveBeenCalledWith(CLIP.video, 'Front Squat');
@@ -345,8 +356,8 @@ describe('the AI consent gate', () => {
 
   it('declining sends nothing and goes back to the form with the choices kept', async () => {
     await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
     await press('Not now');
     expect(await screen.findByTestId('video-ready')).toBeOnTheScreen();
@@ -357,8 +368,8 @@ describe('the AI consent gate', () => {
   it('if recording the choice fails, nothing is sent and the reason is shown', async () => {
     mockApi.setAiConsent.mockRejectedValueOnce(new ApiError('Could not save that.', 500));
     await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
     await press('Allow');
     expect(await screen.findByText('Could not save that.')).toBeOnTheScreen();
@@ -369,8 +380,8 @@ describe('the AI consent gate', () => {
     mockAuth.state = { status: 'ready', profile: { id: 'user-1', ai_consent: true } };
     mockApi.analyzeVideo.mockRejectedValueOnce(new ApiError('Allow AI features first.', 403, { needs_ai_consent: true }));
     await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
     expect(await screen.findByText('Allow AI features?')).toBeOnTheScreen();
   });
@@ -417,14 +428,14 @@ describe('recent analyses', () => {
   });
 });
 
-describe('asking about a fresh result', () => {
-  it('opens the chat for the new analysis, and its result is already known to the chat screen', async () => {
+describe('a fresh result', () => {
+  it('is already known to the screen that opens over the tabs', async () => {
     const h = await open();
-    await pickExercise('Front Squat');
     await press('Choose a video');
+    await pickExercise('Front Squat');
     await press('Analyze workout');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Ask about this analysis' }));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/analysis-chat', params: { id: '31' } });
+    await opened();
     expect(h.queryClient.getQueryData(['analyze', 'user-1', 'detail', 31])).toMatchObject({ id: 31, exercise_label: 'Front Squat' });
+    expect(localClip(31)).toBe('file:///set.mov'); // the result plays the phone's own copy
   });
 });

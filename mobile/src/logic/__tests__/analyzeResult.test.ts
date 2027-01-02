@@ -199,7 +199,8 @@ describe('the status lines', () => {
     expect(statusKeyAt(2200)).toBe('analyze.status2');
     expect(statusKeyAt(2200 * 6)).toBe('analyze.status7');
     expect(statusKeyAt(2200 * 6 - 1)).toBe('analyze.status6');
-    expect(statusKeyAt(10 * 60_000)).toBe('analyze.status7');
+    expect(statusKeyAt(2200 * 7)).toBe('analyze.status1');
+    expect(statusKeyAt(2200 * 15)).toBe('analyze.status2');
     expect(statusKeyAt(-5)).toBe('analyze.status1');
     expect(STATUS_KEYS.length).toBe(7);
   });

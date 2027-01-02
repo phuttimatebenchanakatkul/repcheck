@@ -20,8 +20,9 @@ const mockVideo = { listener: null as null | ((e: { status: string }) => void) }
 
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => mockAuth }));
-jest.mock('expo-router', () => ({ useFocusEffect: () => undefined, useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: '7' }) }));
-jest.mock('@/ui/videos', () => ({ chooseVideo: jest.fn() }));
+jest.mock('expo-router', () => ({ useFocusEffect: () => undefined, useIsFocused: () => true, useRouter: () => mockRouter, useLocalSearchParams: () => ({ id: '7' }) }));
+jest.mock('@/ui/videos', () => ({ MAX_RECORD_SECONDS: 65, chooseVideo: async () => ({ kind: 'video', video: { uri: 'file:///set.mov' } }) }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-camera', () => ({ CameraView: () => null, useCameraPermissions: () => [{ granted: true }, jest.fn()] }));
 jest.mock('expo-video', () => {
   const { View } = require('react-native');
@@ -33,6 +34,8 @@ const entry = (id: number, score: number | null) => ({ id, exercise_label: `Lift
 const detail = (over: Record<string, unknown> = {}) => ({ ok: true, id: 7, exercise_label: 'Deadlift', overall_score: 66, stretch_score: 1, squeeze_score: 2, favored: null, reps: 6, sections: [], created_at: new Date().toISOString(), video_url: null, ...over });
 const flat = (node: { props: { style?: unknown } }) => Object.assign({}, ...[node.props.style].flat(5).filter(Boolean)) as Record<string, unknown>;
 const spinner = () => screen.queryByTestId('loading');
+/** The exercise is chosen beside the video, so the tests that open the picker attach one first. */
+const attach = async () => fireEvent.press(await screen.findByRole('button', { name: 'Choose a video' }));
 const never = () => new Promise<never>(() => undefined);
 
 beforeEach(() => {
@@ -75,6 +78,7 @@ describe('the exercise sheet', () => {
         <AnalyzeScreen />
       </h.Provider>,
     );
+    await attach();
     return h;
   }
 
@@ -100,6 +104,7 @@ describe('the exercise sheet', () => {
         <AnalyzeScreen />
       </h.Provider>,
     );
+    await attach();
     await fireEvent.press(await screen.findByRole('button', { name: /Change/ }));
     await screen.findByText('Favorites');
     for (let i = 1; i <= 8; i++) expect(screen.getAllByRole('button', { name: `Lift ${i}` }).length).toBeGreaterThan(0);
@@ -124,6 +129,7 @@ describe('the exercise sheet', () => {
         <AnalyzeScreen />
       </h.Provider>,
     );
+    await attach();
     await fireEvent.press(await screen.findByRole('button', { name: 'Choose an exercise' }));
     await screen.findByText('Suggested');
     expect(screen.queryByText('Recent')).toBeNull();
