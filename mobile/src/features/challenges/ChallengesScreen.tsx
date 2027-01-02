@@ -9,6 +9,7 @@ import { useSocialChanged } from '@/features/social/queries';
 import { useTranslation } from '@/i18n';
 import { DEFAULT_SCOPE, isPodium, othersOnBoard, repGap, type LeaderboardScope } from '@/logic/challenges';
 import { localeFor } from '@/logic/units';
+import { MascotEmpty } from '@/ui/Mascot';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { useTheme } from '@/ui/theme';
@@ -154,18 +155,7 @@ export default function ChallengesScreen() {
               />
             ))}
             {!mine && others.length === 0 ? (
-              <View style={{ alignItems: 'center', gap: 4, paddingTop: 22, paddingBottom: 18 }}>
-                <View accessibilityElementsHidden importantForAccessibility="no" style={{ alignItems: 'center', marginBottom: 14 }}>
-                  <Text style={{ fontSize: 44, lineHeight: 50 }}>👻</Text>
-                  <View style={{ marginTop: -8, minWidth: 58, height: 24, borderRadius: 6, borderWidth: 2, borderColor: colors.textSecondary, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text secondary style={{ fontSize: 12, fontWeight: '800' }}>1</Text>
-                  </View>
-                </View>
-                <Text style={{ fontSize: 15, fontWeight: '700' }}>{t('challenges.emptyTitle')}</Text>
-                <Text secondary style={{ fontSize: 13 }}>
-                  {t('challenges.emptySub')}
-                </Text>
-              </View>
+              <MascotEmpty pose="podium" surface={colors.card} title={t('challenges.emptyTitle')} sub={t('challenges.emptySub')} />
             ) : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 4, paddingTop: 12 }}>
               <Text secondary testID="board-foot" style={{ fontSize: 11.5 }}>

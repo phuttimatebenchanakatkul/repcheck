@@ -9,6 +9,7 @@ import type { Gemini, GeminiFile, GenerateRequest } from "../_shared/gemini.ts";
 import { AuthAdmin, Storage, type Transport } from "../_shared/supabaseAdmin.ts";
 import type { Db, Params, Row, Tx } from "../_shared/db.ts";
 import { fromEnv, issuer, type Settings } from "../_shared/settings.ts";
+import { RevenueCat } from "../_shared/membership.ts";
 import { buildRouter } from "../api/router.ts";
 
 export const PROJECT = "https://abcdefgh.supabase.co";
@@ -145,6 +146,7 @@ export function services(db: Db = new FakeDb(), env: Record<string, string> = {}
     authAdmin: new AuthAdmin(PROJECT, "service-key", transport),
     gemini,
     food: food ?? new FoodLookup(() => Promise.reject(new Error("no network in tests")), s.fatsecret),
+    revenuecat: s.revenuecatSecretKey ? new RevenueCat(s.revenuecatSecretKey, transport) : null,
     background: (work) => void collected.push(work),
     sweep: false,
     collected,

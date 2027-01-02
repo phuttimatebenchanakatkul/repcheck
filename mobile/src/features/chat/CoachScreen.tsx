@@ -1,9 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SafeAreaView as TabSafeAreaView } from 'react-native-screens/experimental';
 
 import { getApi } from '@/api';
 import { useActions, useCoachThread } from '@/data/hooks';
@@ -42,8 +41,6 @@ export default function CoachScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
-      {/* iOS draws the tab bar over the screen, and the root safe-area insets do not include it: this one does, so the message box stays above the bar. Android's tabs already leave room. */}
-      <TabSafeAreaView testID="above-tab-bar" edges={{ bottom: Platform.OS === 'ios' }}>
         <View style={{ flex: 1, padding: space.sm, gap: space.sm }}>
           <OfflineBanner />
           <ChatView
@@ -90,7 +87,6 @@ export default function CoachScreen() {
             }
           />
         </View>
-      </TabSafeAreaView>
     </SafeAreaView>
   );
 }

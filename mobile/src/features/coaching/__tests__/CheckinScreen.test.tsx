@@ -7,15 +7,18 @@ import { USER, dataHarness, nutritionRow } from '@/testing/dataHarness';
 
 import CheckinScreen from '../CheckinScreen';
 
-const mockApi = { weeklyAdjustment: jest.fn(), uploadCheckinPhoto: jest.fn() };
+const mockApi = { weeklyAdjustment: jest.fn(), uploadCheckinPhoto: jest.fn(), membership: jest.fn() };
 const mockRouter = { back: jest.fn(), replace: jest.fn(), push: jest.fn() };
 const mockPhotos = { takePhoto: jest.fn(), choosePhoto: jest.fn() };
 
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ state: { status: 'ready', profile: { id: 'user-1', ai_consent: true } }, refreshProfile: jest.fn() }) }));
 jest.mock('@/ui/photos', () => ({ takePhoto: (...a: unknown[]) => mockPhotos.takePhoto(...a), choosePhoto: (...a: unknown[]) => mockPhotos.choosePhoto(...a) }));
 
 const TODAY = toIsoDate(new Date());
+const FREE = { pro: false, proUntil: null, productId: null, store: null, willRenew: false };
+const PRO = { ...FREE, pro: true };
 const day = (back: number) => addDays(TODAY, -back);
 const PHOTO = { kind: 'photo', image: { uri: 'file:///me.jpg', name: 'me.jpg', mimeType: 'image/jpeg' } };
 const ADJUSTMENT = { calories: 1950, protein: 150, fat: 62, carbs: 198, delta: -80, reason: 'Your weight is not moving, so eat a little less.' };
@@ -57,10 +60,28 @@ const settle = async (h: ReturnType<typeof dataHarness>) => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockApi.membership.mockResolvedValue(PRO);
   mockApi.weeklyAdjustment.mockResolvedValue(ADJUSTMENT);
   mockApi.uploadCheckinPhoto.mockImplementation(async (_image: unknown, angle: string) => (angle === 'front' ? 11 : 12));
   mockPhotos.takePhoto.mockResolvedValue(PHOTO);
   mockPhotos.choosePhoto.mockResolvedValue(PHOTO);
+});
+
+describe('the free plan', () => {
+  it('shows the way to Pro instead of the check-in, and sends nothing', async () => {
+    mockApi.membership.mockResolvedValue(FREE);
+    await open();
+    await press('See RepCheck Pro');
+    expect(mockRouter.push).toHaveBeenCalledWith('/pro');
+    expect(screen.queryByRole('button', { name: 'Complete check-in' })).toBeNull();
+    expect(mockApi.weeklyAdjustment).not.toHaveBeenCalled();
+  });
+
+  it('a membership that cannot be read locks nothing: the server decides', async () => {
+    mockApi.membership.mockRejectedValue(new ApiError('offline', 0, {}));
+    await open();
+    expect(await screen.findByRole('button', { name: 'Complete check-in' })).toBeOnTheScreen();
+  });
 });
 
 describe('when it is not time', () => {

@@ -9,9 +9,19 @@ import { USER, dataHarness } from '@/testing/dataHarness';
 
 import HyroxScreen from '../HyroxScreen';
 
-const mockApi = { submitHyroxResult: jest.fn(), hyroxLeaderboard: jest.fn(), analyzeHyroxRace: jest.fn(), setAiConsent: jest.fn(), blockAccount: jest.fn(), reportAccount: jest.fn() };
+const mockApi = { submitHyroxResult: jest.fn(), hyroxLeaderboard: jest.fn(), analyzeHyroxRace: jest.fn(), setAiConsent: jest.fn(), blockAccount: jest.fn(), reportAccount: jest.fn(), membership: jest.fn() };
 const mockAuth = { consented: false, refresh: jest.fn(async () => undefined) };
 
+const mockPush = jest.fn();
+let mockTabPress = () => {};
+const mockNavigation = {
+  isFocused: () => true,
+  addListener: (_event: string, listener: () => void) => {
+    mockTabPress = listener;
+    return () => {};
+  },
+};
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useNavigation: () => mockNavigation }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'dismiss' })) }));
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('@/auth/AuthProvider', () => ({
@@ -96,6 +106,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   jest.setSystemTime(new Date('2026-10-27T08:00:00.000Z'));
   jest.clearAllMocks();
+  mockApi.membership.mockResolvedValue({ pro: true, proUntil: null, productId: null, store: null, willRenew: false });
   mockApi.submitHyroxResult.mockResolvedValue(true);
   mockAuth.consented = false;
   mockApi.hyroxLeaderboard.mockResolvedValue(BOARD);
@@ -162,10 +173,11 @@ describe('setting up a race', () => {
     expect(screen.getByRole('button', { name: 'Start race' }).props.accessibilityState.disabled).toBeFalsy();
   });
 
-  it('Back returns to the first screen', async () => {
+  it('has no Back button: tapping the HYROX tab again returns to the first screen', async () => {
     await open();
     await press('Start race');
-    await press('Back');
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    await act(async () => mockTabPress());
     expect(await screen.findByTestId('hero-title')).toBeOnTheScreen();
   });
 
@@ -1414,5 +1426,21 @@ describe('a race built by hand', () => {
     await press('Personal bests');
     expect(await screen.findByTestId('pb-empty')).toBeOnTheScreen();
     expect(within(screen.getByTestId('history-c')).getByText('Custom Race')).toBeOnTheScreen();
+  });
+});
+
+describe('the free plan', () => {
+  beforeEach(() => {
+    mockApi.membership.mockResolvedValue({ pro: false, proUntil: null, productId: null, store: null, willRenew: false });
+  });
+
+  it('offers Pro in place of starting a race, and keeps the saved races', async () => {
+    const h = dataHarness();
+    h.db.seed('hyrox_races', [raceRow('a', 4200)]);
+    await open(h);
+    await press('See RepCheck Pro');
+    expect(mockPush).toHaveBeenCalledWith('/pro');
+    expect(screen.queryByRole('button', { name: 'Start race' })).toBeNull();
+    expect(screen.getByTestId('race-count')).toHaveTextContent('🏁 1 race');
   });
 });

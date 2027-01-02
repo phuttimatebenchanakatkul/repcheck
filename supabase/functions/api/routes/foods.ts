@@ -9,7 +9,7 @@ import { analyzeFoodPhoto, FoodAnalysisError } from "../../_shared/foodPhoto.ts"
 import { LookupError, ProductNotFound } from "../../_shared/foodLookup.ts";
 import * as foods from "../../_shared/foods.ts";
 import { fail, json, jsonBody, readFormBounded } from "../../_shared/http.ts";
-import { friendlyWait, RATE_LIMITS, release, reserveUse, track } from "../../_shared/limits.ts";
+import { friendlyWait, release, reserveUse, track } from "../../_shared/limits.ts";
 import { inspectImage, MAX_PHOTO_BYTES, PhotoRejected } from "../../_shared/photos.ts";
 import { cleanText } from "../../_shared/rows.ts";
 import type { Context } from "../../_shared/app.ts";
@@ -58,7 +58,8 @@ export function register(router: Router): void {
     if (!reservation.allowed) {
       return json({
         ok: false,
-        error: `You've used your ${RATE_LIMITS[FEATURE][0]} food scans for today — try again in ${friendlyWait(reservation.retryAfter)}.`,
+        error: `You've used your ${reservation.uses} food scans for today — try again in ${friendlyWait(reservation.retryAfter)}.`,
+        upgrade: !reservation.pro,
       }, 429, { "Retry-After": String(reservation.retryAfter) });
     }
     let result;

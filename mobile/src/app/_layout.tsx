@@ -11,6 +11,7 @@ import { restoreLanguage } from '@/i18n/storage';
 import { CACHE_MAX_AGE_MS, persister, queryClient } from '@/store';
 import { RemindersScheduler } from '@/features/settings/RemindersScheduler';
 import { SettingsApplier } from '@/features/settings/SettingsApplier';
+import { MembershipSync } from '@/features/membership/MembershipSync';
 import { SyncManager } from '@/store/SyncManager';
 import { interFonts } from '@/ui/fonts';
 import { useTheme } from '@/ui/theme';
@@ -42,6 +43,7 @@ function Gate() {
     <>
     {status === 'ready' ? <SettingsApplier /> : null}
     {status === 'ready' ? <RemindersScheduler /> : null}
+    {status === 'ready' ? <MembershipSync /> : null}
     <Stack screenOptions={{ headerShown: false, headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTitleStyle: { fontFamily: 'Inter_800ExtraBold', fontSize: 17, color: colors.text }, headerTintColor: colors.link }}>
       <Stack.Screen name="legal/[page]" />
       <Stack.Protected guard={status === 'signed-out'}>
@@ -63,7 +65,7 @@ function Gate() {
         <Stack.Screen name="analysis" options={{ headerShown: false, title: t('app.analyze.resultTitle') }} />
         <Stack.Screen name="coaching-wizard" options={{ headerShown: true, title: t('coaching.title') }} />
         <Stack.Screen name="settings" options={{ headerShown: true, title: t('nav.settings') }} />
-        <Stack.Screen name="hyrox" options={{ headerShown: true, title: t('nav.hyrox') }} />
+        <Stack.Screen name="pro" options={{ headerShown: true, title: t('app.pro.title') }} />
         <Stack.Screen name="challenges" options={{ headerShown: true, title: t('page.challenges.heading') }} />
         <Stack.Screen name="friends" options={{ headerShown: true, title: t('nav.friends') }} />
         <Stack.Screen name="checkin" options={{ headerShown: true, title: t('coaching.checkin.title') }} />

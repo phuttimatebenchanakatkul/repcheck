@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, TextInput, View } from 'react-native';
 
 import { ApiError, getApi } from '@/api';
+import { UpgradeLink } from '@/features/membership/ProLock';
 import { useAuth } from '@/auth/AuthProvider';
 import { useActions, useCustomExercises, useDataContext } from '@/data/hooks';
 import { useTranslation } from '@/i18n';
@@ -49,7 +50,7 @@ type Stage =
   | { kind: 'picker'; day: string; target: 'wizard' | 'plan'; back: 'view' | 'review' | 'type' }
   | { kind: 'working' }
   | { kind: 'consent' }
-  | { kind: 'error'; message: string; back: Stage['kind'] }
+  | { kind: 'error'; message: string; back: Stage['kind']; upgrade?: boolean }
   | { kind: 'review' };
 
 const SPLIT_TITLES: Record<SplitType, 'workouts.split.ppl' | 'workouts.split.upperLower' | 'workouts.split.fullBody' | 'workouts.split.broSplit' | 'workouts.split.custom'> = {
@@ -153,7 +154,7 @@ function PlanBody({ saved, onSave, onClose }: { saved: SplitPlan | null; onSave:
       go({ kind: 'review' });
     } catch (e) {
       if (e instanceof ApiError && e.needsAiConsent) go({ kind: 'consent' });
-      else go({ kind: 'error', message: e instanceof ApiError ? e.message : t('workouts.wizard.errorBody'), back: isSelfBuilt(w) ? 'type' : 'days' });
+      else go({ kind: 'error', message: e instanceof ApiError ? e.message : t('workouts.wizard.errorBody'), back: isSelfBuilt(w) ? 'type' : 'days', upgrade: e instanceof ApiError && e.body.upgrade === true });
     }
   };
 
@@ -163,7 +164,7 @@ function PlanBody({ saved, onSave, onClose }: { saved: SplitPlan | null; onSave:
       await getApi().setAiConsent(true);
       await refreshProfile();
     } catch (e) {
-      return go({ kind: 'error', message: e instanceof ApiError ? e.message : t('workouts.wizard.errorBody'), back: 'days' });
+      return go({ kind: 'error', message: e instanceof ApiError ? e.message : t('workouts.wizard.errorBody'), back: 'days', upgrade: e instanceof ApiError && e.body.upgrade === true });
     }
     await generate(wizard, true);
   };
@@ -345,6 +346,7 @@ function PlanBody({ saved, onSave, onClose }: { saved: SplitPlan | null; onSave:
       return (
         <View style={{ gap: space.md }}>
           <ErrorText>{stage.message}</ErrorText>
+          {stage.upgrade ? <UpgradeLink onOpen={onClose} /> : null}
           <Button title={t('common.back')} onPress={() => go({ kind: back } as Stage)} />
         </View>
       );

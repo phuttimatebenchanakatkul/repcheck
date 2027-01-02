@@ -1,15 +1,19 @@
-import { useState } from 'react';
+import { useNavigation } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { setRacing } from '@/store/racing';
+import { TopBar } from '@/ui/TopBar';
 import { getApi } from '@/api';
 import { useActions, useCoachingProfile, useHyroxPrefs, useHyroxRaces, useSettings } from '@/data/hooks';
+import { ProLock } from '@/features/membership/ProLock';
+import { useMembership } from '@/features/membership/useMembership';
 import { useTranslation } from '@/i18n';
 import { useTheme } from '@/ui/theme';
 import { NO_PRACTICE, STATIONS, defaultCustomRace, finishedCustomRace, type CustomBlock, STATION_KEYS, allPersonalBests, finishedRace, formatClock, laneOrDefault, leaderboardResult, profileGender, type Category, type Format, type Gender, type Practice, type Race, type Split, practiceAfter } from '@/logic/hyrox';
 import { newId } from '@/logic/ids';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { OfflineBanner } from '@/ui/OfflineBanner';
-import { Row } from '@/ui/widgets';
 import { space } from '@/ui/tokens';
 
 import { CustomBuilder } from './CustomBuilder';
@@ -17,7 +21,7 @@ import { FinishedView } from './FinishedView';
 import { HistoryView } from './HistoryView';
 import { LaneCard } from './LaneCard';
 import { LeaderboardCard } from './LeaderboardCard';
-import { RaceSetup, type Setup } from './RaceSetup';
+import { Choice, RaceSetup, type Setup } from './RaceSetup';
 import { RunningRace } from './RunningRace';
 import { StationIcon } from './StationIcon';
 import { StationInfoSheet } from './StationInfoSheet';
@@ -26,7 +30,7 @@ import { comboLabel } from './labels';
 type Page = 'home' | 'setup' | 'running' | 'finished' | 'history' | 'leaderboard';
 
 /** The first screen: your fastest time (or an invitation), the eight stations, and the way in to a race. */
-function Hero({ races, onStart, onHistory, onInfo }: { races: readonly Race[]; onStart: () => void; onHistory: () => void; onInfo: (station: string) => void }) {
+function Hero({ races, locked, onStart, onHistory, onInfo }: { races: readonly Race[]; locked: boolean; onStart: () => void; onHistory: () => void; onInfo: (station: string) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const best = allPersonalBests(races)[0] ?? null;
@@ -83,7 +87,7 @@ function Hero({ races, onStart, onHistory, onInfo }: { races: readonly Race[]; o
         ))}
       </View>
       <Text secondary style={{ fontSize: 11, textAlign: 'center' }}>{t('hyrox.hero.tapHint')}</Text>
-      <Button height={43} labelSize={14} title={t('hyrox.startRace')} onPress={onStart} />
+      {locked ? <ProLock message="app.pro.locked.hyrox" /> : <Button height={43} labelSize={14} title={t('hyrox.startRace')} onPress={onStart} />}
       <Button tone="plain" height={44} labelSize={13} title={t('hyrox.viewPersonalBests')} onPress={onHistory} muted />
     </Card>
   );
@@ -101,6 +105,7 @@ export default function HyroxScreen() {
   const races = useHyroxRaces();
   const prefs = useHyroxPrefs();
   const coaching = useCoachingProfile();
+  const { isFree } = useMembership();
   const [view, setView] = useState<Page>('home');
   const [setup, setSetup] = useState<Setup>({ category: null, format: null, gender: null, scale: 'full' });
   const [finished, setFinished] = useState<Race | null>(null);
@@ -170,6 +175,22 @@ export default function HyroxScreen() {
     setSetup(next);
   };
 
+  // Tapping the HYROX tab again goes back to its first screen. A race on the clock is never dropped that way.
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener('tabPress' as never, () => {
+        if (navigation.isFocused()) setView((current) => (current === 'running' ? current : 'home'));
+      }),
+    [navigation],
+  );
+
+  const running = view === 'running';
+  useEffect(() => {
+    setRacing(running);
+    return () => setRacing(false);
+  }, [running]);
+
   const reset = () => {
     setSetup({ category: null, format: null, gender: null, scale: 'full' });
     setPractice(NO_PRACTICE);
@@ -179,6 +200,7 @@ export default function HyroxScreen() {
 
   return (
     <Screen>
+      {view === 'home' ? <TopBar title={t('nav.hyrox')} /> : null}
       <OfflineBanner />
       {races.isLoading ? (
         <ActivityIndicator />
@@ -186,27 +208,19 @@ export default function HyroxScreen() {
         <>
           {view === 'home' ? (
             <>
-              <Hero races={races.data} onStart={() => setView('setup')} onHistory={() => setView('history')} onInfo={setInfo} />
+              <Hero races={races.data} locked={isFree} onStart={() => setView('setup')} onHistory={() => setView('history')} onInfo={setInfo} />
               <LeaderboardCard gender={boardGender} onGender={chooseBoardGender} />
             </>
           ) : null}
 
           {view === 'setup' ? (
             <>
-              <Button tone="plain" title={t('common.back')} onPress={() => setView('home')} />
               <Text variant="title" accessibilityRole="header">
                 {t('hyrox.setupSheet.title')}
               </Text>
               <Text variant="label">{t('hyrox.step.raceType')}</Text>
               {(['standard', 'custom'] as const).map((id) => (
-                <Row key={id} onPress={() => setRaceType(id)} label={t(`hyrox.raceType.${id}.title`)} selected={raceType === id}>
-                  <View style={{ flex: 1 }}>
-                    <Text variant="rowTitle">{t(`hyrox.raceType.${id}.title`)}</Text>
-                    <Text variant="caption" secondary>
-                      {t(`hyrox.raceType.${id}.sub`)}
-                    </Text>
-                  </View>
-                </Row>
+                <Choice key={id} title={t(`hyrox.raceType.${id}.title`)} sub={t(`hyrox.raceType.${id}.sub`)} selected={raceType === id} onPress={() => setRaceType(id)} />
               ))}
               {raceType === 'standard' ? (
                 <RaceSetup setup={effective} onChange={changeSetup} practice={practice} onPractice={setPractice} needsGender={fromProfile === null} laneM={prefs.data.laneM} units={units} history={races.data} onStart={() => setView('running')} />

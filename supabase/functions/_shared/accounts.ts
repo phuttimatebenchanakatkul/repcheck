@@ -167,7 +167,7 @@ export async function purgeDue(
   db: Db,
   store: Storage,
   authAdmin: AuthAdmin,
-  options: { graceDays?: number; only?: readonly string[] | null } = {},
+  options: { graceDays?: number; only?: readonly string[] | null; revenuecat?: { remove(userId: string): Promise<void> } | null } = {},
 ): Promise<[string[], string[]]> {
   const only = options.only ?? null;
   const due = await db.transaction((tx) =>
@@ -183,6 +183,8 @@ export async function purgeDue(
     try {
       await purgeUser(db, store, authAdmin, String(id));
       purged.push(String(id));
+      // The purchase record is held by RevenueCat, not by us. Best-effort: the account here is already gone.
+      await options.revenuecat?.remove(String(id)).catch(() => console.error("could not erase account", id, "at RevenueCat"));
     } catch (e) {
       if (!(e instanceof PurgeIncomplete || e instanceof SupabaseError)) throw e;
       console.error("could not purge account", id, "; it will be retried");

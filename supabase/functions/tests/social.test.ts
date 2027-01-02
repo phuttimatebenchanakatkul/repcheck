@@ -547,12 +547,17 @@ Deno.test("GET /api/leaderboard: scope, limit and the caller's rank", async () =
 
 Deno.test("POST /api/hyrox/results: a good one is stored; a bad one says why", async () => {
   const headers = await bearer();
-  const db = withProfile({ "count(*) as n from public.hyrox_results": [{ n: "0" }], "insert into public.hyrox_results": [{ id: 8 }] });
+  const pro = { "from public.memberships": [{ pro: 1 }] };
+  const free = withProfile({ "insert into public.hyrox_results": [{ id: 8 }] });
+  const locked = await app(free)("/api/hyrox/results", { method: "POST", headers, json: { gender: "men", category: "open", format: "singles", total_seconds: 3700 } });
+  assertEquals([locked.status, (await locked.json()).pro_required], [402, true]);
+  assert(!free.calls.some((c) => c.sql.includes("insert into")), "a free account puts nothing on the board");
+  const db = withProfile({ ...pro, "count(*) as n from public.hyrox_results": [{ n: "0" }], "insert into public.hyrox_results": [{ id: 8 }] });
   const ok = await app(db)("/api/hyrox/results", { method: "POST", headers, json: { gender: "men", category: "open", format: "singles", total_seconds: 3700 } });
   assertEquals([ok.status, await ok.json()], [200, { ok: true, id: 8 }]);
-  const bad = await app(withProfile())("/api/hyrox/results", { method: "POST", headers, json: { gender: "men", category: "open", format: "singles", total_seconds: 100 } });
+  const bad = await app(withProfile(pro))("/api/hyrox/results", { method: "POST", headers, json: { gender: "men", category: "open", format: "singles", total_seconds: 100 } });
   assertEquals([bad.status, (await bad.json()).error], [400, "That time isn't a plausible race finish."]);
-  const full = await app(withProfile({ "count(*)": [{ n: "500" }] }))("/api/hyrox/results", { method: "POST", headers, json: { gender: "men", category: "open", format: "singles", total_seconds: 3700 } });
+  const full = await app(withProfile({ ...pro, "count(*)": [{ n: "500" }] }))("/api/hyrox/results", { method: "POST", headers, json: { gender: "men", category: "open", format: "singles", total_seconds: 3700 } });
   assertEquals(full.status, 429);
 });
 

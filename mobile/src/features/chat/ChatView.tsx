@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
 
+import { UpgradeLink } from '@/features/membership/ProLock';
 import { useTranslation } from '@/i18n';
 import { MAX_MESSAGE_CHARS, chatBlocks, formatCountdown, type ChatTurn, type ReportFeature } from '@/logic/chat';
 import { AiConsent } from '@/ui/AiConsent';
@@ -126,6 +127,7 @@ export function ChatView({
                 </Text>
               </View>
             ) : null}
+            {session.notice && session.upgrade ? <UpgradeLink /> : null}
           </ScrollView>
         ) : (
           // Nothing said yet: the greeting sits in the middle of all the open space, the starter questions below it.
@@ -139,6 +141,7 @@ export function ChatView({
                 </Text>
               </View>
             ) : null}
+            {session.notice && session.upgrade ? <UpgradeLink /> : null}
           </ScrollView>
         )}
 

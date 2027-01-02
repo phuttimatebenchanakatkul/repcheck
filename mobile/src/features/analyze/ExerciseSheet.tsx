@@ -4,6 +4,8 @@ import { View } from 'react-native';
 import { useExerciseFavorites, useCustomExercises } from '@/data/hooks';
 import { useTranslation } from '@/i18n';
 import { defaultSuggestions, exerciseByName, searchExercises } from '@/logic/workouts';
+import { MascotEmpty } from '@/ui/Mascot';
+import { useTheme } from '@/ui/theme';
 import { Text } from '@/ui/components';
 import { ExerciseIcon } from '@/ui/pictures';
 import { space } from '@/ui/tokens';
@@ -17,6 +19,7 @@ const SECTION_LIMIT = 8;
  */
 export function ExerciseSheet({ visible, recent, onPick, onClose }: { visible: boolean; recent: readonly string[]; onPick: (name: string) => void; onClose: () => void }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const favorites = useExerciseFavorites().data;
   const custom = useCustomExercises().data;
@@ -57,9 +60,7 @@ export function ExerciseSheet({ visible, recent, onPick, onClose }: { visible: b
         results.length > 0 ? (
           <InsetList>{results.map((name) => row(name, name))}</InsetList>
         ) : (
-          <Text variant="body" secondary>
-            {t('analyze.noMatch', { query: typed })}
-          </Text>
+          <MascotEmpty pose="lift" inSheet surface={colors.card} title={t('analyze.noMatch', { query: '{query}' })} query={typed} />
         )
       ) : (
         sections.map((section) => (

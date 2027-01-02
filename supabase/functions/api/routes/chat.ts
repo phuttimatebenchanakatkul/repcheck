@@ -23,7 +23,7 @@ async function chat(ctx: Context, kind: ChatKind, usageEvent: string): Promise<R
   const [message, history, context] = cleaned;
 
   const reservation = await reserveUse(services.db, services.settings, identity, FEATURE);
-  if (!reservation.allowed) return json(limitedReply(reservation.retryAfter)); // a normal-looking reply, not an error
+  if (!reservation.allowed) return json(limitedReply(reservation.retryAfter, reservation.uses, !reservation.pro)); // a normal-looking reply, not an error
   let result;
   try {
     result = await askChat(services.gemini, kind, message, history, context);

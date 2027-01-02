@@ -11,7 +11,7 @@ import { USER, dataHarness } from '@/testing/dataHarness';
 
 import SettingsScreen from '../SettingsScreen';
 
-const mockApi = { rename: jest.fn(), setAiConsent: jest.fn(), scheduleDeletion: jest.fn(), restoreAccount: jest.fn(), blockedAccounts: jest.fn(), unblockAccount: jest.fn() };
+const mockApi = { rename: jest.fn(), setAiConsent: jest.fn(), scheduleDeletion: jest.fn(), restoreAccount: jest.fn(), blockedAccounts: jest.fn(), unblockAccount: jest.fn(), membership: jest.fn() };
 const mockSignOut = jest.fn();
 const mockRefresh = jest.fn(async () => undefined);
 const mockAuth: { state: Record<string, unknown> } = { state: {} };
@@ -54,6 +54,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   setLanguage('en');
   mockAuth.state = signedIn();
+  mockApi.membership.mockResolvedValue({ pro: false, proUntil: null, productId: null, store: null, willRenew: false });
   mockApi.rename.mockResolvedValue(undefined);
   mockApi.setAiConsent.mockResolvedValue(true);
   mockApi.scheduleDeletion.mockResolvedValue({ deleted_at: '2026-10-27T00:00:00+00:00', due_at: '2026-11-26', grace_days: 30 });
@@ -499,5 +500,23 @@ describe('reminders', () => {
     await waitFor(() => expect(screen.getByTestId('reminders-state')).toHaveTextContent('Off'));
     expect(remindersAreOn()).toBe(false);
     expect(await AsyncStorage.getItem('repcheck_reminders')).toBe('off');
+  });
+});
+
+describe('membership', () => {
+  it('a free account is offered Pro, with no word about cancelling', async () => {
+    await open();
+    expect(screen.getByText("You're on the Free plan.")).toBeOnTheScreen();
+    expect(screen.queryByText(/does not cancel your subscription/)).toBeNull();
+    await press('See RepCheck Pro');
+    expect(mockPush).toHaveBeenCalledWith('/pro');
+  });
+
+  it('a Pro account can manage it, and is told deleting does not cancel the subscription', async () => {
+    mockApi.membership.mockResolvedValue({ pro: true, proUntil: null, productId: null, store: null, willRenew: true });
+    await open();
+    expect(await screen.findByText('You have RepCheck Pro.')).toBeOnTheScreen();
+    expect(screen.getByText(/does not cancel your subscription/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Manage subscription' })).toBeOnTheScreen();
   });
 });

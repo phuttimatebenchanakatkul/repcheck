@@ -5,6 +5,7 @@ import { Alert, Appearance, Pressable, TextInput, View } from 'react-native';
 import { ApiError, getApi } from '@/api';
 import { useAuth } from '@/auth/AuthProvider';
 import { signOut } from '@/auth/actions';
+import { useMembership } from '@/features/membership/useMembership';
 import { useActions, useCoachingProfile, useSettings } from '@/data/hooks';
 import { shownMessage, useBlockedAccounts, useSocialChanged } from '@/features/social/queries';
 import { useTranslation } from '@/i18n';
@@ -60,6 +61,18 @@ function ToggleRow({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
+
+/** Free or Pro, and the way to the membership screen (buy, restore, manage). */
+function MembershipSection() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { isPro } = useMembership();
+  return (
+    <Section title={t('app.pro.settings.title')} sub={t(isPro ? 'app.pro.active' : 'app.pro.settings.free')}>
+      <Button tone={isPro ? 'plain' : 'primary'} title={t(isPro ? 'app.pro.manage' : 'app.pro.see')} onPress={() => router.push('/pro')} />
+    </Section>
+  );
+}
 
 /** Your name, and the email it is under (managed by Apple or Google when you signed in with one). */
 function AccountSection() {
@@ -283,6 +296,7 @@ function DeleteSection() {
   const { colors } = useTheme();
   const { state, refreshProfile } = useAuth();
   const due = state.status === 'ready' ? state.profile.due_at : null;
+  const { isPro } = useMembership();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
@@ -323,6 +337,7 @@ function DeleteSection() {
           <Text variant="caption" secondary>
             {t('settings.danger.what')}
           </Text>
+          {isPro ? <ErrorText>{t('app.pro.deleteWarning')}</ErrorText> : null}
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: busy, busy }}
@@ -412,6 +427,7 @@ export default function SettingsScreen() {
     <Screen>
       <OfflineBanner />
       <AccountSection />
+      <MembershipSection />
       <CoachingSection />
       <PreferencesSections />
       <AiSection />

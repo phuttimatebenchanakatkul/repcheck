@@ -9,6 +9,7 @@ import { hasConsent } from "../../_shared/consent.ts";
 import type { Image } from "../../_shared/gemini.ts";
 import { fail, json, jsonBody } from "../../_shared/http.ts";
 import { release, reserveUse, track } from "../../_shared/limits.ts";
+import { needPro } from "../../_shared/membership.ts";
 import { SupabaseError } from "../../_shared/supabaseAdmin.ts";
 
 const PHOTO_BUCKET = "progress-photos";
@@ -36,6 +37,8 @@ export function register(router: Router): void {
    *  a check-in the person just spent time on is never lost to an AI hiccup. */
   router.post("/api/coaching/weekly-adjustment", async ({ request, services, identity }) => {
     const userId = identity.id;
+    const locked = await needPro(services.db, userId, "The weekly check-in");
+    if (locked) return locked;
     const payload = await jsonBody(request);
     const [profile, error] = validateProfile(payload);
     if (error !== null) return fail(error, 400);

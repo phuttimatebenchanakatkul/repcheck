@@ -2,6 +2,27 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.72.0.0] - 2027-01-01
+
+### Added
+
+- On the HYROX race setup screen the chosen options are filled black (white in dark theme), and the Back button is gone: tap the HYROX tab again.
+- HYROX has its own tab in the bottom bar, with the same header as the other tabs. The bar is now the app's own (Apple's holds five tabs): it
+  follows the light or dark theme, and the selected tab is a black pill on light and a white one on dark.
+- **RepCheck Pro in the iPhone app.** A monthly or yearly subscription, bought and restored through Apple (via RevenueCat), with its own screen under
+  Settings. Pro raises the daily AI limits to a fair-use ceiling and includes weekly check-ins, the HYROX simulator and race analysis.
+  This needs a new TestFlight build, the products in App Store Connect and the server changes deployed before anyone can buy it.
+- The subscription library is pinned to react-native-purchases 11.1.1: newer releases need iOS pods that never reached CocoaPods, which
+  stopped taking releases in December 2026, so the iOS build failed.
+- A free account that hits a daily limit now gets a bottom sheet offering RepCheck Pro.
+- The app shows the website's ghost on searches with no match (foods and exercises) and on empty HYROX and challenge boards.
+
+### Changed
+
+- **Weekly check-ins and HYROX are now Pro only, enforced by the server.** Saved races stay readable. The free daily limits are unchanged.
+- The Terms, Privacy, Refund and Support pages describe the subscription and RevenueCat; the pricing page drops "Priority AI processing" and
+  notes the fair-use limit.
+
 ## [0.71.0.0] - 2027-01-01
 
 ### Changed

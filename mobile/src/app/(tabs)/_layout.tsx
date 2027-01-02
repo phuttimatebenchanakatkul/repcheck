@@ -1,49 +1,40 @@
 import { useSegments } from 'expo-router';
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 
 import { QuickActions } from '@/features/quick/QuickActions';
 import { Tour } from '@/features/tour/Tour';
+import { useRacing } from '@/store/racing';
 import { useTourOpen } from '@/store/tourPref';
 
 import { useTranslation } from '@/i18n';
+import { TabBar } from '@/ui/TabBar';
 import { useTheme } from '@/ui/theme';
 
-/** The five tabs, as the system's own tab bar (a real UITabBar on iOS). Labels follow the language. */
+/** The six tabs, under the app's own bar (ui/TabBar). Labels follow the language. */
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const segments = useSegments() as string[];
   // The coach's message box sits right above the tab bar, where the floating "+" would cover its send button.
-  const onCoach = (useSegments() as string[]).includes('coach');
+  const onCoach = segments.includes('coach');
+  // The same for the buttons of a race on the clock.
+  const racing = useRacing() && segments.includes('hyrox');
   // While the tour is pointing at one button, the floating "+" would be a second thing to tap.
   const touring = useTourOpen();
 
   return (
     <View style={{ flex: 1 }}>
-    <NativeTabs backgroundColor={colors.card} tintColor={colors.ink.green} labelStyle={{ color: colors.textSecondary, selected: { color: colors.ink.green } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>{t('nav.home')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="workouts">
-        <NativeTabs.Trigger.Label>{t('nav.workouts')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="dumbbell.fill" md="fitness_center" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="analyze">
-        <NativeTabs.Trigger.Label>{t('nav.analyze')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="video.fill" md="videocam" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="nutrition">
-        <NativeTabs.Trigger.Label>{t('nav.nutrition')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="fork.knife" md="restaurant" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="coach">
-        <NativeTabs.Trigger.Label>{t('nav.coach')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="bubble.left.fill" md="chat" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
-    {onCoach || touring ? null : <QuickActions />}
-    <Tour />
+      <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
+        <Tabs.Screen name="index" options={{ title: t('nav.home') }} />
+        <Tabs.Screen name="workouts" options={{ title: t('nav.workouts') }} />
+        <Tabs.Screen name="analyze" options={{ title: t('nav.analyze') }} />
+        <Tabs.Screen name="nutrition" options={{ title: t('nav.nutrition') }} />
+        <Tabs.Screen name="hyrox" options={{ title: t('nav.hyrox') }} />
+        <Tabs.Screen name="coach" options={{ title: t('nav.coach') }} />
+      </Tabs>
+      {onCoach || racing || touring ? null : <QuickActions />}
+      <Tour />
     </View>
   );
 }

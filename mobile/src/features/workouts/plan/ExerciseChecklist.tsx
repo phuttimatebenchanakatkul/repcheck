@@ -4,6 +4,7 @@ import { Alert, Pressable, TextInput, View } from 'react-native';
 import type { CustomExercise } from '@/api/endpoints';
 import { useTranslation } from '@/i18n';
 import { CATEGORIES, EXERCISES } from '@/logic/workouts';
+import { MascotEmpty } from '@/ui/Mascot';
 import { Button, ErrorText, Field, Text } from '@/ui/components';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
@@ -151,7 +152,7 @@ export function ExerciseChecklist({
       {q ? (
         <View style={{ gap: space.xs }}>
           {matches.map((exercise) => row(exercise, `match-${exercise}`))}
-          {matches.length === 0 && customShown.length === 0 && <Text variant="body" secondary>{t('workouts.search.noMatchTitle', { query: query.trim() })}</Text>}
+          {matches.length === 0 && customShown.length === 0 && <MascotEmpty pose="lift" inSheet surface={colors.card} title={t('workouts.search.noMatchTitle', { query: '{query}' })} query={query.trim()} sub={t('workouts.search.noMatchSub')} />}
         </View>
       ) : (
         CATEGORIES.map((category) => {

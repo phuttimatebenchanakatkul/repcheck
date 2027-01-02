@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 
 import type { PickedVideo } from '@/api/analyze';
+import { UpgradeLink } from '@/features/membership/ProLock';
 import { useTranslation } from '@/i18n';
 import { Card, ErrorText, Text } from '@/ui/components';
 import { ExerciseIcon } from '@/ui/pictures';
@@ -15,7 +16,7 @@ import { Player } from './ClipPlayer';
  * The website's review view: the set playing on a loop with "Retake" over it, the exercise, and the go button, all on one card.
  * A file the phone can't play shows its name in the black box instead; it can still be sent.
  */
-export function Review({ video, exercise, error, onRetake, onPick, onClear, onSubmit }: { video: PickedVideo; exercise: string | null; error: string | null; onRetake: () => void; onPick: () => void; onClear: () => void; onSubmit: () => void }) {
+export function Review({ video, exercise, error, upgrade, onRetake, onPick, onClear, onSubmit }: { video: PickedVideo; exercise: string | null; error: string | null; upgrade?: boolean; onRetake: () => void; onPick: () => void; onClear: () => void; onSubmit: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { height } = useWindowDimensions();
@@ -72,6 +73,7 @@ export function Review({ video, exercise, error, onRetake, onPick, onClear, onSu
       )}
 
       <ErrorText>{error}</ErrorText>
+      {upgrade ? <UpgradeLink /> : null}
 
       <Pressable accessibilityRole="button" accessibilityLabel={t('analyze.submit')} accessibilityState={{ disabled: !exercise }} disabled={!exercise} onPress={onSubmit} style={({ pressed }) => ({ opacity: !exercise ? 0.5 : pressed ? 0.85 : 1 })}>
         <LinearGradient {...gradients.cta} style={{ paddingVertical: 14, borderRadius: radius.pill, alignItems: 'center' }}>

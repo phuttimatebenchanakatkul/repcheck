@@ -6,6 +6,8 @@ import { ApiError, getApi } from '@/api';
 import type { PhotoAngle } from '@/api/coaching';
 import type { PickedImage } from '@/api/scan';
 import { useActions, useDayStatuses, useGoals, useNutritionRange, useSettings, useWeights } from '@/data/hooks';
+import { ProLock } from '@/features/membership/ProLock';
+import { useMembership } from '@/features/membership/useMembership';
 import { useTranslation, type TranslationKey } from '@/i18n';
 import { checkinRequest, cycleDay, goalReached, macroRows, weekDates, type Adjustment, type Targets } from '@/logic/checkin';
 import { addDays, parseIso, toIsoDate } from '@/logic/dates';
@@ -135,6 +137,7 @@ export default function CheckinScreen() {
   const today = toIsoDate(new Date());
   const days = weekDates(today);
   const status = useCheckinStatus(today);
+  const { isFree } = useMembership();
   const units = useSettings().data.units;
   const goals = useGoals().data;
   const weights = useWeights(addDays(today, -365), today);
@@ -147,6 +150,14 @@ export default function CheckinScreen() {
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
+  // A result already shown stays shown; otherwise a free account gets the way to Pro instead of the form.
+  if (isFree && !outcome) {
+    return (
+      <Screen>
+        <ProLock message="app.pro.locked.checkin" />
+      </Screen>
+    );
+  }
   if (status.loading) {
     return (
       <Screen>

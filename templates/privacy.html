@@ -21,7 +21,7 @@
   policy with no identifiable controller is itself a defect under both.
 -->
 <div class="policy-page">
-  <p class="policy-updated">Last updated 9 October 2026</p>
+  <p class="policy-updated">Last updated 1 January 2027</p>
 
   <p>RepCheck is a training app. This page explains what it collects, why, who
   it is shared with, and how to get rid of it.</p>
@@ -63,6 +63,10 @@
       uploaded. There is no third-party analytics in RepCheck: no Google
       Analytics, no advertising pixel, and nothing that reports your behaviour
       to another company.</li>
+    <li><strong>Subscription status</strong> — if you buy RepCheck Pro: which plan,
+      the store it came from, when the current period ends and whether it will
+      renew, kept against your account so the app knows what to unlock. Apple
+      handles the payment; we never receive your card details.</li>
     <li><strong>Reports you send</strong> — if you report another user, or
       report an AI reply, we keep the report (and, for an AI reply, the text of
       that reply) until we have reviewed it.</li>
@@ -139,8 +143,13 @@
     <li><strong>Render</strong> — hosts our servers and database.</li>
     <li><strong>Google</strong> — Gemini, for the AI features above (only once
       you have agreed), and Google Sign-In if you use it.</li>
-    <li><strong>Apple</strong> — Apple Sign-In if you use it, and App Store
-      distribution.</li>
+    <li><strong>Apple</strong> — Apple Sign-In if you use it, App Store
+      distribution, and payment for RepCheck Pro.</li>
+    <li><strong>RevenueCat</strong> — manages RepCheck Pro subscriptions in the
+      iOS app. It receives your RepCheck account ID and the purchase records
+      Apple issues, along with basic technical details such as your device's
+      operating system and your IP address. We do not send it your name, your
+      email address or anything you log.</li>
     <li><strong>FatSecret and Open Food Facts</strong> — looked up by barcode or
       food name to return nutrition figures. We send the barcode or the search
       term, not anything that identifies you.</li>
@@ -192,7 +201,11 @@
   and cancel it from the same screen. After the {{ grace_days }} days, your
   account and everything attached to it — training logs, nutrition logs,
   progress photos, saved analyses, custom foods and exercises, friends,
-  challenges and race times — are permanently erased and cannot be recovered.</p>
+  challenges and race times — are permanently erased and cannot be recovered.
+  We also ask RevenueCat to erase its record of your account. Deleting your
+  account does <strong>not</strong> cancel a RepCheck Pro subscription: cancel
+  it with Apple first (see the
+  <a href="{{ url_for('refunds') }}">Refund Policy</a>).</p>
 
   <h2>Your rights</h2>
   <p>You can view and correct your account details in Settings, and you can

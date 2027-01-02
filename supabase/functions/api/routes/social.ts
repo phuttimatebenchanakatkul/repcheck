@@ -8,6 +8,7 @@ import { countReps, RepCountFailure } from "../../_shared/challengeClip.ts";
 import { hasConsent, refusal } from "../../_shared/consent.ts";
 import { fail, json, jsonBody, readBytesBounded } from "../../_shared/http.ts";
 import { releaseDailyAttempt, reserveDailyAttempt, track } from "../../_shared/limits.ts";
+import { needPro } from "../../_shared/membership.ts";
 import { parseMultipart, partNamed } from "../../_shared/multipart.ts";
 import { pathSuffix } from "../../_shared/analyze.ts";
 import { pyStrip } from "../../_shared/nameFilter.ts";
@@ -205,7 +206,7 @@ export function register(router: Router): void {
   });
 
   router.post("/api/hyrox/results", async (ctx) => {
-    const early = await needProfile(ctx);
+    const early = await needProfile(ctx) ?? await needPro(ctx.services.db, ctx.identity.id, "The HYROX leaderboard");
     if (early) return early;
     try {
       const [gender, category, format, seconds] = social.cleanHyroxResult(await jsonBody(ctx.request));

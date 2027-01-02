@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useCoachingProfile, useNutritionRecent, useWeights } from '@/data/hooks';
+import { useMembership } from '@/features/membership/useMembership';
 import { useTranslation } from '@/i18n';
 import { addDays, toIsoDate } from '@/logic/dates';
 import { planReminders } from '@/logic/reminders';
@@ -20,6 +21,7 @@ export function RemindersScheduler() {
   const today = toIsoDate(new Date());
   const weights = useWeights(addDays(today, -365), today);
   const food = useNutritionRecent();
+  const { isFree } = useMembership();
   const [foreground, setForeground] = useState(0);
 
   useEffect(() => {
@@ -41,9 +43,10 @@ export function RemindersScheduler() {
     () =>
       on && ready
         ? planReminders({ now: new Date(), hasProfile: !!profile.data, createdOn: profile.data?.createdOn ?? null, lastAdjustmentOn: profile.data?.lastAdjustmentOn ?? null, latestWeightDay, latestFoodDay })
+            .filter((reminder) => reminder.id !== 'checkin' || !isFree) // the check-in is Pro: never call a free account to it
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `foreground` re-plans when the app returns (the day may have changed)
-    [on, ready, profile.data, latestWeightDay, latestFoodDay, foreground],
+    [on, ready, isFree, profile.data, latestWeightDay, latestFoodDay, foreground],
   );
   // 'waiting' (not worked out yet) differs from an empty plan, so reminders left from an earlier visit are cleared once it is known there are none.
   const planKey = plan ? `plan:${plan.map((p) => `${p.id}@${p.at.getTime()}`).join(',')}` : 'waiting';

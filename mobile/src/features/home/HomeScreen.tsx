@@ -19,6 +19,7 @@ import { gradients } from '@/ui/tokens';
 import { useAnalysisHistory } from '../analyze/queries';
 import { InactivityBanner } from '../coaching/InactivityBanner';
 import { useCheckinStatus } from '../coaching/useCheckin';
+import { useMembership } from '../membership/useMembership';
 import { DeletionBanner } from '../settings/DeletionBanner';
 
 type Mode = 'consumed' | 'remaining';
@@ -62,6 +63,7 @@ export default function HomeScreen() {
   const goals = useGoals();
   const coaching = useCoachingProfile();
   const checkin = useCheckinStatus(today);
+  const { isFree } = useMembership();
   const history = useAnalysisHistory().data ?? [];
   const [mode, setMode] = useState<Mode>('remaining');
 
@@ -185,7 +187,7 @@ export default function HomeScreen() {
         </Card>
       ) : null}
 
-      {checkin.daysRemaining === 0 ? (
+      {checkin.daysRemaining === 0 && !isFree ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/checkin')}>
           <LinearGradient {...gradients.amber} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 16 }}>
             <Icon inner='<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' color="#ffffff" size={18} />

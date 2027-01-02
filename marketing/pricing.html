@@ -13,44 +13,20 @@
 </head>
 <body>
 <!--
-  EVERY NUMBER IN THE FREE COLUMN IS THE REAL ONE. They are app.py's
-  RATE_LIMITS, which apply to every account today:
+  WHAT EACH PLAN GETS IS ENFORCED BY THE APP'S SERVER, so change it here in
+  the same commit as the code:
 
-      workout_analysis  (1, 24h)     -> 1 form analysis a day
-      food_analysis     (1, 24h)     -> 1 meal scan a day
-      ai_chat           (3, 24h)     -> 3 coach messages a day
-      split_generation  (1, 24h)     -> 1 training plan a day
+      supabase/functions/_shared/limits.ts   the daily limits, Free and Pro
+      supabase/functions/api/routes/         weekly check-in and HYROX, Pro only
 
-  TWO LINES HERE DESCRIBE INTENT RATHER THAN BEHAVIOUR: the HYROX race
-  simulator and the weekly check-in. Both are Pro in the table and neither is
-  gated in the app, because there is no tier system to gate them with -- no
-  is_pro column, no payment code, so every account is Free and "Pro only"
-  would mean "nobody". hyrox_analysis is still (8, 5h) for everyone, and
-  /api/coaching/weekly-adjustment still calls no rate limit at all. The scope
-  note below names both in as many words rather than letting the table imply
-  otherwise. When an entitlement flag exists, gate both and delete it.
+  Pro's "Unlimited" is a high daily safety ceiling (PRO_LIMITS), which is why
+  the fair-use note under the plans has to stay.
 
-  If those change, change them here in the same commit. A pricing page that
-  overstates the free limits is selling Pro on a number that is not true, and
-  one that understates them is a promise the app will not keep -- both are the
-  same failure as the "527 exercises" the stats band used to claim.
+  Do NOT list the anti-abuse ceilings (500 custom foods, and so on). Those are
+  not product limits and Pro does not lift them.
 
-  Do NOT list app.py's PER_USER_LIMITS here (500 custom foods, and so on).
-  Those are anti-abuse ceilings -- the comment above them says "Not product
-  limits", they sit far above any real use, and Pro does not lift them.
-
-  WHY THE PRICES ARE WRITTEN AS LAUNCH PRICES. There is no payment system in
-  RepCheck: no Stripe, no StoreKit, no in-app purchase. The app's own
-  /refunds and /terms say "RepCheck is free" and that there are no
-  subscriptions, and tests/test_legal_policy_integrity.py holds them to it.
-  This site links to both. A page selling a subscription nobody can buy would
-  contradict our own published policy and is the same shape of claim as the
-  "Download with Apple" button that pointed at nothing.
-
-  So this page states what Pro will cost and says plainly that it is not on
-  sale yet, and the only button is the waitlist -- the one thing a visitor can
-  actually do. When payments ship: rewrite /refunds FIRST, then take the
-  "not on sale yet" note off this page.
+  Pro is sold only in the iOS app, through Apple (/refunds and /terms say so).
+  Nothing can be bought on this site, and the only button is the waitlist.
 
   THE PRICES ARE IN US DOLLARS, and the page says so once, under the plans.
   "$" on its own is not a currency: it is also the Australian, Canadian,
@@ -64,11 +40,6 @@
   average under it, and the PLANS table in the script at the foot, which is
   what the toggle swaps in. There is no single source for them here because
   the page has to read correctly with no JS at all.
-
-  One thing outside this file to know about: templates/refunds.html carries a
-  note that an unmerged branch has a "RepCheck Pro" settings screen quoting
-  THB. That screen and this page would now contradict each other. Whichever
-  ships second is the one that has to change.
 -->
 <nav class="legal-nav">
   <a class="brand brand-home" href="index.html" aria-label="RepCheck home"><img class="brand-logo" src="assets/rc-logo.png" width="1290" height="248" alt="RepCheck"></a>
@@ -77,17 +48,6 @@
 
 <main class="legal rc-pricing">
   <h1>Pricing</h1>
-
-  <!--
-    There was a line here saying Pro was not on sale yet. Removed at the
-    owner's explicit request, twice asked. Recording why it existed, because
-    the reason has not gone away: this page quotes prices for something that
-    cannot be bought -- there is no payment code in RepCheck, the app's own
-    /refunds says there are no subscriptions, and this site links to it. The
-    waitlist button is now the only thing signalling that.
-
-    Put it back, or the equivalent, the moment anything here reads as buyable.
-  -->
 
   <!--
     Hidden until the script marks the document, so with no JS the monthly card
@@ -126,9 +86,8 @@
         <li><b>Unlimited</b> meal photo scans</li>
         <li><b>Unlimited</b> AI coach messages</li>
         <li><b>Unlimited</b> training plans</li>
-        <li><b>Weekly check-ins</b>, as many as you like</li>
+        <li><b>Weekly check-ins</b></li>
         <li>The <b>HYROX race simulator</b>, and race analysis</li>
-        <li>Priority AI processing</li>
         <li>Everything in Free</li>
       </ul>
     </section>
@@ -142,7 +101,8 @@
     <p class="rc-annual-note">An average of <b>$10 a month</b>.</p>
   </section>
 
-  <p class="rc-price-note">All prices in US dollars.</p>
+  <p class="rc-price-note">All prices in US dollars. Unlimited AI features are subject to a
+    daily fair-use limit.</p>
 
   <div class="rc-pricing-cta">
     <a class="btn btn-dark" href="index.html#waitlist">Join the waitlist</a>

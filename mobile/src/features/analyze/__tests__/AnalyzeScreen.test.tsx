@@ -324,6 +324,20 @@ describe('sending it', () => {
     await opened();
     expect(mockApi.analyzeVideo).toHaveBeenCalledTimes(2);
   });
+
+  it('a free account at its limit is offered Pro under the message', async () => {
+    mockApi.analyzeVideo.mockRejectedValueOnce(new ApiError('You have used your analysis.', 429, { upgrade: true }, 3600));
+    await open();
+    await press('Choose a video');
+    await pickExercise('Front Squat');
+    await press('Analyze workout');
+    // The bottom sheet rises by itself, and closing it leaves the link under the message.
+    expect(screen.getByText(/Upgrade to RepCheck Pro for the full immersive experience/)).toBeTruthy();
+    await press('Not now');
+    expect(screen.queryByText(/full immersive experience/)).toBeNull();
+    await press('Get more with Pro');
+    expect(mockRouter.push).toHaveBeenLastCalledWith('/pro');
+  });
 });
 
 describe('the AI consent gate', () => {

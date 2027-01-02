@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { ApiError, getApi } from '@/api';
+import { ProLock } from '@/features/membership/ProLock';
+import { useMembership } from '@/features/membership/useMembership';
 import type { AnalysisAnswer } from '@/api/hyrox';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTranslation, type TranslationKey } from '@/i18n';
@@ -96,6 +98,7 @@ export function RaceAnalysisPanel({ race, autoRun, onAnalysed }: { race: Race; a
   const { t } = useTranslation();
   const { state, refreshProfile } = useAuth();
   const consented = state.status === 'ready' && state.profile.ai_consent;
+  const { isFree } = useMembership();
   const analysis = analysisFromJson(race.analysis);
   const startsNow = autoRun && consented && canAnalyze(race) && !analysis;
   const [stage, setStage] = useState<Stage>(startsNow ? 'loading' : 'idle');
@@ -156,6 +159,8 @@ export function RaceAnalysisPanel({ race, autoRun, onAnalysed }: { race: Race; a
     );
   }
   if (!canAnalyze(race)) return null;
+  // An analysis already on the race stays readable; asking for a new one is Pro.
+  if (isFree && !analysis) return <ProLock message="app.pro.locked.analysis" />;
 
   if (stage === 'loading') {
     return (

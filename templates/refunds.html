@@ -7,64 +7,63 @@
 <!--
   Public (see _PUBLIC_ENDPOINTS in app.py).
 
-  READ THIS BEFORE EDITING. This page says RepCheck is free and that there is
-  nothing to buy. That is true as of v0.10.9.0: there is no payment code in
-  this repository at all -- no Stripe, no StoreKit, no in-app purchase, no
-  price anywhere in a shipped route or template.
+  READ THIS BEFORE EDITING. RepCheck Pro is sold only in the iOS app, as an
+  auto-renewing subscription billed by Apple (mobile/src/features/membership/).
+  The website has no payment system. If purchasing is ever added anywhere else,
+  or a trial is introduced, this page and the Terms change first.
 
-  A "RepCheck Pro" settings screen (with THB prices) exists on an unmerged
-  branch and is explicitly labelled "Payments aren't connected yet". The
-  moment any of that ships, THIS PAGE MUST BE REWRITTEN FIRST -- publishing
-  refund terms for something nobody can buy is itself a misleading statement,
-  and so is charging with no refund terms published.
-
-  tests/test_legal_policy_integrity.py enforces the direction that actually
-  bites: if purchase code lands while this page still says the app is free,
-  the test fails.
+  tests/test_legal_policy_integrity.py checks that this page and the Terms
+  still describe the subscription while the purchase code exists.
 -->
 <div class="policy-page">
-  <p class="policy-updated">Last updated 12 September 2026</p>
+  <p class="policy-updated">Last updated 1 January 2027</p>
 
-  <h2>RepCheck is free</h2>
-  <p>There is nothing to buy in RepCheck today. There are no subscriptions, no
-  in-app purchases, no one-off unlocks and no paid tiers. We do not ask for a
-  card, and the app contains no payment system of any kind.</p>
-  <p>So there is nothing to refund, and this page has no charges to describe.
-  If you are ever asked to pay for RepCheck by anything claiming to be us,
-  it is not us — please
-  <a href="mailto:phuttimatebenchanakatkul@gmail.com">tell us</a>.</p>
+  <h2>What costs money</h2>
+  <p>You can use RepCheck without paying. There is one optional paid plan,
+  <strong>RepCheck Pro</strong>, sold only inside the RepCheck iPhone and iPad
+  app. There is nothing to buy on this website. If anything claiming to be us
+  asks you to pay for RepCheck some other way, it is not us — please tell us,
+  using the contact at the bottom of this page.</p>
 
-  <h2>What the free app costs you</h2>
-  <p>Some features cost us money to run, so they have daily limits per
-  account rather than a price: form analysis, food photo analysis and coach
-  chat each have a fixed number of uses per day. Hitting a limit is not a
-  prompt to pay — there is no way to pay. It resets.</p>
-
-  <h2>If we introduce a paid plan</h2>
-  <p>We intend to add an optional paid plan after RepCheck is released on the
-  App Store. The free features you use today are not being taken away to make
-  room for it. When that happens, and <em>before</em> anyone can be charged:</p>
+  <h2>RepCheck Pro</h2>
   <ul>
-    <li>This page will be replaced with full refund and cancellation terms,
-      and the date at the top will change.</li>
-    <li>The price, the billing period and what renewal costs will be shown to
-      you on the purchase screen, before you confirm — never after.</li>
-    <li>Purchases made through the iOS app would be handled by
-      <strong>Apple</strong>, not by us. That means Apple takes the payment and
-      Apple issues the refunds, through
-      <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener noreferrer">reportaproblem.apple.com</a>.
-      We are not able to refund an Apple purchase directly, and we will say so
-      plainly rather than leaving you to find out.</li>
-    <li>You would be able to cancel at any time, keep access until the end of
-      the period you already paid for, and not be charged again.</li>
-    <li>Any statutory right you have to cancel or be refunded — under
-      Thailand's consumer protection law, or the EU/UK right of withdrawal for
-      consumers — applies on top of all of the above. Nothing we publish here
-      can take those away, and nothing on this page is intended to.</li>
+    <li>A monthly or yearly subscription. The price in your currency and the
+      billing period are shown on the purchase screen before you confirm.</li>
+    <li>There is no free trial. <strong>Apple</strong> charges your Apple ID when
+      you confirm.</li>
+    <li>It <strong>renews automatically</strong> at the end of each period unless
+      you cancel at least 24 hours before that.</li>
+    <li>In the app it adds more use of the AI features (subject to the fair-use
+      limit in our <a href="{{ url_for('terms') }}">Terms of Service</a>), weekly
+      check-ins, and the HYROX race simulator and race analysis.</li>
   </ul>
 
+  <h2>Cancelling</h2>
+  <p>Cancel at any time in your device's <strong>Settings → your name →
+  Subscriptions</strong>, or with <strong>Manage subscription</strong> in the
+  app. You keep Pro until the end of the period you already paid for, and you
+  are not charged again.</p>
+  <p><strong>Deleting your RepCheck account does not cancel the
+  subscription.</strong> Apple does the billing, so cancel with Apple first.</p>
+
+  <h2>Refunds</h2>
+  <p>Apple takes the payment, so Apple decides and issues refunds. Ask at
+  <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener noreferrer">reportaproblem.apple.com</a>.
+  We cannot refund an Apple purchase ourselves. If something went wrong on our
+  side, email us and we will help you make the request.</p>
+  <p>Any statutory right you have to cancel or be refunded — under Thailand's
+  consumer protection law, or the EU/UK right of withdrawal for consumers —
+  applies on top of all of the above. Nothing on this page takes those away,
+  and nothing on it is intended to.</p>
+
+  <h2>The free plan</h2>
+  <p>AI features cost us money to run, so the free plan allows a limited number
+  of uses of each per day. The count resets, and you never have to pay to keep
+  using your training, food and weight logs. In the app, weekly check-ins and
+  HYROX races are part of RepCheck Pro.</p>
+
   <h2>Contact</h2>
-  <p>Anything about billing, now or later:
+  <p>Anything about billing:
   <a href="mailto:phuttimatebenchanakatkul@gmail.com">phuttimatebenchanakatkul@gmail.com</a>.
   We answer by email.</p>
 

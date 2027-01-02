@@ -5,6 +5,7 @@ import type { CustomExercise } from '@/api/endpoints';
 import { useTranslation } from '@/i18n';
 import type { CustomExerciseMode } from '@/logic/types';
 import { defaultSuggestions, exerciseByName, searchExercises } from '@/logic/workouts';
+import { MascotEmpty } from '@/ui/Mascot';
 import { Button, ErrorText, Field, Text } from '@/ui/components';
 import { Icon, icons } from '@/ui/Icon';
 import { ExerciseIcon } from '@/ui/pictures';
@@ -104,12 +105,7 @@ export function ExercisePicker({
         results.length > 0 ? (
           <InsetList>{results.map((name, i) => row(name, `result-${name}`, i === results.length - 1))}</InsetList>
         ) : (
-          <View style={{ gap: space.xs, paddingVertical: space.md }}>
-            <Text variant="rowTitle">{t('workouts.search.noMatchTitle', { query: query.trim() })}</Text>
-            <Text variant="body" secondary>
-              {t('workouts.search.noMatchSub')}
-            </Text>
-          </View>
+          <MascotEmpty pose="lift" inSheet surface={colors.card} title={t('workouts.search.noMatchTitle', { query: '{query}' })} query={query.trim()} sub={t('workouts.search.noMatchSub')} />
         )
       ) : (
         <>
