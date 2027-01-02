@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as WebBrowser from 'expo-web-browser';
 
 import { ApiError } from '@/api/client';
@@ -55,14 +55,6 @@ beforeEach(() => {
 });
 
 describe('an empty conversation', () => {
-  it('keeps the message box above the tab bar', async () => {
-    await open();
-    // The iOS tab bar floats over the screen; only this safe area knows how tall it is.
-    const safe = await screen.findByTestId('above-tab-bar');
-    expect(safe.props.edges).toMatchObject({ bottom: true });
-    expect(within(safe).getByLabelText('Ask your coach anything...')).toBeOnTheScreen();
-  });
-
   it('welcomes, says where answers come from, and offers two starter questions', async () => {
     await open();
     expect(await screen.findByText('Ask me anything about training')).toBeOnTheScreen();

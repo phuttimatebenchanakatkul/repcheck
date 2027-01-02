@@ -119,7 +119,7 @@ function CoachCard() {
   // Out of the way while the sheet or camera it opened is up; it comes back for the next step.
   if (armed) return null;
   const spotInLowerHalf = spot ? spot.y + spot.height / 2 > height / 2 : false;
-  const placement = spotInLowerHalf ? { top: insets.top + 8 } : { bottom: insets.bottom + 64 };
+  const placement = spotInLowerHalf ? { top: insets.top + 8 } : { bottom: insets.bottom + 72 };
 
   return (
     <View testID="tour-card" pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, ...placement }}>

@@ -60,11 +60,7 @@ describe('the quick-actions sheet', () => {
     expect(mockPush).toHaveBeenCalledWith('/challenges');
   });
 
-  it('More options leads to HYROX, friends, settings and log out; log out goes through the auth action', async () => {
-    await open();
-    await press('More options');
-    await press('HYROX');
-    expect(mockPush).toHaveBeenCalledWith('/hyrox');
+  it('More options leads to friends, settings and log out; log out goes through the auth action', async () => {
     await open();
     await press('More options');
     await press('Friends');

@@ -78,7 +78,7 @@ export function QuickActions() {
         accessibilityRole="button"
         accessibilityLabel={t('mobile.quickActions')}
         onPress={() => setOpen(true)}
-        style={({ pressed }) => ({ position: 'absolute', right: 16, bottom: insets.bottom + 64, transform: [{ scale: pressed ? 0.92 : 1 }] })}>
+        style={({ pressed }) => ({ position: 'absolute', right: 16, bottom: insets.bottom + 72, transform: [{ scale: pressed ? 0.92 : 1 }] })}>
         <LinearGradient {...gradients.cta} style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', shadowColor: '#2f66e8', shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
           <Icon inner={icons.plus} color="#ffffff" size={26} stroke={2.4} />
         </LinearGradient>
@@ -126,7 +126,6 @@ export function QuickActions() {
                   </Text>
                 </View>
                 <View style={{ gap: 10 }}>
-                  <Tile icon="stopwatch" title={t('nav.hyrox')} onPress={() => push('/hyrox')} />
                   <Tile icon="friends" title={t('nav.friends')} onPress={() => push('/friends')} />
                   <Tile icon="settings" title={t('nav.settings')} onPress={() => push('/settings')} />
                   <Tile icon="logOut" title={t('settings.logout.title')} chevron={false} onPress={() => void signOut(getSupabase())} />

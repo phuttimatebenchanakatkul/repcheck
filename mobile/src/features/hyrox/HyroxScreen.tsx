@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { setRacing } from '@/store/racing';
+import { TopBar } from '@/ui/TopBar';
 import { getApi } from '@/api';
 import { useActions, useCoachingProfile, useHyroxPrefs, useHyroxRaces, useSettings } from '@/data/hooks';
 import { ProLock } from '@/features/membership/ProLock';
@@ -173,6 +175,12 @@ export default function HyroxScreen() {
     setSetup(next);
   };
 
+  const running = view === 'running';
+  useEffect(() => {
+    setRacing(running);
+    return () => setRacing(false);
+  }, [running]);
+
   const reset = () => {
     setSetup({ category: null, format: null, gender: null, scale: 'full' });
     setPractice(NO_PRACTICE);
@@ -182,6 +190,7 @@ export default function HyroxScreen() {
 
   return (
     <Screen>
+      {view === 'home' ? <TopBar title={t('nav.hyrox')} /> : null}
       <OfflineBanner />
       {races.isLoading ? (
         <ActivityIndicator />
