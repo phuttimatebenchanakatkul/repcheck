@@ -209,6 +209,46 @@ def website_client():
     return website.app.test_client()
 
 
+# The website runs on Render with cookies; the native app keeps its data in Supabase and loads fewer third parties. These rewrite the
+# privacy page's statements that are only true of the website, found by how they start. A statement that is no longer there stops the run.
+APP_PRIVACY_EDITS = {
+    "Render \u2014 hosts": [("Supabase", True), (" \u2014 hosts our database, file storage, sign-in and server code, in Singapore.", False)],
+    "YouTube \u2014 only if": [("YouTube", True), (" \u2014 only if you open an embedded tutorial video, which shows it your IP address.", False)],
+    "jsDelivr and Google": [("Google\u2019s model storage", True), (" \u2014 when you analyze a lift, the app downloads the pose-detection model from storage.googleapis.com. That download reveals your IP address to Google. Your video is not sent there; the detection runs on your device.", False)],
+    "Unsplash \u2014": None,
+    "Your data is stored on our servers": [("Your data is stored with Supabase, in Singapore. The providers above are largely based in the United States, so using RepCheck involves transferring your data outside Thailand and outside the EU and UK. Those transfers rely on your consent and on the contractual terms and standard data protection clauses those providers offer. If you are not comfortable with that, the AI features are the ones to avoid \u2014 the rest of the app does not depend on them.", False)],
+    "Sign-in state \u2014": [("Sign-in state", True), (" \u2014 kept on your device until you log out.", False)],
+    "Passwords are stored hashed": [("Passwords are stored hashed, never in plain text. Data travels over HTTPS, and sign-in and AI requests are rate-limited. No system is perfect: if we discover a breach affecting your personal data, we will notify you and the regulator as the PDPA and GDPR require.", False)],
+}
+
+
+def for_the_app(blocks):
+    """The privacy page as it is true of the native app."""
+    left = dict(APP_PRIVACY_EDITS)
+
+    def edit(entry):
+        text = "".join(r["t"] for r in entry["runs"])
+        for start in list(left):
+            if text.startswith(start):
+                new = left.pop(start)
+                if new is None:
+                    return None
+                return {**entry, "runs": [{"t": t, "b": True} if bold else {"t": t} for t, bold in new]}
+        return entry
+
+    out = []
+    for block in blocks:
+        if block["type"] == "ul":
+            out.append({**block, "items": [i for i in map(edit, block["items"]) if i is not None]})
+        else:
+            edited = edit(block)
+            if edited is not None:
+                out.append(edited)
+    if left:
+        raise SystemExit(f"privacy: these statements moved, so the app's wording was not applied: {sorted(left)}")
+    return out
+
+
 def render():
     client = website_client()
     pages = {}
@@ -220,7 +260,7 @@ def render():
         collector.feed(response.get_data(as_text=True))
         if not collector.blocks:
             raise SystemExit(f"{path}: no policy block found")
-        pages[key] = {"blocks": collector.blocks}
+        pages[key] = {"blocks": for_the_app(collector.blocks) if key == "privacy" else collector.blocks}
     return json.dumps({"pages": pages}, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
 
 

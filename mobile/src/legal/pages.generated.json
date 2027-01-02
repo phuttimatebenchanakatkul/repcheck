@@ -919,10 +919,10 @@
        "runs": [
         {
          "b": true,
-         "t": "Render"
+         "t": "Supabase"
         },
         {
-         "t": " — hosts our servers and database."
+         "t": " — hosts our database, file storage, sign-in and server code, in Singapore."
         }
        ]
       },
@@ -977,16 +977,7 @@
          "t": "YouTube"
         },
         {
-         "t": " — only if you open an embedded tutorial video. See our "
-        },
-        {
-         "link": {
-          "page": "cookies"
-         },
-         "t": "Cookie Policy"
-        },
-        {
-         "t": "."
+         "t": " — only if you open an embedded tutorial video, which shows it your IP address."
         }
        ]
       },
@@ -994,42 +985,10 @@
        "runs": [
         {
          "b": true,
-         "t": "jsDelivr and Google's model storage"
+         "t": "Google’s model storage"
         },
         {
-         "t": " — when you start a workout analysis, your browser downloads the pose-detection code and model from "
-        },
-        {
-         "c": true,
-         "t": "cdn.jsdelivr.net"
-        },
-        {
-         "t": " and "
-        },
-        {
-         "c": true,
-         "t": "storage.googleapis.com"
-        },
-        {
-         "t": ". That download reveals your IP address to them. Your video is not sent there; the detection runs on your device."
-        }
-       ]
-      },
-      {
-       "runs": [
-        {
-         "b": true,
-         "t": "Unsplash"
-        },
-        {
-         "t": " — one illustration on the HYROX training-space screen is loaded from "
-        },
-        {
-         "c": true,
-         "t": "images.unsplash.com"
-        },
-        {
-         "t": ", which reveals your IP address to them."
+         "t": " — when you analyze a lift, the app downloads the pose-detection model from storage.googleapis.com. That download reveals your IP address to Google. Your video is not sent there; the detection runs on your device."
         }
        ]
       }
@@ -1047,14 +1006,7 @@
     {
      "runs": [
       {
-       "t": "Your data is stored on our servers, hosted with Render. The providers above are largely based in the "
-      },
-      {
-       "b": true,
-       "t": "United States"
-      },
-      {
-       "t": ", so using RepCheck involves transferring your data outside Thailand and outside the EU and UK. Those transfers rely on your consent and on the contractual terms and standard data protection clauses those providers offer. If you are not comfortable with that, the AI features are the ones to avoid — the rest of the app does not depend on them."
+       "t": "Your data is stored with Supabase, in Singapore. The providers above are largely based in the United States, so using RepCheck involves transferring your data outside Thailand and outside the EU and UK. Those transfers rely on your consent and on the contractual terms and standard data protection clauses those providers offer. If you are not comfortable with that, the AI features are the ones to avoid — the rest of the app does not depend on them."
       }
      ],
      "type": "p"
@@ -1120,16 +1072,7 @@
          "t": "Sign-in state"
         },
         {
-         "t": " — see the "
-        },
-        {
-         "link": {
-          "page": "cookies"
-         },
-         "t": "Cookie Policy"
-        },
-        {
-         "t": " for how long the session cookie lasts."
+         "t": " — kept on your device until you log out."
         }
        ]
       }
@@ -1320,7 +1263,7 @@
     {
      "runs": [
       {
-       "t": "Passwords are stored hashed, never in plain text. The site is served over HTTPS, the session cookie cannot be read by page scripts, and the login and AI endpoints are rate-limited. No system is perfect: if we discover a breach affecting your personal data, we will notify you and the regulator as the PDPA and GDPR require."
+       "t": "Passwords are stored hashed, never in plain text. Data travels over HTTPS, and sign-in and AI requests are rate-limited. No system is perfect: if we discover a breach affecting your personal data, we will notify you and the regulator as the PDPA and GDPR require."
       }
      ],
      "type": "p"
