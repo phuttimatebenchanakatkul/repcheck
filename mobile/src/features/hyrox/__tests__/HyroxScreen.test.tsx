@@ -13,7 +13,15 @@ const mockApi = { submitHyroxResult: jest.fn(), hyroxLeaderboard: jest.fn(), ana
 const mockAuth = { consented: false, refresh: jest.fn(async () => undefined) };
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+let mockTabPress = () => {};
+const mockNavigation = {
+  isFocused: () => true,
+  addListener: (_event: string, listener: () => void) => {
+    mockTabPress = listener;
+    return () => {};
+  },
+};
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }), useNavigation: () => mockNavigation }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'dismiss' })) }));
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('@/auth/AuthProvider', () => ({
@@ -165,10 +173,11 @@ describe('setting up a race', () => {
     expect(screen.getByRole('button', { name: 'Start race' }).props.accessibilityState.disabled).toBeFalsy();
   });
 
-  it('Back returns to the first screen', async () => {
+  it('has no Back button: tapping the HYROX tab again returns to the first screen', async () => {
     await open();
     await press('Start race');
-    await press('Back');
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    await act(async () => mockTabPress());
     expect(await screen.findByTestId('hero-title')).toBeOnTheScreen();
   });
 

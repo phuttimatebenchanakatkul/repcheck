@@ -53,13 +53,17 @@ export interface Setup {
 type Translate = (key: never, vars?: Record<string, string | number>) => string;
 type Ready = Setup & { category: Category; format: Format; gender: Gender };
 
-function Choice({ title, sub, selected, onPress }: { title: string; sub?: string; selected: boolean; onPress: () => void }) {
+/** One option of the setup. The chosen one is filled solid (black on light, white on dark), so it can be told apart at a glance. */
+export function Choice({ title, sub, selected, onPress }: { title: string; sub?: string; selected: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
   return (
-    <Row onPress={onPress} label={title} selected={selected}>
+    <Row onPress={onPress} label={title} selected={selected} style={selected ? { backgroundColor: colors.text, borderColor: colors.text } : undefined}>
       <View style={{ flex: 1 }}>
-        <Text variant="rowTitle">{title}</Text>
+        <Text variant="rowTitle" style={selected ? { color: colors.card } : undefined}>
+          {title}
+        </Text>
         {sub ? (
-          <Text variant="caption" secondary>
+          <Text variant="caption" secondary style={selected ? { color: colors.card, opacity: 0.75 } : undefined}>
             {sub}
           </Text>
         ) : null}

@@ -1,3 +1,4 @@
+import { useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
@@ -13,7 +14,6 @@ import { NO_PRACTICE, STATIONS, defaultCustomRace, finishedCustomRace, type Cust
 import { newId } from '@/logic/ids';
 import { Button, Card, ErrorText, Screen, Text } from '@/ui/components';
 import { OfflineBanner } from '@/ui/OfflineBanner';
-import { Row } from '@/ui/widgets';
 import { space } from '@/ui/tokens';
 
 import { CustomBuilder } from './CustomBuilder';
@@ -21,7 +21,7 @@ import { FinishedView } from './FinishedView';
 import { HistoryView } from './HistoryView';
 import { LaneCard } from './LaneCard';
 import { LeaderboardCard } from './LeaderboardCard';
-import { RaceSetup, type Setup } from './RaceSetup';
+import { Choice, RaceSetup, type Setup } from './RaceSetup';
 import { RunningRace } from './RunningRace';
 import { StationIcon } from './StationIcon';
 import { StationInfoSheet } from './StationInfoSheet';
@@ -175,6 +175,16 @@ export default function HyroxScreen() {
     setSetup(next);
   };
 
+  // Tapping the HYROX tab again goes back to its first screen. A race on the clock is never dropped that way.
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener('tabPress' as never, () => {
+        if (navigation.isFocused()) setView((current) => (current === 'running' ? current : 'home'));
+      }),
+    [navigation],
+  );
+
   const running = view === 'running';
   useEffect(() => {
     setRacing(running);
@@ -205,20 +215,12 @@ export default function HyroxScreen() {
 
           {view === 'setup' ? (
             <>
-              <Button tone="plain" title={t('common.back')} onPress={() => setView('home')} />
               <Text variant="title" accessibilityRole="header">
                 {t('hyrox.setupSheet.title')}
               </Text>
               <Text variant="label">{t('hyrox.step.raceType')}</Text>
               {(['standard', 'custom'] as const).map((id) => (
-                <Row key={id} onPress={() => setRaceType(id)} label={t(`hyrox.raceType.${id}.title`)} selected={raceType === id}>
-                  <View style={{ flex: 1 }}>
-                    <Text variant="rowTitle">{t(`hyrox.raceType.${id}.title`)}</Text>
-                    <Text variant="caption" secondary>
-                      {t(`hyrox.raceType.${id}.sub`)}
-                    </Text>
-                  </View>
-                </Row>
+                <Choice key={id} title={t(`hyrox.raceType.${id}.title`)} sub={t(`hyrox.raceType.${id}.sub`)} selected={raceType === id} onPress={() => setRaceType(id)} />
               ))}
               {raceType === 'standard' ? (
                 <RaceSetup setup={effective} onChange={changeSetup} practice={practice} onPractice={setPractice} needsGender={fromProfile === null} laneM={prefs.data.laneM} units={units} history={races.data} onStart={() => setView('running')} />
