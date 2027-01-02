@@ -436,13 +436,14 @@ describe('the workout chat card', () => {
   });
 
   it('follows the selected day', async () => {
-    const yesterday = addDays(TODAY, -1);
+    // Another day of the week on screen (it starts on Monday, so yesterday is not in it on a Monday).
+    const other = addDays(TODAY, NOW.getDay() === 1 ? 1 : -1);
     const h = dataHarness();
-    h.db.seed('workout_entries', [entryRow('w1', yesterday, 'Squat')]);
+    h.db.seed('workout_entries', [entryRow('w1', other, 'Squat')]);
     await open(h);
     expect(screen.queryByRole('button', { name: 'Workout AI Chat' })).toBeNull();
-    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`${Number(yesterday.slice(8))}`) }));
+    await fireEvent.press(await screen.findByRole('button', { name: new RegExp(`\\b${Number(other.slice(8))}\\b`) /* whole number: "1" is also in "10" */ }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Workout AI Chat' }));
-    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/workout-chat', params: { day: yesterday } });
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/workout-chat', params: { day: other } });
   });
 });
