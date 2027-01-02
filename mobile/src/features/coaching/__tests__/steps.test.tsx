@@ -4,7 +4,7 @@ import { newWizard, rateBounds, type Wizard } from '@/logic/coachingProfile';
 import { DEFAULT_UNITS, type UnitPrefs } from '@/logic/units';
 import { palette } from '@/ui/tokens';
 
-import { ChoiceList, GoalWeightStep, HeightStep, RateControl, WeightGenderStep } from '../steps';
+import { BodyTypeStep, ChoiceList, GoalWeightStep, HeightStep, RateControl, WeightGenderStep } from '../steps';
 
 const LB: UnitPrefs = { ...DEFAULT_UNITS, weight: 'lb' };
 const FTIN: UnitPrefs = { ...DEFAULT_UNITS, height: 'ftin' };
@@ -206,5 +206,15 @@ describe('survivors: styling and tiny numbers', () => {
     await fireEvent.changeText(screen.getByLabelText('in'), '');
     await fireEvent.changeText(screen.getByLabelText('ft'), '6');
     expect(set).toHaveBeenLastCalledWith('heightCm', expect.closeTo(6 * 12 * 2.54, 6));
+  });
+});
+
+describe('the body-type pictures', () => {
+  it('each fills a square the width of its card, not the file’s own 480 points', async () => {
+    await render(<BodyTypeStep wizard={wizard()} set={jest.fn()} ranges={[{ id: 'm1', label: '7-10%' }]} />);
+    const [picture] = screen.getByRole('button', { name: '7-10%' }).queryAll((node) => node.type === 'Image');
+    // Without its own height, the height that comes with a bundled picture wins over any aspectRatio.
+    expect(flat(picture!)).toMatchObject({ width: '100%', height: '100%' });
+    expect(flat(picture!.parent!)).toMatchObject({ width: '100%', aspectRatio: 1, overflow: 'hidden' });
   });
 });
