@@ -9,7 +9,7 @@ import AnalysisChatScreen from '../AnalysisChatScreen';
 
 const mockApi = { analysis: jest.fn(), analysisChat: jest.fn(), setAiConsent: jest.fn(), reportReply: jest.fn() };
 const mockAuth = { state: { status: 'ready', profile: { id: USER, ai_consent: true } }, refreshProfile: jest.fn(async () => undefined) };
-const mockParams: { id: string | undefined } = { id: '7' };
+const mockParams: { id: string | undefined; ask?: string } = { id: '7' };
 
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => mockAuth }));
@@ -63,11 +63,23 @@ const ask = async (text: string) => {
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams.id = '7';
+  mockParams.ask = undefined;
   mockAuth.state = { status: 'ready', profile: { id: USER, ai_consent: true } };
   mockApi.analysis.mockResolvedValue(analysis());
   mockApi.analysisChat.mockResolvedValue(ANSWER);
   mockApi.setAiConsent.mockResolvedValue(true);
   mockApi.reportReply.mockResolvedValue(undefined);
+});
+
+describe('a question from the result screen', () => {
+  it('is sent once, as the chat opens', async () => {
+    mockParams.ask = 'Was my depth ok?';
+    await open();
+    expect(await screen.findByText('Was my depth ok?')).toBeOnTheScreen();
+    await act(async () => undefined);
+    expect(mockApi.analysisChat).toHaveBeenCalledTimes(1);
+    expect(mockApi.analysisChat.mock.calls[0][0]).toBe('Was my depth ok?');
+  });
 });
 
 describe('opening', () => {
