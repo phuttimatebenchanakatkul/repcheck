@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { TabBarSpace } from './tabBarSpace';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -29,8 +31,9 @@ export function Text({ variant = 'body', secondary, style, ...props }: TextProps
 /** A full screen: themed background, safe-area insets, and a centred column that stops growing on a tablet. */
 export function Screen({ children, scroll = true, style }: { children: ReactNode; scroll?: boolean; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
+  const barSpace = useContext(TabBarSpace);
   // The website's page column: 8px side margins, 16px between cards, the header 12px below the top.
-  const column: ViewStyle = { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: space.sm, paddingTop: space.sm, paddingBottom: space.lg, gap: space.lg };
+  const column: ViewStyle = { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: space.sm, paddingTop: space.sm, paddingBottom: space.lg + barSpace, gap: space.lg };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
       {scroll ? (

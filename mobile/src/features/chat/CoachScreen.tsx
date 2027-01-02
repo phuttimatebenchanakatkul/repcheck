@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useCallback } from 'react';
-import { Pressable, View } from 'react-native';
+import { useCallback, useContext, useEffect, useState } from 'react';
+import { Keyboard, Pressable, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getApi } from '@/api';
@@ -17,6 +17,7 @@ import { gradients, space } from '@/ui/tokens';
 
 import { ChatView } from './ChatView';
 import { useChatSession } from './useChatSession';
+import { TabBarSpace } from '@/ui/tabBarSpace';
 
 /**
  * The Coach tab: ask about training. One conversation per day (the website's rule: yesterday's thread is gone when the day turns),
@@ -27,6 +28,17 @@ export default function CoachScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // The floating tab bar covers the bottom of the page; while the keyboard is up it is behind the keyboard instead.
+  const barSpace = useContext(TabBarSpace);
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardWillShow', () => setTyping(true));
+    const hidden = Keyboard.addListener('keyboardWillHide', () => setTyping(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
   const router = useRouter();
   const today = toIsoDate(new Date());
   const thread = useCoachThread(today);
@@ -41,7 +53,7 @@ export default function CoachScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'left', 'right']}>
-        <View style={{ flex: 1, padding: space.sm, gap: space.sm }}>
+        <View style={{ flex: 1, padding: space.sm, paddingBottom: space.sm + (typing ? 0 : barSpace), gap: space.sm }}>
           <OfflineBanner />
           <ChatView
             turns={turns}
