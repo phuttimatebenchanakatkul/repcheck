@@ -2,6 +2,12 @@
 
 All notable changes to RepCheck are recorded here, newest first.
 
+## [0.71.0.1] - 2027-01-02
+
+### Added
+
+- The marketing site has public Privacy, Terms, Refund and Support pages for the iPhone and iPad app, including RepCheck Pro.
+
 ## [0.71.0.0] - 2027-01-01
 
 ### Changed
