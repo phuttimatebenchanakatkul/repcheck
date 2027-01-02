@@ -4,18 +4,20 @@ import { ApiError } from '@/api/client';
 import { dataHarness } from '@/testing/dataHarness';
 
 import AnalysisScreen from '../AnalysisScreen';
+import { rememberClip } from '../localClips';
 import HistoryScreen from '../HistoryScreen';
 import { monthHeading, whenLabel } from '../labels';
 import { RichText } from '../RichText';
 
 const mockApi = { analysisHistory: jest.fn(), analysis: jest.fn(), analysisVideoUrl: jest.fn() };
 const mockAuth = { state: { status: 'ready', profile: { id: 'user-1', ai_consent: true } } };
-const mockRouter = { push: jest.fn() };
-const mockParams = { id: '7' as string | undefined };
+const mockRouter = { push: jest.fn(), back: jest.fn() };
+const mockParams = { id: '7' as string | undefined, fresh: undefined as string | undefined };
 
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
 jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => mockAuth }));
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useLocalSearchParams: () => mockParams }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useIsFocused: () => true, useLocalSearchParams: () => mockParams }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-video', () => {
   const { View } = require('react-native');
   return {
@@ -52,6 +54,7 @@ async function open(Screen: () => React.JSX.Element) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams.id = '7';
+  mockParams.fresh = undefined;
   mockApi.analysisHistory.mockResolvedValue([]);
   mockApi.analysis.mockResolvedValue(DETAIL);
   mockApi.analysisVideoUrl.mockResolvedValue('https://files.example/fresh.mp4');
@@ -95,6 +98,38 @@ describe('one analysis', () => {
     expect(screen.getByTestId('overall-score')).toHaveTextContent('66');
     expect(await screen.findByTestId('video')).toBeOnTheScreen();
     expect(mockApi.analysisVideoUrl).toHaveBeenCalledWith(7);
+  });
+
+  it('one just graded plays the link it came with and offers another; a past one does not', async () => {
+    await open(AnalysisScreen);
+    await screen.findByRole('header', { name: 'Deadlift' });
+    expect(screen.queryByRole('button', { name: 'Analyze another video' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Ask about this analysis' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/analysis-chat', params: { id: '7', focus: '1' } });
+    await screen.unmount();
+
+    jest.clearAllMocks();
+    mockParams.fresh = '1';
+    await open(AnalysisScreen);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Analyze another video' }));
+    expect(mockRouter.back).toHaveBeenCalledTimes(1);
+    expect(mockApi.analysisVideoUrl).not.toHaveBeenCalled();
+  });
+
+  it('a question typed on the result goes to the chat with it', async () => {
+    await open(AnalysisScreen);
+    await fireEvent.changeText(await screen.findByLabelText('Ask a question about your analysis...'), 'Lockout?');
+    await fireEvent(screen.getByLabelText('Ask a question about your analysis...'), 'submitEditing');
+    // The fixture may be old enough for the chat to be closed, which the bar itself refuses; the hand-over is what is tested here.
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/analysis-chat', params: { id: '7', ask: 'Lockout?' } });
+  });
+
+  it('plays the clip this phone still has, without asking the server for one', async () => {
+    rememberClip(7, 'file:///set.mov');
+    await open(AnalysisScreen);
+    await screen.findByRole('header', { name: 'Deadlift' });
+    expect(screen.getByLabelText('Your clip')).toBeOnTheScreen();
+    expect(mockApi.analysisVideoUrl).not.toHaveBeenCalled();
   });
 
   it('one that is gone (pruned) says so and offers no retry', async () => {
@@ -164,6 +199,6 @@ describe('asking about a past analysis', () => {
   it('opens the chat for that analysis', async () => {
     await open(AnalysisScreen);
     await fireEvent.press(await screen.findByRole('button', { name: 'Ask about this analysis' }));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/analysis-chat', params: { id: '7' } });
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/analysis-chat', params: { id: '7', focus: '1' } });
   });
 });

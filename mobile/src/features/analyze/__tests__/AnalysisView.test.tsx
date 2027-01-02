@@ -10,6 +10,7 @@ const mockApi = { analysisVideoUrl: jest.fn() };
 const mockVideo = { listener: null as null | ((e: { status: string }) => void), players: new Map<string, { loop: boolean; muted: boolean; play: jest.Mock }>() };
 
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/client'), getApi: () => mockApi }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-video', () => {
   const { View } = require('react-native');
   return {
@@ -95,23 +96,12 @@ describe('the report', () => {
     expect(screen.queryByTestId('section-negatives')).toBeNull();
   });
 
-  it('a section shows its first point, the rest on request, in the words the server wrote (entities decoded, no markup)', async () => {
+  it('a section shows all of its points, in the words the server wrote (entities decoded, no markup)', async () => {
     await show(base());
     expect(screen.getByText('Excellent bracing & chest position throughout.')).toBeOnTheScreen();
-    expect(screen.queryByText('Consistent tempo: ~2s down, 1s up.')).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'What went well: read the full explanation' }));
     expect(screen.getByText('Consistent tempo: ~2s down, 1s up.')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Show less' }));
-    expect(screen.queryByText('Consistent tempo: ~2s down, 1s up.')).toBeNull();
-  });
-
-  it('a section with only one point has nothing to expand', async () => {
-    await show(base());
-    // "Stay safe" is one sentence in the sample report.
     await fireEvent.press(screen.getByRole('button', { name: 'Full report' }));
-    const injury = screen.getByTestId('section-injury');
-    expect(injury).toHaveTextContent('Stay safeStop the set if you feel a pinch in the hip crease.');
-    expect(screen.queryByRole('button', { name: 'Stay safe: read the full explanation' })).toBeNull();
+    expect(screen.getByTestId('section-injury')).toHaveTextContent('Stay safeStop the set if you feel a pinch in the hip crease.');
   });
 
   it('no Full report row when there is nothing behind it', async () => {
@@ -146,6 +136,37 @@ describe('analyze another', () => {
     await view.rerender(<AnalysisView analysis={base()} onAnother={onAnother} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Analyze another video' }));
     expect(onAnother).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('going back', () => {
+  it('has a back button over the clip where the screen can go back', async () => {
+    const onBack = jest.fn();
+    const view = await show(base());
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    await view.rerender(<AnalysisView analysis={base()} onBack={onBack} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the question bar', () => {
+  it('hands over what was typed, and clears', async () => {
+    const onAsk = jest.fn();
+    await render(<AnalysisView analysis={base({ created_at_ms: Date.now() })} onAsk={onAsk} />);
+    const box = screen.getByLabelText('Ask a question about your analysis...');
+    await fireEvent.changeText(box, '  Was my depth ok? ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    expect(onAsk).toHaveBeenLastCalledWith('Was my depth ok?');
+    expect(box.props.value).toBe('');
+    await fireEvent.changeText(box, 'And tempo?');
+    await fireEvent(box, 'submitEditing');
+    expect(onAsk).toHaveBeenLastCalledWith('And tempo?');
+  });
+
+  it('takes no question once the chat has closed', async () => {
+    await render(<AnalysisView analysis={base({ created_at_ms: Date.now() - 25 * 3_600_000 })} onAsk={jest.fn()} />);
+    expect(screen.getByLabelText('Ask a question about your analysis...').props.editable).toBe(false);
   });
 });
 

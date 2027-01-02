@@ -59,6 +59,7 @@ export function ChatView({
   header,
   corner,
   keyboardOffset = 0,
+  autoFocus,
 }: {
   turns: readonly ChatTurn[];
   session: ChatSession;
@@ -78,6 +79,8 @@ export function ChatView({
   corner?: ReactNode;
   /** How far down the screen the chat starts (the top inset, plus a header if there is one): the keyboard has to clear this much more. */
   keyboardOffset?: number;
+  /** Open with the keyboard up. */
+  autoFocus?: boolean;
 }) {
   const { t } = useTranslation();
   const { colors, scheme } = useTheme();
@@ -170,6 +173,7 @@ export function ChatView({
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, marginHorizontal: 10, marginBottom: 10, paddingVertical: 6, paddingLeft: 18, paddingRight: 6, backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.border, borderRadius: 999 }}>
           <TextInput
+            autoFocus={autoFocus}
             accessibilityLabel={placeholder}
             placeholder={locked ? limitPlaceholder : closed ? (closedPlaceholder ?? placeholder) : placeholder}
             placeholderTextColor={colors.textSecondary}

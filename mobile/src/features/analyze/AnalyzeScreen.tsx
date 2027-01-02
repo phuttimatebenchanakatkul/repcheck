@@ -1,65 +1,42 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 
+import { poseDetector } from '../../../modules/pose-detector';
 import { ApiError, getApi } from '@/api';
-import { UpgradeLink } from '@/features/membership/ProLock';
 import type { PickedVideo } from '@/api/analyze';
 import { useAuth } from '@/auth/AuthProvider';
 import { useTranslation } from '@/i18n';
-import { STATUS_STEP_MS, statusKeyAt } from '@/logic/analyzeResult';
 import type { Analysis } from '@/logic/analyzeResult';
 import { AiConsent } from '@/ui/AiConsent';
 import { Button, ErrorText, Screen, Text } from '@/ui/components';
 import { success } from '@/ui/haptics';
 import { OfflineBanner } from '@/ui/OfflineBanner';
-import { ExerciseIcon } from '@/ui/pictures';
 import { TopBar } from '@/ui/TopBar';
-import { useTheme } from '@/ui/theme';
 import { chooseVideo, type VideoResult } from '@/ui/videos';
 import { space } from '@/ui/tokens';
-import { Row } from '@/ui/widgets';
 
 import { AnalysisRow } from './AnalysisRow';
-import { AnalysisView } from './AnalysisView';
+import { Analyzing } from './Analyzing';
 import { ExerciseSheet } from './ExerciseSheet';
+import { rememberClip } from './localClips';
+import { poseModel } from './poseModel';
 import { RecordStage } from './RecordStage';
+import { Review } from './Review';
 import { analyzeKeys, useAnalysisHistory, useUserId } from './queries';
 
 type Stage = { kind: 'form' } | { kind: 'consent' } | { kind: 'working' } | { kind: 'error'; message: string; upgrade?: boolean } | { kind: 'result'; analysis: Analysis };
 
 const RECENT_SHOWN = 5;
 
-/** The wait for a result: the website's rotating lines, a spinner, and the thing the person should do (nothing, but stay). */
-function Working() {
-  const { t } = useTranslation();
-  const [ticks, setTicks] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => setTicks((n) => n + 1), STATUS_STEP_MS);
-    return () => clearInterval(timer);
-  }, []);
-  return (
-    <View accessibilityRole="progressbar" style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xxl }}>
-      <ActivityIndicator size="large" />
-      <Text variant="rowTitle" testID="status-line" accessibilityLiveRegion="polite">
-        {t(statusKeyAt(ticks * STATUS_STEP_MS))}
-      </Text>
-      <Text variant="body" secondary style={{ textAlign: 'center' }}>
-        {t('app.analyze.working')}
-      </Text>
-    </View>
-  );
-}
-
 /**
- * The Analyze tab: choose the exercise, film a set or pick a clip, send it to be graded, read the result. Past analyses sit below.
+ * The Analyze tab, as on the website: film a set or pick a clip (past analyses sit below), then choose the exercise beside the
+ * playing clip and send it. The result opens full screen.
  * The consent question comes before anything leaves the phone, as it does everywhere an AI service is used.
  */
 export default function AnalyzeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { colors } = useTheme();
   const queryClient = useQueryClient();
   const userId = useUserId();
   const { state, refreshProfile } = useAuth();
@@ -69,13 +46,19 @@ export default function AnalyzeScreen() {
   const now = new Date().getTime();
   const recentLabels = [...new Set(entries.map((e) => e.exercise_label))];
 
-  const [chosen, setChosen] = useState<string | null>(null);
+  // Undefined until something is picked or cleared.
+  const [chosen, setChosen] = useState<string | null | undefined>(undefined);
   const [video, setVideo] = useState<PickedVideo | null>(null);
   const [stage, setStage] = useState<Stage>({ kind: 'form' });
   const [picking, setPicking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   // Like the website, the last exercise analyzed is already chosen when nothing else has been.
-  const exercise = chosen ?? recentLabels[0] ?? null;
+  const exercise = chosen === undefined ? (recentLabels[0] ?? null) : chosen;
+  const denied = useCallback(() => setNotice(t('app.analyze.cameraDenied')), [t]);
+  // Fetched ahead of time, so the skeleton is ready by the time a set is sent.
+  useEffect(() => {
+    if (poseDetector) void poseModel();
+  }, []);
 
   const run = async () => {
     if (!exercise || !video) return;
@@ -83,6 +66,7 @@ export default function AnalyzeScreen() {
     try {
       const analysis = await getApi().analyzeVideo(video, exercise);
       success();
+      rememberClip(analysis.id, video.uri);
       void queryClient.invalidateQueries({ queryKey: analyzeKeys.history(userId) });
       queryClient.setQueryData(analyzeKeys.detail(userId, analysis.id), analysis);
       setStage({ kind: 'result', analysis });
@@ -116,24 +100,25 @@ export default function AnalyzeScreen() {
     setVideo(result.video);
   };
 
-  const another = () => {
-    setVideo(null);
-    setStage({ kind: 'form' });
-  };
-
   const open = (id: number) => router.push({ pathname: '/analysis', params: { id: String(id) } });
 
-  if (stage.kind === 'result') {
+  // A result that has come back opens over the tabs, and the form is ready for the next set underneath. Waiting for focus means it
+  // never jumps in front of another tab the person went to while it was being graded.
+  useFocusEffect(
+    useCallback(() => {
+      if (stage.kind !== 'result') return;
+      const id = String(stage.analysis.id);
+      setVideo(null);
+      setStage({ kind: 'form' });
+      router.push({ pathname: '/analysis', params: { id, fresh: '1' } });
+    }, [stage, router]),
+  );
+
+  if (stage.kind === 'working' || stage.kind === 'result') {
     return (
       <Screen>
-        <AnalysisView analysis={stage.analysis} fresh onAnother={another} onAsk={() => router.push({ pathname: '/analysis-chat', params: { id: String(stage.analysis.id) } })} />
-      </Screen>
-    );
-  }
-  if (stage.kind === 'working') {
-    return (
-      <Screen>
-        <Working />
+        <TopBar title={t('page.analyze.heading')} />
+        {video ? <Analyzing uri={video.uri} /> : null}
       </Screen>
     );
   }
@@ -145,68 +130,52 @@ export default function AnalyzeScreen() {
     );
   }
 
-  const ready = !!exercise && !!video;
   return (
     <Screen>
       <TopBar title={t('page.analyze.heading')} />
       <OfflineBanner />
 
       {video ? (
-        <View style={{ borderRadius: 20, backgroundColor: '#0b0b0c', borderWidth: 1, borderColor: colors.border, padding: 14, gap: 8 }}>
-          <Text testID="video-ready" style={{ fontSize: 15, fontWeight: '700', color: '#ffffff' }}>
-            {t('app.analyze.videoReady')}
-          </Text>
-          <Text numberOfLines={1} style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>
-            {video.name ?? video.uri.split('/').pop()}
-          </Text>
-          <Button tone="plain" height={44} labelSize={13} title={t('app.analyze.removeVideo')} onPress={() => setVideo(null)} />
-        </View>
-      ) : (
-        <RecordStage
-          onVideo={(clip) => picked({ kind: 'video', video: clip })}
-          onChoose={() => void chooseVideo().then(picked)}
-          onDenied={() => setNotice(t('app.analyze.cameraDenied'))}
-          onFailed={() => setNotice(t('app.analyze.recordFailed'))}
+        <Review
+          video={video}
+          exercise={exercise}
+          error={stage.kind === 'error' ? stage.message : notice}
+          upgrade={stage.kind === 'error' && stage.upgrade}
+          onRetake={() => {
+            setVideo(null);
+            setStage({ kind: 'form' });
+          }}
+          onPick={() => setPicking(true)}
+          onClear={() => setChosen(null)}
+          onSubmit={submit}
         />
-      )}
-      <ErrorText>{notice}</ErrorText>
-
-      <Row onPress={() => setPicking(true)} label={exercise ? `${exercise}, ${t('analyze.changeExercise')}` : t('analyze.chooseExercise')}>
-        {exercise ? <ExerciseIcon name={exercise} size={36} radius={10} /> : null}
-        <Text variant="rowTitle" style={{ flex: 1 }} numberOfLines={1}>
-          {exercise ?? t('analyze.chooseExercise')}
-        </Text>
-        {exercise ? (
-          <Text variant="label" secondary>
-            {t('analyze.changeExercise')}
-          </Text>
-        ) : null}
-      </Row>
-
-      {stage.kind === 'error' ? <ErrorText>{stage.message}</ErrorText> : null}
-      {stage.kind === 'error' && stage.upgrade ? <UpgradeLink /> : null}
-      <Button title={t('analyze.submit')} disabled={!ready} onPress={submit} />
-      {!ready ? (
-        <Text variant="caption" secondary style={{ textAlign: 'center' }}>
-          {t('app.analyze.pickBoth')}
-        </Text>
-      ) : null}
-
-      <Text secondary accessibilityRole="header" style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', marginTop: space.md, marginLeft: 4 }}>
-        {t('analyze.recentAnalyses')}
-      </Text>
-      {history.isError && entries.length === 0 ? (
-        <Text variant="body" secondary>
-          {t('app.analyze.historyFailed')}
-        </Text>
-      ) : entries.length === 0 && !history.isLoading ? (
-        <Text variant="body" secondary>
-          {t('app.analyze.noRecent')}
-        </Text>
       ) : (
-        entries.slice(0, RECENT_SHOWN).map((entry) => <AnalysisRow key={entry.id} entry={entry} now={now} onPress={() => open(entry.id)} />)
+        <>
+          <RecordStage
+            onVideo={(clip) => picked({ kind: 'video', video: clip })}
+            onChoose={() => void chooseVideo().then(picked)}
+            onDenied={denied}
+            onFailed={() => setNotice(t('app.analyze.recordFailed'))}
+          />
+          <ErrorText>{notice}</ErrorText>
+
+          <Text secondary accessibilityRole="header" style={{ fontSize: 11.5, fontWeight: '700', letterSpacing: 0.7, textTransform: 'uppercase', marginTop: space.md, marginLeft: 4 }}>
+            {t('analyze.recentAnalyses')}
+          </Text>
+          {history.isError && entries.length === 0 ? (
+            <Text variant="body" secondary>
+              {t('app.analyze.historyFailed')}
+            </Text>
+          ) : entries.length === 0 && !history.isLoading ? (
+            <Text variant="body" secondary>
+              {t('app.analyze.noRecent')}
+            </Text>
+          ) : (
+            entries.slice(0, RECENT_SHOWN).map((entry) => <AnalysisRow key={entry.id} entry={entry} now={now} onPress={() => open(entry.id)} />)
+          )}
+          {entries.length > 0 ? <Button tone="plain" title={t('analyze.viewFullLogs')} onPress={() => router.push('/analysis-history')} /> : null}
+        </>
       )}
-      {entries.length > 0 ? <Button tone="plain" title={t('analyze.viewFullLogs')} onPress={() => router.push('/analysis-history')} /> : null}
 
       <ExerciseSheet
         visible={picking}

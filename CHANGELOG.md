@@ -16,6 +16,22 @@ All notable changes to RepCheck are recorded here, newest first.
 - The Terms, Privacy, Refund and Support pages describe the subscription and RevenueCat; the pricing page drops "Priority AI processing" and
   notes the fair-use limit.
 
+## [0.71.0.0] - 2027-01-01
+
+### Changed
+
+- **The review, analyzing and result screens now look like the website's.** Your clip plays above the exercise and Analyze button (with
+  Retake); while it is graded a scan line sweeps the clip over the status line; the result opens full screen, with the clip at the top, the
+  score sheet sliding over it and the question bar pinned to the bottom. The exercise picker and Analyze button are no longer on the
+  camera screen.
+- **Your clip keeps playing behind the result**, from the copy on your phone (so it shows at once, even for clips too big for the server
+  to keep), and it starts again after you leave the app and come back.
+- **You can type your question on the result screen**; it is sent as the chat opens.
+- **The camera is on as soon as you open Analyze**, and one press of the red button starts recording.
+- **Your set plays on a loop while you choose the exercise.**
+- **While the AI is grading, your set plays with a skeleton tracking your movement** (MediaPipe, on the phone; its model, about 9 MB, is
+  downloaded the first time). This needs a new TestFlight build to show.
+
 ## [0.70.0.4] - 2027-01-02
 
 ### Changed

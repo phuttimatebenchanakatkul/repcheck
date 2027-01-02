@@ -197,13 +197,9 @@ export const STATUS_KEYS = [
   'analyze.status7',
 ] as const;
 
-/**
- * The line to show after `elapsedMs`, a new one every 2.2 s as on the website. The website wraps round to the first line;
- * grading can take minutes, and "Loading video..." coming back after "Drafting your form report..." reads as a restart, so
- * this stays on the last line once it is reached.
- */
+/** The line to show after `elapsedMs`: a new one every 2.2 s, going round again after the last, as on the website. */
 export const STATUS_STEP_MS = 2200;
 export function statusKeyAt(elapsedMs: number, stepMs = STATUS_STEP_MS): (typeof STATUS_KEYS)[number] {
   const index = Math.floor(Math.max(0, elapsedMs) / stepMs);
-  return STATUS_KEYS[Math.min(index, STATUS_KEYS.length - 1)];
+  return STATUS_KEYS[index % STATUS_KEYS.length];
 }

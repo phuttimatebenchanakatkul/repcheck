@@ -7,8 +7,8 @@ import { space } from '@/ui/tokens';
 const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 /** The server's small report HTML (paragraphs, bullets, bold, italic, code) drawn as native text. Nothing in it can be tapped or loaded. */
-export function RichText({ html }: { html: string | null | undefined }) {
-  return <RichBlocks blocks={parseRichText(html)} />;
+export function RichText({ html, size, lineHeight }: { html: string | null | undefined; size?: number; lineHeight?: number }) {
+  return <RichBlocks blocks={parseRichText(html)} size={size} lineHeight={lineHeight} />;
 }
 
 /** Paragraphs and bullets that are already parsed (the chats parse their own plain text into the same shape). */

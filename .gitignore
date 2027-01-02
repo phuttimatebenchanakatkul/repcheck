@@ -49,3 +49,5 @@ node_modules/
 # custom native code is ever added by hand in Xcode, commit ios/ instead and
 # drop the generate step from codemagic.yaml.
 ios/
+# The app's own native modules are hand-written source, not a generated project.
+!mobile/modules/*/ios/
