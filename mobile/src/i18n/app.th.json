@@ -195,7 +195,7 @@
   "app.pro.limit.body": "คุณใช้สิทธิ์ฟรีของวันนี้ครบแล้ว อัปเกรดเป็น RepCheck Pro เพื่อประสบการณ์เต็มรูปแบบ",
   "app.pro.limit.later": "ไว้ทีหลัง",
   "app.pro.locked.checkin": "เช็กอินรายสัปดาห์เป็นส่วนหนึ่งของ RepCheck Pro ระบบจะทบทวนสัปดาห์ของคุณและปรับเป้าหมายแคลอรี",
-  "app.pro.locked.hyrox": "การจำลองแข่ง HYROX เป็นส่วนหนึ่งของ RepCheck Pro ประวัติการแข่งที่บันทึกไว้ยังอยู่ที่นี่",
+  "app.pro.locked.hyrox": "HYROX เป็นส่วนหนึ่งของ RepCheck Pro อัปเกรดเป็น Pro เพื่อปลดล็อกตัวจำลองการแข่งขัน ประวัติการแข่ง และกระดานผู้นำ",
   "app.pro.locked.analysis": "การวิเคราะห์ผลการแข่งเป็นส่วนหนึ่งของ RepCheck Pro",
   "app.pro.settings.title": "สมาชิก",
   "app.pro.settings.free": "คุณใช้แพ็กเกจฟรีอยู่",

@@ -30,7 +30,7 @@ import { comboLabel } from './labels';
 type Page = 'home' | 'setup' | 'running' | 'finished' | 'history' | 'leaderboard';
 
 /** The first screen: your fastest time (or an invitation), the eight stations, and the way in to a race. */
-function Hero({ races, locked, onStart, onHistory, onInfo }: { races: readonly Race[]; locked: boolean; onStart: () => void; onHistory: () => void; onInfo: (station: string) => void }) {
+function Hero({ races, onStart, onHistory, onInfo }: { races: readonly Race[]; onStart: () => void; onHistory: () => void; onInfo: (station: string) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const best = allPersonalBests(races)[0] ?? null;
@@ -87,7 +87,7 @@ function Hero({ races, locked, onStart, onHistory, onInfo }: { races: readonly R
         ))}
       </View>
       <Text secondary style={{ fontSize: 11, textAlign: 'center' }}>{t('hyrox.hero.tapHint')}</Text>
-      {locked ? <ProLock message="app.pro.locked.hyrox" /> : <Button height={43} labelSize={14} title={t('hyrox.startRace')} onPress={onStart} />}
+      <Button height={43} labelSize={14} title={t('hyrox.startRace')} onPress={onStart} />
       <Button tone="plain" height={44} labelSize={13} title={t('hyrox.viewPersonalBests')} onPress={onHistory} muted />
     </Card>
   );
@@ -198,6 +198,20 @@ export default function HyroxScreen() {
     setView('home');
   };
 
+  // HYROX is part of Pro: a free account gets the offer in place of all of it. A race already on the clock, or just finished, is not taken away.
+  if (isFree && view !== 'running' && view !== 'finished') {
+    return (
+      <Screen>
+        <TopBar title={t('nav.hyrox')} />
+        <OfflineBanner />
+        <ProLock message="app.pro.locked.hyrox" />
+        <Text variant="caption" secondary testID="trademark">
+          {t('hyrox.trademarkNote')}
+        </Text>
+      </Screen>
+    );
+  }
+
   return (
     <Screen>
       {view === 'home' ? <TopBar title={t('nav.hyrox')} /> : null}
@@ -208,7 +222,7 @@ export default function HyroxScreen() {
         <>
           {view === 'home' ? (
             <>
-              <Hero races={races.data} locked={isFree} onStart={() => setView('setup')} onHistory={() => setView('history')} onInfo={setInfo} />
+              <Hero races={races.data} onStart={() => setView('setup')} onHistory={() => setView('history')} onInfo={setInfo} />
               <LeaderboardCard gender={boardGender} onGender={chooseBoardGender} />
             </>
           ) : null}

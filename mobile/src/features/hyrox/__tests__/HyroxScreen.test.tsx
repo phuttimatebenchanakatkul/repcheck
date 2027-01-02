@@ -1434,13 +1434,15 @@ describe('the free plan', () => {
     mockApi.membership.mockResolvedValue({ pro: false, proUntil: null, productId: null, store: null, willRenew: false });
   });
 
-  it('offers Pro in place of starting a race, and keeps the saved races', async () => {
+  it('locks the whole of HYROX behind the Pro offer', async () => {
     const h = dataHarness();
     h.db.seed('hyrox_races', [raceRow('a', 4200)]);
     await open(h);
     await press('See RepCheck Pro');
     expect(mockPush).toHaveBeenCalledWith('/pro');
+    expect(screen.getByText(/Upgrade to Pro to unlock/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Start race' })).toBeNull();
-    expect(screen.getByTestId('race-count')).toHaveTextContent('🏁 1 race');
+    expect(screen.queryByTestId('race-count')).toBeNull();
+    expect(mockApi.hyroxLeaderboard).not.toHaveBeenCalled();
   });
 });

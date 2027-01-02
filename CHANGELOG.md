@@ -8,6 +8,7 @@ All notable changes to RepCheck are recorded here, newest first.
 
 - On the HYROX race setup screen the chosen options are filled black (white in dark theme), and the Back button is gone: tap the HYROX tab again.
 - The bottom bar floats over the page on Apple's glass again, and its bubble can be dragged from tab to tab.
+- On the free plan the whole HYROX tab is locked, with a message to upgrade to Pro. Saved races are kept.
 - HYROX has its own tab in the bottom bar, with the same header as the other tabs. The bar is now the app's own (Apple's holds five tabs): it
   follows the light or dark theme, and the selected tab is a black pill on light and a white one on dark.
 - **RepCheck Pro in the iPhone app.** A monthly or yearly subscription, bought and restored through Apple (via RevenueCat), with its own screen under
