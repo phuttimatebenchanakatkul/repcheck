@@ -30,6 +30,7 @@ import {
   shouldSkip,
   snapGoal,
   standardZone,
+  timeAway,
   trainingDays,
   visibleSteps,
   withAnswer,
@@ -92,6 +93,23 @@ describe('against the website’s own wizard helpers', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+describe('how far off the goal date is', () => {
+  const from = new Date(2027, 0, 2, 21, 35);
+  const after = (days: number) => new Date(2027, 0, 2 + days, 21, 35);
+
+  it('is said in days, then weeks, then months', () => {
+    expect([0, 1, 13, 14, 90, 91, 570].map((days) => timeAway(after(days), from))).toEqual([
+      { unit: 'today', n: 0 },
+      { unit: 'days', n: 1 },
+      { unit: 'days', n: 13 },
+      { unit: 'weeks', n: 2 },
+      { unit: 'weeks', n: 13 },
+      { unit: 'months', n: 3 },
+      { unit: 'months', n: 19 },
+    ]);
   });
 });
 

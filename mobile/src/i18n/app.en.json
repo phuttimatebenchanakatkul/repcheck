@@ -197,5 +197,10 @@
   "app.pro.locked.analysis": "Race analysis is part of RepCheck Pro.",
   "app.pro.settings.title": "Membership",
   "app.pro.settings.free": "You're on the Free plan.",
-  "app.pro.deleteWarning": "Deleting your account does not cancel your subscription. Cancel it first in your Apple ID's subscription settings, or Apple will keep charging you."
+  "app.pro.deleteWarning": "Deleting your account does not cancel your subscription. Cancel it first in your Apple ID's subscription settings, or Apple will keep charging you.",
+  "app.coaching.eta.today": "today",
+  "app.coaching.eta.day": "in {n} day",
+  "app.coaching.eta.days": "in {n} days",
+  "app.coaching.eta.weeks": "in {n} weeks",
+  "app.coaching.eta.months": "in {n} months"
 }

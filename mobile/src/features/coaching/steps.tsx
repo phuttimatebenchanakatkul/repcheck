@@ -19,6 +19,7 @@ import {
   rateBadge,
   rateBounds,
   standardZone,
+  timeAway,
   type Wizard,
 } from '@/logic/coachingProfile';
 import { CM_PER_IN, displayToKg, formatHeightCm, formatWeightKg, kgToDisplay, localeFor, weightUnitLabel, type UnitPrefs } from '@/logic/units';
@@ -122,6 +123,7 @@ export function GoalWeightStep({ wizard, set, units, now }: { wizard: Wizard; se
   const goal = Number.parseFloat(wizard.goalWeightKg);
   const moving = wizard.aspiration === 'lose' || wizard.aspiration === 'gain' ? wizard.aspiration : null;
   const eta = moving ? estimateGoalDate(wizard.weightKg, wizard.goalWeightKg, moving === 'lose' ? wizard.lossRatePct : wizard.gainRatePct, now) : null;
+  const away = eta ? timeAway(eta, now) : null;
 
   return (
     <View style={{ gap: space.md }}>
@@ -144,13 +146,16 @@ export function GoalWeightStep({ wizard, set, units, now }: { wizard: Wizard; se
         </Text>
       )}
       {moving && bounds.valid ? <RateControl aspiration={moving} value={moving === 'lose' ? wizard.lossRatePct : wizard.gainRatePct} weightKg={current} units={units} onChange={(v) => set(moving === 'lose' ? 'lossRatePct' : 'gainRatePct', v)} /> : null}
-      {eta ? (
+      {eta && away ? (
         <View testID="goal-eta" accessible style={{ alignItems: 'center', gap: space.xs, padding: space.md, borderRadius: radius.md }}>
           <Text variant="title" style={{ fontSize: 20 }}>
             {eta.toLocaleDateString(localeFor(language), { month: 'short', day: 'numeric', year: 'numeric' })}
           </Text>
           <Text variant="caption" secondary>
             {t('coaching.wizard.rateEtaLabel')}
+          </Text>
+          <Text variant="caption" secondary testID="goal-eta-away">
+            {t(away.unit === 'days' && away.n === 1 ? 'app.coaching.eta.day' : `app.coaching.eta.${away.unit}`, { n: away.n })}
           </Text>
         </View>
       ) : null}

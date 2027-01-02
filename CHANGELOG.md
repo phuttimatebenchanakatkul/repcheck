@@ -16,6 +16,14 @@ All notable changes to RepCheck are recorded here, newest first.
 - The Terms, Privacy, Refund and Support pages describe the subscription and RevenueCat; the pricing page drops "Priority AI processing" and
   notes the fair-use limit.
 
+## [0.70.0.4] - 2027-01-02
+
+### Changed
+
+- **The goal date says how far off it is.** Under "Estimated goal date" in personalized coaching, the app now adds "in 2 days",
+  "in 7 weeks" or "in 7 months", so a goal close to your current weight no longer looks like the slider does nothing.
+  This needs a new TestFlight build to show.
+
 ## [0.70.0.3] - 2027-01-02
 
 ### Fixed

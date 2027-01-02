@@ -197,5 +197,10 @@
   "app.pro.locked.analysis": "การวิเคราะห์ผลการแข่งเป็นส่วนหนึ่งของ RepCheck Pro",
   "app.pro.settings.title": "สมาชิก",
   "app.pro.settings.free": "คุณใช้แพ็กเกจฟรีอยู่",
-  "app.pro.deleteWarning": "การลบบัญชีจะไม่ยกเลิกการสมัครสมาชิก กรุณายกเลิกในการตั้งค่าการสมัครสมาชิกของ Apple ID ก่อน มิฉะนั้น Apple จะยังเรียกเก็บเงินต่อ"
+  "app.pro.deleteWarning": "การลบบัญชีจะไม่ยกเลิกการสมัครสมาชิก กรุณายกเลิกในการตั้งค่าการสมัครสมาชิกของ Apple ID ก่อน มิฉะนั้น Apple จะยังเรียกเก็บเงินต่อ",
+  "app.coaching.eta.today": "วันนี้",
+  "app.coaching.eta.day": "อีก {n} วัน",
+  "app.coaching.eta.days": "อีก {n} วัน",
+  "app.coaching.eta.weeks": "อีก {n} สัปดาห์",
+  "app.coaching.eta.months": "อีก {n} เดือน"
 }
