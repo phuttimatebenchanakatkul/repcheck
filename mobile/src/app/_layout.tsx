@@ -42,7 +42,7 @@ function Gate() {
     <>
     {status === 'ready' ? <SettingsApplier /> : null}
     {status === 'ready' ? <RemindersScheduler /> : null}
-    <Stack screenOptions={{ headerShown: false, headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTitleStyle: { fontFamily: 'Inter_800ExtraBold', fontSize: 17, color: colors.text }, headerTintColor: colors.link }}>
+    <Stack screenOptions={{ headerShown: false, headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTitleStyle: { fontFamily: 'Inter_800ExtraBold', fontSize: 17, color: colors.text }, headerTintColor: colors.link }}>
       <Stack.Screen name="legal/[page]" />
       <Stack.Protected guard={status === 'signed-out'}>
         <Stack.Screen name="(auth)" />

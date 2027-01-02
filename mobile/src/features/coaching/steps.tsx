@@ -19,6 +19,7 @@ import {
   rateBadge,
   rateBounds,
   standardZone,
+  timeAway,
   type Wizard,
 } from '@/logic/coachingProfile';
 import { CM_PER_IN, displayToKg, formatHeightCm, formatWeightKg, kgToDisplay, localeFor, weightUnitLabel, type UnitPrefs } from '@/logic/units';
@@ -122,6 +123,7 @@ export function GoalWeightStep({ wizard, set, units, now }: { wizard: Wizard; se
   const goal = Number.parseFloat(wizard.goalWeightKg);
   const moving = wizard.aspiration === 'lose' || wizard.aspiration === 'gain' ? wizard.aspiration : null;
   const eta = moving ? estimateGoalDate(wizard.weightKg, wizard.goalWeightKg, moving === 'lose' ? wizard.lossRatePct : wizard.gainRatePct, now) : null;
+  const away = eta ? timeAway(eta, now) : null;
 
   return (
     <View style={{ gap: space.md }}>
@@ -144,13 +146,16 @@ export function GoalWeightStep({ wizard, set, units, now }: { wizard: Wizard; se
         </Text>
       )}
       {moving && bounds.valid ? <RateControl aspiration={moving} value={moving === 'lose' ? wizard.lossRatePct : wizard.gainRatePct} weightKg={current} units={units} onChange={(v) => set(moving === 'lose' ? 'lossRatePct' : 'gainRatePct', v)} /> : null}
-      {eta ? (
+      {eta && away ? (
         <View testID="goal-eta" accessible style={{ alignItems: 'center', gap: space.xs, padding: space.md, borderRadius: radius.md }}>
           <Text variant="title" style={{ fontSize: 20 }}>
             {eta.toLocaleDateString(localeFor(language), { month: 'short', day: 'numeric', year: 'numeric' })}
           </Text>
           <Text variant="caption" secondary>
             {t('coaching.wizard.rateEtaLabel')}
+          </Text>
+          <Text variant="caption" secondary testID="goal-eta-away">
+            {t(away.unit === 'days' && away.n === 1 ? 'app.coaching.eta.day' : `app.coaching.eta.${away.unit}`, { n: away.n })}
           </Text>
         </View>
       ) : null}
@@ -287,7 +292,10 @@ export function BodyTypeStep({ wizard, set, ranges }: { wizard: Wizard; set: Set
               accessibilityState={{ selected }}
               onPress={() => set('bodyFatRangeId', range.id)}
               style={{ width: '31%', alignItems: 'center', gap: space.xs, padding: space.sm, borderRadius: radius.md, borderWidth: 2, borderColor: selected ? colors.green.fill : 'transparent', backgroundColor: colors.card }}>
-              <Image source={BODY_TYPE_IMAGES[range.id]} accessibilityIgnoresInvertColors style={{ width: '100%', aspectRatio: 1, borderRadius: radius.sm }} />
+              {/* The square is the View's job: a bundled picture carries its own 480pt height, which beats an aspectRatio set on the Image. */}
+              <View style={{ width: '100%', aspectRatio: 1, overflow: 'hidden', borderRadius: radius.sm }}>
+                <Image source={BODY_TYPE_IMAGES[range.id]} accessibilityIgnoresInvertColors style={{ width: '100%', height: '100%' }} />
+              </View>
               <Text variant="label">{range.label}</Text>
             </Pressable>
           );

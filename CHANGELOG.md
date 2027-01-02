@@ -18,6 +18,22 @@ All notable changes to RepCheck are recorded here, newest first.
 - **While the AI is grading, your set plays with a skeleton tracking your movement** (MediaPipe, on the phone; its model, about 9 MB, is
   downloaded the first time). This needs a new TestFlight build to show.
 
+## [0.70.0.4] - 2027-01-02
+
+### Changed
+
+- **The goal date says how far off it is.** Under "Estimated goal date" in personalized coaching, the app now adds "in 2 days",
+  "in 7 weeks" or "in 7 months", so a goal close to your current weight no longer looks like the slider does nothing.
+  This needs a new TestFlight build to show.
+
+## [0.70.0.3] - 2027-01-02
+
+### Fixed
+
+- **The body type photos fit their cards.** In personalized coaching each picture showed at full size and spilled across the screen; all six now sit in a three-column grid.
+- **The back button no longer reads "(tabs)".** It is now just the arrow.
+  Both need a new TestFlight build to show.
+
 ## [0.70.0.2] - 2027-01-01
 
 ### Fixed
